@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 3 章 · 具身推理（ER）：让大模型看懂物理世界 · 读懂 Gemini Robotics</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">读懂 Gemini Robotics</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html">讲义目录</a><a href="01-overview.html"><span class="n">1</span>全景：两个模型、八次发布</a><a href="02-google-lineage.html"><span class="n">2</span>前史：Google 机器人十年</a><a href="03-embodied-reasoning.html" class="cur"><span class="n">3</span>具身推理（ER）：让大模型看懂物理世界</a><a href="04-gr1-vla-architecture.html"><span class="n">4</span>GR 1.0 VLA：云端大脑 + 本地小脑</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="3-er">第 3 章 · 具身推理（ER）：让大模型看懂物理世界</h1><div class="run"><a class="btn" href="../animations/03-er-spatial-gauge.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/reading-gemini-robotics/blob/main/code/notebooks/ch03_embodied_reasoning.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch03_embodied_reasoning.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/reading-gemini-robotics
+cd reading-gemini-robotics/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch03_embodied_reasoning.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：普通多模态大模型已经能看图说话了，为什么机器人还需要专门的"具身推理（Embodied Reasoning）"？ERQA 到底在考什么？点、框、抓取角、轨迹和 3D 边界框是怎么从文字生成模型里吐出来的？遇到连人都要凑近看的压力表，ER 1.6 怎么做到 93% 读准？<br />
+讲解日期：2026-12-05 · 上一章：<a href="../lessons/02-google-lineage.html">第 2 章 前史：Google 机器人十年</a> · 下一章：<a href="../lessons/04-gr1-vla-architecture.html">第 4 章 GR 1.0 VLA：云端大脑 + 本地小脑</a><br />
+对应原文：1.0 报告 <code>materials/text/papers/gemini-robotics-1.0-2503.20020.txt</code> §2.1 ERQA L203–L324、§2.2 空间能力 L325–L549、§2.3 零样本代码控制 L550–L625、附录 B.1 坐标约定 L2172–L2185；开发者博客 <code>materials/text/articles/gemini-2-5-robotics-devblog.txt</code> L55–L112；ER 1.6 博客 <code>gr-er-1-6-blog.txt</code> L20–L98；官方示例 <code>materials/robotics-samples/Getting Started/gemini_robotics_er.ipynb</code>。<br />
+本章缩写：CoT = Chain-of-Thought（思维 / 链）；JSON = JavaScript Object Notation（JavaScript / 对象 / 表示法）；RGB = Red, Green, Blue（红 / 绿 / 蓝）；2D / 3D = Two-Dimensional / Three-Dimensional（二维 / 三维）；AP = Average Precision（平均精确率）；ICL = In-Context Learning（上下文 / 内 / 学习）；psi = pounds per square inch（磅 / 每平方英寸，压强单位）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 5 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ERQA 考什么：认得出杯子，不等于知道往哪抓、拉链往哪拉</td>
+</tr>
+<tr>
+<td>2</td>
+<td>空间变文字：千分位归一化坐标 <code>[y, x]</code> 与 2D 检测框</td>
+</tr>
+<tr>
+<td>3</td>
+<td>从指点到下手：俯视抓取 <code>[y, x, θ]</code> 与多点 2D 轨迹</td>
+</tr>
+<tr>
+<td>4</td>
+<td>单张图看三维：9 参数米制 3D 框与多视角点对应</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ER 1.6 的 Agentic Vision：先放大、再指点、最后写代码算表盘读数</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="erqa-2026-12-05">第一步：ERQA 考什么——认得出物体，不等于能指挥机械臂（2026-12-05）</h3>
+<p><strong>类比：美食评论家 vs 厨师长。</strong> 评论家看一眼照片就能说出"这是溏心蛋配芦笋"（传统图像问答）；但厨师长看一眼灶台，要判断的是"锅柄朝外会撞到胳膊、得顺时针转 90 度""这个保鲜盒盖子没扣紧、先按右下角"。后者才叫 <strong>Embodied Reasoning（ER，具身推理）</strong>。</p>
+<p>GR 1.0 报告为此专门发布了一个开源基准 <strong>ERQA</strong>（Embodied Reasoning Question Answering，<code>gemini-robotics-1.0-2503.20020.txt</code> §2.1 L203–L260）：</p>
+<ul>
+<li><strong>400 道纯手工标注的多选题</strong>（L211, L249），分六大类：空间推理、轨迹推理、动作推理、状态估计、指点（pointing）、多视角推理（L213–L216）。</li>
+<li><strong>28% 的题给不止一张图</strong>（L219–L220）：比如给你头顶相机和手腕相机两张图，问左图里标红点的零件在右图哪个箭头处，或者被挡住了没有。</li>
+<li><strong>CoT（Chain-of-Thought：思维链，先一步步写分析再选答案）特别管用</strong>（L264–L278）：比如图里画了三个旋钮，上面两个朝正北，底下那个朝正西，问"怎么拧才能对齐"——不写推理直接蒙容易反，先写出"正西转到正北要往右转 90 度，即顺时针四分之一圈"就稳了（L290–L310）。</li>
+</ul>
+<p>看报告表 1 和表 2 的对比数字（L230–L235, L275–L278，2025 年 2 月评测）：</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>不加 CoT</th>
+<th>加 CoT（先推理再选）</th>
+<th>涨了多少</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gemini 2.0 Flash</td>
+<td>46.3%</td>
+<td><strong>50.3%</strong>（反超不加 CoT 的 Pro）</td>
+<td>+4.0 pp</td>
+</tr>
+<tr>
+<td>Gemini 2.0 Pro Experimental</td>
+<td>48.3%</td>
+<td><strong>54.8%</strong></td>
+<td>+6.5 pp</td>
+</tr>
+<tr>
+<td>GPT-4o</td>
+<td>47.0%</td>
+<td>50.5%</td>
+<td>+3.5 pp</td>
+</tr>
+<tr>
+<td>Claude 3.5 Sonnet</td>
+<td>35.5%</td>
+<td>45.8%</td>
+<td>+10.3 pp</td>
+</tr>
+</tbody>
+</table>
+<p>注意两点：第一，当时所有旗舰模型在 RealworldQA 上都能拿 65%–74%（L232），一到 ERQA 全掉到 50% 左右，说明物理动作推理是通用大模型的真短板；第二，短短一年半后，Gemini 4 Argon 在同一个 ERQA 上推到了 <strong>87%</strong>（<code>argon-robotics-devblog.txt</code> L37）。</p>
+<p><strong>一句话</strong>：ERQA 考的是"为了动手而看图"（方位、遮挡、轨迹、可供性），多想几步（CoT）能显著提分。</p>
+<h3 id="y-x2026-12-05">第二步：把空间变成文字——千分位归一化坐标 <code>[y, x]</code>（2026-12-05）</h3>
+<p><strong>类比：电影院找座位，不说"离左墙 7.32 米"，而说"千分之几排、千分之几座"。</strong> 相机分辨率五花八门（有 <span class="arithmatex">\(640 \times 480\)</span>，也有 <span class="arithmatex">\(1920 \times 1080\)</span>），如果让语言模型直接吐像素坐标，换个相机或者缩放一下图片全乱套了。</p>
+<p>Gemini 和 ER 全系采用同一套铁律（1.0 报告附录 B.1 L2174–L2179，<code>gemini-2-5-robotics-devblog.txt</code> L61）：</p>
+<ol>
+<li><strong>千分位整数归一化</strong>：不管原图多大，高和宽都映射到 <strong><code>0</code> 到 <code>1000</code> 的整数</strong>（左上角是 <code>(0, 0)</code>，右下角是 <code>(1000, 1000)</code>）。</li>
+<li><strong><code>y</code> 在前、<code>x</code> 在后</strong>（最容易踩坑的一条！）：一个点写成 <code>[y, x]</code>，一个 2D 边界框写成 <code>[y0, x0, y1, x1]</code>（左上角 <code>y0, x0</code> 到右下角 <code>y1, x1</code>）。</li>
+</ol>
+<p><strong>公式</strong>：原图宽 <span class="arithmatex">\(W\)</span>、高 <span class="arithmatex">\(H\)</span>，千分位坐标 <span class="arithmatex">\((y, x)\)</span> 与像素坐标 <span class="arithmatex">\((p_x, p_y)\)</span> 的换算：</p>
+<div class="arithmatex">\[p_x = \frac{x}{1000} \times W, \qquad p_y = \frac{y}{1000} \times H\]</div>
+<p>反过来把像素标成训练数据：</p>
+<div class="arithmatex">\[y = \operatorname{round}\!\left(\frac{p_y}{H} \times 1000\right), \qquad x = \operatorname{round}\!\left(\frac{p_x}{W} \times 1000\right)\]</div>
+<p><strong>例子</strong>：相机画面宽 <span class="arithmatex">\(W = 640\)</span>、高 <span class="arithmatex">\(H = 480\)</span>，你问 ER："指出勺子把和锅左边能放东西的空位"（1.0 报告 Fig. 7 L376），模型返回 JSON（JavaScript Object Notation：一种轻量文本数据格式）：</p>
+<pre><code class="language-json">[
+  {&quot;point&quot;: [375, 625], &quot;label&quot;: &quot;spoon handle&quot;, &quot;in_frame&quot;: true},
+  {&quot;point&quot;: [500, 200], &quot;label&quot;: &quot;empty table area&quot;, &quot;in_frame&quot;: true}
+]
+</code></pre>
+<p>亲手算勺子把 <code>[375, 625]</code> 落在哪个像素：</p>
+<ul>
+<li>第一个数是 <span class="arithmatex">\(y = 375 \implies p_y = \frac{375}{1000} \times 480 = \mathbf{180}\)</span> 像素（从上往下数）；</li>
+<li>第二个数是 <span class="arithmatex">\(x = 625 \implies p_x = \frac{625}{1000} \times 640 = \mathbf{400}\)</span> 像素（从左往右数）。</li>
+<li>要是你按直觉写成 <code>x, y = item["point"]</code>，算出来就是 <span class="arithmatex">\(p_x = \frac{375}{1000} \times 640 = 240,\ p_y = \frac{625}{1000} \times 480 = 300\)</span>——<strong>横竖全歪，偏出去 200 个像素</strong>，机械臂一爪子抓空！</li>
+</ul>
+<p>专门强化训练后，Gemini Robotics-ER 的指点准度比通用大模型高出一截（1.0 报告表 3 L412–L420，指标是点落在真值掩码内的比例）：在零件级指点 Paco-LVIS 上，ER 拿到 <strong>71.3%</strong>（Gemini 2.0 Flash 46.1%，GPT-4o 只有 16.2%）；在 PixMo-Points 上 <strong>49.5%</strong>（2.0 Flash 25.8%，GPT-4o 5.0%）。</p>
+<p><strong>场景代码</strong>（照官方 <code>robotics-samples/Getting Started/gemini_robotics_er.ipynb</code> L118–L215 的真实写法，调 ER API 指点并换算回像素）：</p>
+<pre><code class="language-python">import json
+from google import genai
+from PIL import Image
+
+client = genai.Client()                                 # 自动读取环境变量 GEMINI_API_KEY
+img = Image.open(&quot;desk.jpg&quot;)                            # PIL 的 img.size 是 (宽 W, 高 H)
+prompt = (
+    'Point to every object small enough to fit inside the blue cup. '
+    'Return JSON: [{&quot;point&quot;: [y, x], &quot;label&quot;: &quot;...&quot;}] normalized to 0-1000.'
+)
+resp = client.models.generate_content(model=&quot;gemini-robotics-er-1.6-preview&quot;, contents=[img, prompt])
+w, h = img.size
+for item in json.loads(resp.text):
+    y, x = item[&quot;point&quot;]                                # 铁律：先取 y，再取 x！
+    px, py = (x / 1000.0) * w, (y / 1000.0) * h         # 换算成图像像素坐标
+</code></pre>
+<p><img alt="ER 的四种空间输出格式与坐标系约定" src="../figures/03-er-spatial-outputs.png" />
+<em>图 3-1 · ER 用统一的纯文本 JSON 表达四类空间几何：指点、2D 框、俯视抓取姿与米制 3D 框（2D 坐标一律 <code>0–1000</code> 且 <code>y</code> 前 <code>x</code> 后）</em></p>
+<p><strong>一句话</strong>：ER 把图像位置统一编码成 <code>0–1000</code> 的 <code>[y, x]</code> 整数文本，解耦了相机分辨率；写代码时永远先拆 <code>y</code> 再拆 <code>x</code>。</p>
+<h3 id="y-x-2d-2026-12-05">第三步：从指一个点到伸手抓——俯视抓取 <code>[y, x, θ]</code> 与 2D 轨迹（2026-12-05）</h3>
+<p>光指到香蕉中心 <code>[y, x]</code>，平行二指夹爪还是会抓飞——如果夹爪两指顺着香蕉长轴张开，合拢时只会撞到两端；必须<strong>横跨香蕉短轴</strong>才能夹稳。</p>
+<p>GR 1.0 在 ER 里新加了 <strong>Top-Down Grasp（俯视抓取预测）</strong>（§2.2 L341–L342, L466–L472，附录 B.1 L2182–L2184）：</p>
+<ul>
+<li>表示成三元组 <strong><code>[y, x, θ]</code></strong>：<code>y, x</code> 仍是 <code>0–1000</code> 的夹取中心，<span class="arithmatex">\(\theta \in [-90, +90]\)</span> 是整数角度（单位：度）。</li>
+<li><span class="arithmatex">\(\theta = 0^\circ\)</span> 定义为<strong>夹爪两指的连线平行于图像水平轴（<span class="arithmatex">\(x\)</span> 轴）</strong>。</li>
+<li><strong>为什么只用 <span class="arithmatex">\([-90^\circ, +90^\circ]\)</span>，不用 <span class="arithmatex">\([-180^\circ, +180^\circ]\)</span>？</strong> 因为对称的平行二指夹爪左指换右指（转 <span class="arithmatex">\(180^\circ\)</span>）姿态完全等价！如果强迫模型区分 <span class="arithmatex">\(+89^\circ\)</span> 和 <span class="arithmatex">\(-91^\circ\)</span>，同一个竖直夹法会有两个完全不同的标签，训练时反而打架。只要把任意角 <span class="arithmatex">\(\alpha\)</span> 按周期 <span class="arithmatex">\(180^\circ\)</span> 折回 <span class="arithmatex">\((-90^\circ, +90^\circ]\)</span> 就唯一了。</li>
+<li>更妙的是它听得懂任务意图：同样一根香蕉，你说"抓香蕉柄（stem）"和"抓香蕉中间"（Fig. 9 L469–L471），ER 给出的 <code>[y, x, θ]</code> 会跟着变。</li>
+</ul>
+<p>再把"一个点"拉成"一串点"，就是 <strong>2D 轨迹预测</strong>（L422–L430，<code>gemini-2-5-robotics-devblog.txt</code> L105–L110）：让模型先报起点（当前夹爪）和终点（螺丝刀柄或水渍），再报中间 5–10 个路点 <code>[{"point": [y0, x0]}, {"point": [y1, x1]}, ...]</code>，直接画出一条绕障或来回擦拭的路线。报告 §2.3（L564–L620）正是把"ER 自己做 2D 检测 + 算俯视抓取角 + 写 Python 控制代码"塞进同一个模型里，在 ALOHA 2 真机上做零样本抓取，成功率比未特训的 Gemini 2.0 翻了近一倍（L561–L563）。</p>
+<p><strong>一句话</strong>：加一个对称角度 <span class="arithmatex">\(\theta \in [-90^\circ, 90^\circ]\)</span> 把指点变成俯视抓取，串一排点变成轨迹，一个模型就能自产感知、自写控制代码。</p>
+<h3 id="9-3d-2026-12-05">第四步：单张彩图看三维——9 参数米制 3D 框与多视角对应（2026-12-05）</h3>
+<p>俯视抓取假设东西都平摊在已知高度的桌面上；一旦要往橱柜里掏、或者抓高脚杯，2D 像素就缺了最关键的一维——<strong>离相机有多远（深度 <span class="arithmatex">\(Z\)</span>）</strong>。</p>
+<p>在机器人感知里，有两种办法补上三维（针孔相机几何详见 <a href="https://wikieden.github.io/math-and-eval-stats/lessons/57-multiview-geometry.html">《数学与实验统计》第 57 章 多视几何基础</a>）：</p>
+<p><strong>办法 A：有深度图（RGB-D）时，用 ER 的 <code>[y, x]</code> 反投影成三维坐标。</strong> 已知相机焦距 <span class="arithmatex">\((f_x, f_y)\)</span>、主点 <span class="arithmatex">\((c_x, c_y)\)</span>，以及该像素处深度相机测出的距离 <span class="arithmatex">\(Z\)</span>（米），相机坐标系下的三维点 <span class="arithmatex">\((X, Y, Z)\)</span> 就是：</p>
+<div class="arithmatex">\[X = \frac{(p_x - c_x)\,Z}{f_x}, \qquad Y = \frac{(p_y - c_y)\,Z}{f_y}\]</div>
+<p><strong>例子</strong>（手算反投影）：承接第二步算出的勺子把像素 <span class="arithmatex">\((p_x, p_y) = (400, 180)\)</span>，设相机内参 <span class="arithmatex">\(f_x = f_y = 600\)</span> 像素、主点在画面正中 <span class="arithmatex">\((c_x, c_y) = (320, 240)\)</span>，深度图读出此处距离 <span class="arithmatex">\(Z = 0.75\)</span> 米：</p>
+<div class="arithmatex">\[X = \frac{(400 - 320) \times 0.75}{600} = \frac{60}{600} = +0.10\text{ m}, \qquad Y = \frac{(180 - 240) \times 0.75}{600} = \frac{-45}{600} = -0.075\text{ m}\]</div>
+<p>立刻得到勺子把在相机右方 10 厘米、上方 7.5 厘米、前方 75 厘米，再乘手眼标定矩阵就能派机械臂过去（手眼坐标变换见 <a href="https://wikieden.github.io/ros2-from-scratch/lessons/08-tf2.html">《从零学 ROS 2》第 8 章 tf2 坐标变换</a>）。</p>
+<p><strong>办法 B：连深度相机都没有，ER 直接从单张 RGB 图报米制 3D 边界框</strong>（§2.2 L351–L353, L487–L498，附录 B.1 L2180–L2181）。每个框输出保留两位小数的 9 个数：</p>
+<div class="arithmatex">\[[x,\ y,\ z,\ w,\ h,\ l,\ r_1,\ r_2,\ r_3]\]</div>
+<p>前三个是中心位置（米），中间三个是宽、高、长（米），后三个是欧拉角姿态。在室内 3D 检测基准 SUN-RGBD（AP@15）上，Gemini Robotics-ER 拿到 <strong>48.3%</strong>（表 4 L493），不仅大幅甩开 Gemini 2.0 Flash（30.7%），还超过了专门训的 3D 检测专家网络 ImVoxelNet（43.7%，且专家网络只能认固定 10 类物体，ER 可以用任意自然语言搜"装糖的罐子"）。此外，给两张不同角度的图，ER 还能直接判断左图的标定点在右图哪儿、有没有出画（多视角对应，L473–L486）。</p>
+<p><strong>一句话</strong>：有深度相机就用 ER 的 <code>[y, x]</code> 做针孔反投影，没深度相机 ER 也能单图直出 9 参数米制 3D 框。</p>
+<h3 id="er-16-agentic-vision2026-12-05">第五步：ER 1.6 的 Agentic Vision——看不清表盘，就自己放大写代码算（2026-12-05）</h3>
+<p><strong>类比：抄电表的老师傅。</strong> 站在两米外看墙上的压力表，谁也报不准是 64 还是 68。老师傅怎么做？先走近蹲下盯住表盘（<strong>局部放大</strong>），看清最小一格代表多少，再看指针停在零刻度到满刻度之间的几分之几（<strong>几何换算</strong>）。</p>
+<p>这是 Google 与 Boston Dynamics（波士顿动力）在四足机器人 Spot 工厂巡检里碰到的真问题（<code>gr-er-1-6-blog.txt</code> L64–L77）：一张巡检大图里，压力表只占角落一小块，如果让大模型"一眼看图硬猜数字"，ER 1.5 的准确率只有惨淡的 <strong>23%</strong>（L78）。</p>
+<p>ER 1.6 引入 <strong>Agentic Vision（智能体视觉：把看图拆成多轮"指点 + 调 Python 裁图与计算"）</strong>（L76–L86，工具循环机制见 《从零造 Agent Harness》第 3 章 工具设计）：</p>
+<ol>
+<li><strong>找表盘</strong>：在原图上框出压力表的 <code>[y0, x0, y1, x1]</code>；</li>
+<li><strong>写代码放大（Zoom）</strong>：自己在沙盒里写几行 Python 把表盘区域裁剪放大，重新喂给自己看，细小刻度与单位文字（如 <code>psi</code>）瞬间清晰；</li>
+<li><strong>关键点指点</strong>：在放大图上精准标出 4 个点——表盘转轴中心 <span class="arithmatex">\(C(y_c, x_c)\)</span>、最小刻度 <span class="arithmatex">\(P_{\min}\)</span>（对应 <span class="arithmatex">\(v_{\min}\)</span>）、最大刻度 <span class="arithmatex">\(P_{\max}\)</span>（对应 <span class="arithmatex">\(v_{\max}\)</span>）、指针尖端 <span class="arithmatex">\(P_{\text{needle}}\)</span>；</li>
+<li><strong>写代码算角度插值</strong>：不再靠语言 token 心算三角函数，直接调 <code>math.atan2</code> 算从最小刻度顺时针扫过的角度比例：</li>
+</ol>
+<p>$<span class="arithmatex">\(v = v_{\min} + \frac{\Delta\phi_{\text{needle}}}{\Delta\phi_{\text{span}}} \times (v_{\max} - v_{\min})\)</span>$</p>
+<ul>
+<li><span class="arithmatex">\(\Delta\phi_{\text{span}}\)</span>：从最小刻度 <span class="arithmatex">\(P_{\min}\)</span> 顺着表盘走向转到最大刻度 <span class="arithmatex">\(P_{\max}\)</span> 的总张角；</li>
+<li><span class="arithmatex">\(\Delta\phi_{\text{needle}}\)</span>：从最小刻度顺着同一方向转到指针 <span class="arithmatex">\(P_{\text{needle}}\)</span> 的张角。</li>
+</ul>
+<p><strong>例子</strong>（手算一块 0–100 psi 的圆形压力表）：设表盘顺时针走，最小刻度 <code>0 psi</code> 在左下（钟面 7 点半方向，顺时针起算记 <span class="arithmatex">\(0^\circ\)</span>），最大刻度 <code>100 psi</code> 在右下（钟面 4 点半方向，顺时针共扫过 <span class="arithmatex">\(\Delta\phi_{\text{span}} = 270^\circ\)</span>）。放大后通过指点坐标算出指针顺时针扫过了 <span class="arithmatex">\(\Delta\phi_{\text{needle}} = 175.5^\circ\)</span>：</p>
+<div class="arithmatex">\[v = 0 + \frac{175.5^\circ}{270^\circ} \times (100 - 0) = 0.65 \times 100 = \mathbf{65.0}\text{ psi}\]</div>
+<p>看一眼博客里的四档实测成功率（<code>gr-er-1-6-blog.txt</code> L78–L80）：</p>
+<table>
+<thead>
+<tr>
+<th>模型与配置</th>
+<th>仪表读数准确率</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gemini Robotics-ER 1.5</td>
+<td>23%</td>
+<td>上一代底座，不支持 agentic vision</td>
+</tr>
+<tr>
+<td>Gemini 3.0 Flash（通用底座）</td>
+<td>67%</td>
+<td>视觉底座升级，但没做机器人空间特训</td>
+</tr>
+<tr>
+<td>Gemini Robotics-ER 1.6（关 agentic vision）</td>
+<td>86%</td>
+<td>空间指点与刻度理解特训（+19 pp）</td>
+</tr>
+<tr>
+<td><strong>Gemini Robotics-ER 1.6（开 agentic vision）</strong></td>
+<td><strong>93%</strong></td>
+<td>加上"放大 + 指点 + 代码算角度"再拔高 +7 pp，连最小刻度之内的亚刻度（sub-tick）都能读准（L86）</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="ER 1.6 Agentic Vision 读仪表流水线与准确率对比" src="../figures/03-er-agentic-gauge.png" />
+<em>图 3-2 · 把"一眼硬猜"拆成"框表盘 → 裁图放大 → 标四点 → 代码算角度占比"，仪表读数准确率从 23% 一路拉到 93%</em></p>
+<p><strong>一句话</strong>：大模型不擅长一眼看清远景小字和心算几何，给它配上"裁图放大 + 指点标定 + Python 算角度"的闭环，视觉短板就变成了代码长板。</p>
+<h3 id="agentic-vision">动画演示：千分位抓取坐标换算 + Agentic Vision 读表盘</h3>
+<p><img alt="空间坐标与仪表读数演示" src="../animations/03-er-spatial-gauge.gif" /></p>
+<p>可交互版：<a href="../animations/03-er-spatial-gauge.html">animations/03-er-spatial-gauge.html</a>（拖动表盘指针角度与抓取角 <span class="arithmatex">\(\theta\)</span>，实时看 <code>[y, x]</code> 千分位坐标、像素换算和四步读表过程）</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>左半边是桌面俯视图（第二、三步）：显示夹爪中心 <code>[y, x]</code>（注意先竖后横！）和抓取角 <span class="arithmatex">\(\theta \in [-90^\circ, 90^\circ]\)</span> 对应的平行二指方向。</li>
+<li>右半边演示第五步 Agentic Vision 读表的四拍动作：① 原图框出角落小表盘 → ② 放大高清表盘 → ③ 标出圆心、零点、满量程和针尖四个 <code>[y, x]</code> 点 → ④ 代码算出顺时针张角占比与 <code>psi</code> 读数。拖动滑块改变真实指针位置，看四个点与读数怎么同步变化。</li>
+</ol>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第二步 · <code>[y, x]</code> 坐标与反投影）：一台 <span class="arithmatex">\(1280 \times 720\)</span>（宽 <span class="arithmatex">\(W = 1280\)</span>，高 <span class="arithmatex">\(H = 720\)</span>）的 RGB-D 相机拍向桌面，ER 返回杯把的指点 <code>{"point": [250, 750], "label": "mug handle"}</code>。（a）算出杯把在原图上的像素坐标 <span class="arithmatex">\((p_x, p_y)\)</span>；（b）若相机主点在正中 <span class="arithmatex">\((640, 360)\)</span>，焦距 <span class="arithmatex">\(f_x = f_y = 800\)</span> 像素，该点深度 <span class="arithmatex">\(Z = 0.50\)</span> 米，求杯把在相机坐标系下的三维坐标 <span class="arithmatex">\((X, Y, Z)\)</span>。</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第三步 · 俯视抓取角对称性）：一根长条胡萝卜斜躺在桌面上，长轴与图像水平轴（<span class="arithmatex">\(x\)</span> 轴）夹角为 <span class="arithmatex">\(+35^\circ\)</span>。要让平行二指夹爪<strong>垂直于胡萝卜长轴</strong>夹在正中间，按 GR 1.0 附录 B.1 的约定（<span class="arithmatex">\(\theta \in [-90^\circ, +90^\circ]\)</span>，<span class="arithmatex">\(\theta = 0^\circ\)</span> 为两指连线平行于 <span class="arithmatex">\(x\)</span> 轴），ER 应该输出的抓取角 <span class="arithmatex">\(\theta\)</span> 是多少度？（画个十字验证正负号。）</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第五步 · Agentic Vision 读仪表）：一块温度表量程为 <span class="arithmatex">\(-20^\circ\text{C} \sim +100^\circ\text{C}\)</span>，刻度从左下顺时针均匀排到右下，总张角 <span class="arithmatex">\(\Delta\phi_{\text{span}} = 240^\circ\)</span>。（a）放大指点后算出指针从 <code>-20°C</code> 刻度顺时针转过了 <span class="arithmatex">\(150^\circ\)</span>，当前温度是多少？（b）如果现场相机是从斜侧面拍的（表盘在画面里压成了椭圆），直接拿图像上的 2D 圆心算夹角会有什么偏差？如果是你写那段沙盒 Python 代码，你会多加哪一步来消除透视变形？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>认物容易动手难，ERQA 考空间；<br />
+千分整数先 y 后 x，横竖写反抓空气；<br />
+俯视抓取正负九十，对称夹爪不重号；<br />
+表盘太小别硬猜，放大指点代码算。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>GM11–GM14。练习做完后，按答错、卡住的地方补上。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ Gemini Robotics 1.0 报告</td>
+<td>§2.1–2.3（L190–L630）、附录 B.1（L2172–L2185）</td>
+<td>ERQA 六类题、CoT 提分、2D/3D/抓取/轨迹的坐标定义与零样本代码控制</td>
+</tr>
+<tr>
+<td>★ ER 1.6 官方博客</td>
+<td>全文（<code>gr-er-1-6-blog.txt</code>，131 行）</td>
+<td>指点约束推理、多视角成功检测、Spot 仪表读数与 Agentic Vision 消融</td>
+</tr>
+<tr>
+<td>Gemini 2.5 for Robotics 开发者博客</td>
+<td><code>gemini-2-5-robotics-devblog.txt</code> L55–L115</td>
+<td><code>[y, x]</code> 指点、<code>box_2d</code>、分割 <code>mask</code> 与 10 点轨迹预测的标准提示词模板</td>
+</tr>
+<tr>
+<td>官方示例 Notebook</td>
+<td><code>materials/robotics-samples/Getting Started/gemini_robotics_er.ipynb</code></td>
+<td>Pydantic 结构化输出、图像缩放省 token、<code>[y, x]</code> 可视化的完整可运行代码</td>
+</tr>
+<tr>
+<td>Embodied-R1.5（开源对照）</td>
+<td><code>materials/text/papers/embodied-r1.5-2606.11324.txt</code></td>
+<td>学术界怎么用强化学习后训练复现 ER 类的指点与空间推理能力</td>
+</tr>
+<tr>
+<td>本仓库 <a href="https://wikieden.github.io/math-and-eval-stats/lessons/57-multiview-geometry.html">math-and-eval-stats 第 57 章</a></td>
+<td>针孔模型与反投影一节</td>
+<td>从像素 <span class="arithmatex">\((p_x, p_y)\)</span> 和深度 <span class="arithmatex">\(Z\)</span> 推三维坐标的内参矩阵完整推导</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>分辨率无关归一化</strong>：仿射缩放 <span class="arithmatex">\((y, x) = (1000\,p_y/H,\ 1000\,p_x/W)\)</span> 把任意长宽比的图像统一到 <span class="arithmatex">\([0, 1000]^2\)</span> 整数格，1 个单位对应画面高/宽的 <span class="arithmatex">\(0.1\%\)</span>（在 <span class="arithmatex">\(640 \times 480\)</span> 上约 <span class="arithmatex">\(0.64 \times 0.48\)</span> 像素），离散误差小于 1 个像素。</li>
+<li><strong>反对称双指角度商空间</strong>：二指平行夹爪绕法向旋转 <span class="arithmatex">\(\pi\)</span> 不变（<span class="arithmatex">\(\theta \sim \theta + 180^\circ\)</span>），姿态空间是实射影直线 <span class="arithmatex">\(\mathbb{R}\mathrm{P}^1 \cong (-90^\circ, 90^\circ]\)</span>；去掉冗余半圆能避免回归或分类时的双峰歧义。</li>
+<li><strong>针孔反投影</strong>：图像平面齐次点 <span class="arithmatex">\(\tilde{p} = [p_x, p_y, 1]^\top\)</span>，内参矩阵 <span class="arithmatex">\(K = \bigl[\begin{smallmatrix}f_x &amp; 0 &amp; c_x\\ 0 &amp; f_y &amp; c_y\\ 0 &amp; 0 &amp; 1\end{smallmatrix}\bigr]\)</span>，则相机系三维点 <span class="arithmatex">\(P_c = Z K^{-1}\tilde{p}\)</span>。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(p_x = \frac{x}{1000}W,\quad p_y = \frac{y}{1000}H\)</span></td>
+<td>千分位 <code>[y, x]</code> 转图像像素坐标 <span class="arithmatex">\((p_x, p_y)\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\theta_{\text{norm}} = ((\theta + 90) \bmod 180) - 90\)</span></td>
+<td>任意平面角折叠回平行夹爪唯一区间 <span class="arithmatex">\([-90^\circ, 90^\circ)\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(X = \frac{(p_x - c_x)Z}{f_x},\quad Y = \frac{(p_y - c_y)Z}{f_y}\)</span></td>
+<td>像素坐标结合深度 <span class="arithmatex">\(Z\)</span> 反投影为米制三维坐标</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(v = v_{\min} + \frac{\Delta\phi_{\text{needle}}}{\Delta\phi_{\text{span}}}(v_{\max} - v_{\min})\)</span></td>
+<td>圆形表盘按顺时针张角占比线性插值读数</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python 标准库。代码在仓库本地 <code>gemini-robotics/solutions/chapter-code/ch03_embodied_reasoning.py</code>，配套测试 <code>tests/test_ch03.py</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd gemini-robotics/solutions/chapter-code  
+uv run python ch03_embodied_reasoning.py   # 一步一步打印  
+uv run pytest tests/test_ch03.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第二步 千分位转像素</td>
+<td><span class="arithmatex">\(p_x = \frac{x}{1000}W,\ p_y = \frac{y}{1000}H\)</span></td>
+<td><code>norm_yx_to_pixel(375, 625, 640, 480)</code></td>
+<td><code>(400.0, 180.0)</code>（横竖写反会偏 <code>200.0</code> px）</td>
+</tr>
+<tr>
+<td>第三步 夹爪角度归一</td>
+<td><span class="arithmatex">\(((\theta + 90) \bmod 180) - 90\)</span></td>
+<td><code>wrap_gripper_angle_deg(135)</code></td>
+<td><code>-45</code> 度（与 <code>-45</code> 度等价）</td>
+</tr>
+<tr>
+<td>第四步 深度反投影</td>
+<td><span class="arithmatex">\(X = (p_x - c_x)Z/f_x\)</span></td>
+<td><code>deproject_pixel_to_3d(400, 180, 0.75, ...)</code></td>
+<td><code>(0.10, -0.075, 0.75)</code> 米</td>
+</tr>
+<tr>
+<td>第五步 表盘张角读数</td>
+<td><span class="arithmatex">\(v_{\min} + \frac{\Delta\phi_{\text{needle}}}{\Delta\phi_{\text{span}}}\Delta v\)</span></td>
+<td><code>read_circular_gauge(...)</code></td>
+<td>张角 <code>175.5° / 270.0°</code> → <code>65.0</code> psi</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def norm_yx_to_pixel(y: int, x: int, width: int, height: int) -&gt; tuple[float, float]:
+    return (x / 1000.0) * width, (y / 1000.0) * height   # 输入 [y, x]，返回像素 (px, py)
+
+def clockwise_sweep_deg(cy: float, cx: float, y0: float, x0: float, y1: float, x1: float) -&gt; float:
+    # 图像坐标系 y 向下、x 向右：atan2(y - cy, x - cx) 增大方向本来就是顺时针！
+    a0 = math.degrees(math.atan2(y0 - cy, x0 - cx))
+    a1 = math.degrees(math.atan2(y1 - cy, x1 - cx))
+    return (a1 - a0) % 360.0
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ol>
+<li>数学课本里 <span class="arithmatex">\(y\)</span> 轴向上，<code>atan2(dy, dx)</code> 逆时针变大；但图像里 <strong><span class="arithmatex">\(y\)</span> 轴向下</strong>（越往下 <code>y</code> 越大），所以 <code>atan2(y - cy, x - cx)</code> 天然就是<strong>顺时针变大</strong>！如果照搬数学课本加负号，顺时针表盘的读数会变成 <span class="arithmatex">\(100 - v\)</span>。</li>
+<li><code>wrap_gripper_angle_deg</code> 里 Python 的取模 <code>%</code> 对负数总是返回非负数（例如 <code>-95 % 180 == 85</code>），这在 C++ 里行为完全相反（C++ 的 <code>-95 % 180 == -95</code>），跨语言移植控制代码时要格外留心。</li>
+<li>表盘如果宽和高不等（非正方形图像上直接用千分位 <code>y, x</code> 算 <code>atan2</code>），圆会被拉扁成椭圆！<strong>算角度前必须先把 <code>[y, x]</code> 乘上 <code>(H, W)</code> 还原成真实等比例像素</strong>，否则 45 度角都会算歪。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>在一张 <span class="arithmatex">\(1920 \times 1080\)</span>（16:9）的图上，不乘 <code>(W, H)</code> 直接拿千分位 <code>[y, x]</code> 进 <code>atan2</code>，看看原本 <span class="arithmatex">\(65.0\text{ psi}\)</span> 的读数会歪成多少。</li>
+<li>给 <code>norm_yx_to_pixel</code> 配一个批量转换 2D 框 <code>[y0, x0, y1, x1]</code> 并算框面积占比的小函数。</li>
+</ul><nav class="pager"><a href="02-google-lineage.html">← 第 2 章 · 前史：Google 机器人十年</a><a href="04-gr1-vla-architecture.html">第 4 章 · GR 1.0 VLA：云端大脑 + 本地小脑 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/reading-gemini-robotics">github.com/wikieden/reading-gemini-robotics</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

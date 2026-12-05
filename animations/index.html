@@ -70,7 +70,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 </div></header>
 <main>
 <h1 id="_1">动画演示</h1>
-<p>每章关键原理配一个可交互动画。讲义 md 里嵌的是 GIF（GitHub、Markdown 预览和 Mac 备忘录都能直接播放）；想自己拖滑块、单步，就用浏览器打开同名 <code>.html</code>（或在仓库根目录起 <code>python3 -m http.server</code>，打开 <code>gemini-robotics/notes/animations/</code>）。GIF 用 <code>node tools/anim-capture/capture.mjs &lt;页面&gt; &lt;输出.gif&gt; 150</code> 录。</p>
+<p>每章关键原理配一个可交互动画。讲义 md 里嵌的是 GIF（GitHub、Markdown 预览和 Mac 备忘录都能直接播放）；想自己拖滑块、单步，就用浏览器打开同名 <code>.html</code>（或在仓库根目录起 <code>tools/serve.sh</code>，打开 <code>gemini-robotics/notes/animations/</code>）。GIF 用 <code>node tools/anim-capture/capture.mjs &lt;页面&gt; &lt;输出.gif&gt; &lt;每帧毫秒&gt;</code> 录。</p>
 <table>
 <thead>
 <tr>
@@ -86,6 +86,24 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td>ER 拆任务、判成败；云端 VLA 每隔"延迟"送一块动作，块覆盖时长短于延迟就卡顿</td>
 <td><a href="01-dual-model-loop.gif">01-dual-model-loop.gif</a></td>
 <td><a href="01-dual-model-loop.html">html</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>SayCan 的 <code>Say × Can</code> 相乘打分筛掉空想技能；RT-1 / RT-2 的 256 格动作离散化精度对比</td>
+<td><a href="02-saycan-rt2.gif">02-saycan-rt2.gif</a></td>
+<td><a href="02-saycan-rt2.html">html</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td>ER 千分位 <code>[y, x, θ]</code> 俯视抓取坐标换算 + ER 1.6 Agentic Vision 放大指点代码算表盘读数</td>
+<td><a href="03-er-spatial-gauge.gif">03-er-spatial-gauge.gif</a></td>
+<td><a href="03-er-spatial-gauge.html">html</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td>异步动作块流水线：不跳过期步倒退、跳过前 <span class="arithmatex">\(d\)</span> 步硬切、跳过 <span class="arithmatex">\(d\)</span> 步加 <span class="arithmatex">\(M\)</span> 步平滑三种模式对比</td>
+<td><a href="04-async-chunk-blending.gif">04-async-chunk-blending.gif</a></td>
+<td><a href="04-async-chunk-blending.html">html</a></td>
 </tr>
 </tbody>
 </table>

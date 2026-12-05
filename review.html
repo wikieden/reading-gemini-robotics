@@ -200,6 +200,137 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <p>例：用夹子装糕点 5% → 100%：绝对 +95 pp，相对 ×20。</p>
 <p>口诀：跟谁比、绝对相对、测几次，近百就换失败率。</p>
 </details>
+<h2 id="google">前史：Google 机器人十年</h2>
+<h3 id="gm07-saycan">GM07 · SayCan 选下一步技能的公式是什么？两项概率分别由谁给出、解决什么问题？</h3>
+<p>来源：<a href="lessons/02-google-lineage.html">第 2 章</a> 第一步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<div class="arithmatex">\[\pi^* = \arg\max_{\pi \in \Pi}\ p(\ell_\pi \mid i) \cdot p(c_\pi \mid s, \ell_\pi)\]</div>
+<ul>
+<li><span class="arithmatex">\(p(\ell_\pi \mid i)\)</span>（Say）：大语言模型给的概率——文字描述为 <span class="arithmatex">\(\ell_\pi\)</span> 的技能对完成高层指令 <span class="arithmatex">\(i\)</span> 有多有用。</li>
+<li><span class="arithmatex">\(p(c_\pi \mid s, \ell_\pi)\)</span>（Can）：强化学习价值函数（affordance 可供性）给的概率——当前场景状态 <span class="arithmatex">\(s\)</span> 下该技能能成功做完的概率。</li>
+</ul>
+<p>例：擦湿桌面，"拿纸巾" <span class="arithmatex">\(0.70 \times 0.10 = 0.070\)</span>（桌上没纸巾被筛掉），"拿海绵" <span class="arithmatex">\(0.25 \times 0.90 = 0.225\)</span> 胜出。</p>
+<p>口诀：光说不练乘可行，SayCan 落地靠相乘。</p>
+</details>
+<h3 id="gm08-rt-1-rt-2">GM08 · RT-1 和 RT-2 是怎么把连续机器人动作编码成整数词的？最坏量化误差怎么算？</h3>
+<p>来源：<a href="lessons/02-google-lineage.html">第 2 章</a> 第二、三步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>把每一维连续动作区间 <span class="arithmatex">\([a_{\min}, a_{\max}]\)</span> 均匀离散化成 <strong>256 个整数格（<code>0</code> 到 <code>255</code>）</strong>：</p>
+<div class="arithmatex">\[b = \operatorname{clip}\!\left(\operatorname{round}\!\left(\frac{a - a_{\min}}{a_{\max} - a_{\min}} \times 255\right),\ 0,\ 255\right), \qquad \hat{a} = a_{\min} + \frac{b}{255}(a_{\max} - a_{\min})\]</div>
+<p>共有 255 个间隔，一格宽 <span class="arithmatex">\(\Delta = (a_{\max} - a_{\min})/255\)</span>，最坏半格误差为 <span class="arithmatex">\(\Delta / 2 = (a_{\max} - a_{\min}) / 510\)</span>。</p>
+<p>例：<span class="arithmatex">\([-0.10, +0.10]\)</span> m 上 <span class="arithmatex">\(a = 0.035\)</span> m <span class="arithmatex">\(\to b = 172\)</span>，还原 <span class="arithmatex">\(\hat{a} \approx 0.03490\)</span> m，最坏误差约 0.39 mm。</p>
+<p>口诀：二五六格把数编。</p>
+</details>
+<h3 id="gm09-rt-2-co-fine-tuningrt-2">GM09 · RT-2 的 co-fine-tuning（联合微调）是什么？RT-2 最大的工程瓶颈是什么？</h3>
+<p>来源：<a href="lessons/02-google-lineage.html">第 2 章</a> 第三步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>Co-fine-tuning</strong>：微调 VLM 输出动作 token 时，不在纯机器人数据上单训，而是把<strong>机器人动作数据与原始互联网图像问答（VQA）数据混在同一个 batch 里合训</strong>，保住网页常识（55B 模型未见场景泛化从 RT-1 的 32% 升到 62%）。</li>
+<li><strong>最大瓶颈</strong>：自回归逐词吐动作太慢，55B 模型跑在云上只有 <strong>1–3 Hz</strong>（5B 也只有约 5 Hz），做不了需要 50 Hz 闭环的灵巧操作。</li>
+</ul>
+<p>口诀：网页混训常识迁；模型越大手越慢，一到三赫卡灵巧。</p>
+</details>
+<h3 id="gm10-open-x-embodimentautort-rt-h-gemini-robotics">GM10 · Open X-Embodiment、AutoRT 和 RT-H 各自给 Gemini Robotics 铺了哪块路？</h3>
+<p>来源：<a href="lessons/02-google-lineage.html">第 2 章</a> 第四、五步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>OXE（RT-X）</strong>：22 种机器人 100 万+ 轨迹合训，暴露了小模型吃不下异构身体、需要专门跨本体机制 → 引出 GR 1.5 的 <strong>Motion Transfer</strong>。</li>
+<li><strong>AutoRT</strong>：VLM + LLM 指挥 20+ 台机器人在楼里自主收了 7.7 万条数据，首创受阿西莫夫启发的 <strong>Robot Constitution（机器人宪法）</strong> → 引出 <strong>ASIMOV 安全基准</strong>。</li>
+<li><strong>RT-H</strong>：在高层任务和底层数字动作之间插入 <code>"move arm forward"</code> 这类<strong>语言动作（language motion）</strong>中间层 → 引出 GR 1.5 的 <strong>Thinking VLA（先想再动）</strong>。</li>
+</ul>
+<p>口诀：十年汇成双模型，脑管推理手追频。</p>
+</details>
+<h2 id="er">具身推理（ER）</h2>
+<h3 id="gm11-gemini-er-2d-2d-w-h">GM11 · Gemini 和 ER 输出 2D 点和 2D 框的坐标格式是什么？换算回宽 W、高 H 像素的公式怎么写？</h3>
+<p>来源：<a href="lessons/03-embodied-reasoning.html">第 3 章</a> 第二步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>一律归一化成 <strong><code>0</code> 到 <code>1000</code> 的整数</strong>，且永远<strong>先 <code>y</code>（竖轴，从上往下）后 <code>x</code>（横轴，从左往右）</strong>：
+- 2D 指点：<code>[y, x]</code>
+- 2D 边界框：<code>[y0, x0, y1, x1]</code>（左上角到右下角）</p>
+<p>换算回像素：</p>
+<div class="arithmatex">\[p_x = \frac{x}{1000} \times W, \qquad p_y = \frac{y}{1000} \times H\]</div>
+<p>例：<span class="arithmatex">\(640 \times 480\)</span> 画面里 <code>[375, 625]</code> 对应 <span class="arithmatex">\(p_x = 400,\ p_y = 180\)</span>；横竖拆反会偏出 200 像素。</p>
+<p>口诀：千分整数先 y 后 x，横竖写反抓空气。</p>
+</details>
+<h3 id="gm12-er-top-down-grasp-90-90">GM12 · ER 的俯视抓取（Top-Down Grasp）输出哪三个数？为什么旋转角 θ 只取 [-90°, +90°]？</h3>
+<p>来源：<a href="lessons/03-embodied-reasoning.html">第 3 章</a> 第三步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>输出 <strong><code>[y, x, θ]</code></strong>：<code>y, x</code> 是 <code>0–1000</code> 的夹取中心，<span class="arithmatex">\(\theta \in [-90^\circ, +90^\circ]\)</span> 是整数角度，其中 <span class="arithmatex">\(\theta = 0^\circ\)</span> 表示夹爪两指连线平行于图像水平轴。</p>
+<p>因为<strong>平行二指夹爪是对称的</strong>，旋转 <span class="arithmatex">\(180^\circ\)</span>（左右两指互换）物理姿态完全等价；把角度限制在半圆 <span class="arithmatex">\([-90^\circ, +90^\circ]\)</span> 可以消除"同一夹法对应两个相差 <span class="arithmatex">\(180^\circ\)</span> 的标签"的训练歧义。</p>
+<p>口诀：俯视抓取正负九十，对称夹爪不重号。</p>
+</details>
+<h3 id="gm13-px-py-z-er-3d">GM13 · 拿到像素坐标 (px, py) 和深度 Z，怎么算相机系三维坐标？没深度图时 ER 怎么报 3D 框？</h3>
+<p>来源：<a href="lessons/03-embodied-reasoning.html">第 3 章</a> 第四步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>有深度图（针孔反投影）</strong>：已知焦距 <span class="arithmatex">\((f_x, f_y)\)</span> 和主点 <span class="arithmatex">\((c_x, c_y)\)</span>，</li>
+</ul>
+<p>$<span class="arithmatex">\(X = \frac{(p_x - c_x)\,Z}{f_x}, \qquad Y = \frac{(p_y - c_y)\,Z}{f_y}\)</span>$</p>
+<p>例：<span class="arithmatex">\((400, 180)\)</span>、主点 <span class="arithmatex">\((320, 240)\)</span>、<span class="arithmatex">\(f = 600\)</span>、<span class="arithmatex">\(Z = 0.75\)</span> m <span class="arithmatex">\(\implies (0.10, -0.075, 0.75)\)</span> m。
+- <strong>无深度图（单目 3D 检测）</strong>：ER 直接输出保留两位小数的 9 个文本数字 <code>[x, y, z, w, h, l, r1, r2, r3]</code>（米制中心、宽高长、三个欧拉角），SUN-RGBD AP@15 达 48.3%。</p>
+</details>
+<h3 id="gm14-er-16-agentic-vision-23-93">GM14 · ER 1.6 的 Agentic Vision 是怎么把仪表读数准确率从 23% 提到 93% 的？</h3>
+<p>来源：<a href="lessons/03-embodied-reasoning.html">第 3 章</a> 第五步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>不靠一眼看远图硬猜，而是把视觉推理和沙盒代码执行结合成四步：
+1. 在原图定位表盘框；
+2. 写 Python 裁剪放大（zoom）看清细小刻度与单位；
+3. 在放大图上对<strong>圆心、零刻度、满刻度、指针尖</strong>四个位置做指点 <code>[y, x]</code>；
+4. 写代码调 <code>atan2</code> 算顺时针张角占比，线性插值：<span class="arithmatex">\(v = v_{\min} + \frac{\Delta\phi_{\text{needle}}}{\Delta\phi_{\text{span}}}(v_{\max} - v_{\min})\)</span>。</p>
+<p>实测阶梯：ER 1.5（23%）→ Gemini 3.0 Flash（67%）→ ER 1.6 关 agentic vision（86%）→ 开 agentic vision（<strong>93%</strong>）。</p>
+<p>口诀：表盘太小别硬猜，放大指点代码算。</p>
+</details>
+<h2 id="gr-10-vla">GR 1.0 VLA：云端 + 本地</h2>
+<h3 id="gm15-d-r-m-d-h">GM15 · 异步动作块流水线里，延迟 d 步、重规划间隔 R 步、平滑过渡 M 步，新块到达时为什么要砍掉前 d 步？预测视野 H 至少要多长？</h3>
+<p>来源：<a href="lessons/04-gr1-vla-architecture.html">第 4 章</a> 第二步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>为什么要砍前 <span class="arithmatex">\(d\)</span> 步</strong>：新块是根据 <span class="arithmatex">\(d\)</span> 步（约 250 ms）之前拍的旧画面算出来的；等它送到机载电脑时，真实世界已经往前走了 <span class="arithmatex">\(d\)</span> 步，<span class="arithmatex">\(a_0 \dots a_{d-1}\)</span> 已经过期，不砍掉就会把机械臂往过去的位置猛拽。</li>
+<li><strong>最小视野下限</strong>：砍掉前 <span class="arithmatex">\(d\)</span> 步后，剩下的动作还要撑到下一块到达（隔 <span class="arithmatex">\(R\)</span> 步）并留出 <span class="arithmatex">\(M\)</span> 步和下一块做重叠平滑，所以：</li>
+</ul>
+<p>$<span class="arithmatex">\(H \ge d + R + M\)</span>$</p>
+<p>例：<span class="arithmatex">\(d = 13,\ R = 10,\ M = 3 \implies H \ge 26\)</span> 步。</p>
+<p>口诀：到达先砍过期步，接缝加权防抽搐。</p>
+</details>
+<h3 id="gm16-m">GM16 · 新旧两个动作块交接时怎么做 M 步线性平滑？写出公式并算一步例子。</h3>
+<p>来源：<a href="lessons/04-gr1-vla-architecture.html">第 4 章</a> 第二步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>对齐当前时刻（新块丢掉前 <span class="arithmatex">\(d\)</span> 步）后，在前 <span class="arithmatex">\(M\)</span> 步（<span class="arithmatex">\(k = 0, \dots, M-1\)</span>）按线性权重过渡：</p>
+<div class="arithmatex">\[a_{\text{exec}}[k] = (1 - w_k)\,a_{\text{old}}[k] + w_k\,a_{\text{new}}[d + k], \qquad w_k = \frac{k + 1}{M + 1}\]</div>
+<p>例：<span class="arithmatex">\(M = 3\)</span>（权重 <span class="arithmatex">\(0.25, 0.50, 0.75\)</span>），旧块剩 <code>[100, 102, 104]</code> mm，新块对齐后是 <code>[108, 110, 112]</code> mm，混合后得到 <code>[102.0, 106.0, 110.0]</code> mm，把原本一步跳 10 mm 摊平到每步 4 mm。</p>
+</details>
+<h3 id="gm17-gr-10-aloha-2">GM17 · GR 1.0 的训练数据由哪两部分组成？ALOHA 2 双臂有几个自由度？</h3>
+<p>来源：<a href="lessons/04-gr1-vla-architecture.html">第 4 章</a> 第三步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>ALOHA 2 硬件</strong>：两只 6-DoF ViperX 从臂 + 两个平行夹爪 = <strong>14 DoF</strong>（配两只小号 WidowX 主臂遥操作）。</li>
+<li><strong>两部分训练数据</strong>：
+  1. <strong>真机动作数据</strong>：ALOHA 2 车队采集 12 个月、数千小时、数千种任务（每 1000 小时 @ 50 Hz = 1.8 亿步）；
+  2. <strong>非动作混合数据</strong>：网页文档、代码、多模态音视频图文、具身推理（ER）与视觉问答（VQA）数据，用来保住语言理解与开放世界泛化。</li>
+</ul>
+</details>
+<h3 id="gm18-aloha-2-gr-10-03b-paligemmaclip">GM18 · 用同一套 ALOHA 2 数据重训后，GR 1.0 相比 π0（3B PaliGemma）和多任务扩散策略（CLIP）主要赢在哪？</h3>
+<p>来源：<a href="lessons/04-gr1-vla-architecture.html">第 4 章</a> 第四步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ol>
+<li><strong>高难度灵巧与软体操作</strong>（20 任务开箱测）：绕耳机线、叠布、开文件夹等难任务上两个基线接近 0%，GR 1.0 一半任务 &gt; 80%。</li>
+<li><strong>未见物体 + 细粒度指令听话度</strong>：熟悉物体上 GR 1.0 和 <span class="arithmatex">\(\pi_0\)</span> 都赢扩散策略（说明 VLM 底座强于冻结 CLIP）；换上<strong>没见过的新物体 + 复杂空间描述词</strong>，3B 的 <span class="arithmatex">\(\pi_0\)</span> 开始抓错，Gemini 大底座明显领先。</li>
+<li><strong>三维泛化（85 任务）</strong>：面对背景/光照干扰（28%）、带错别字或西班牙语的指令改写（28%）、新初始位置与新实例（24%），混训了网页与 ER 数据的 GR 1.0 全面占优。</li>
+</ol>
+<p>口诀：千时双臂混网页，生词错字也听懂。</p>
+</details>
 <hr />
 <h2 id="_5">已掌握</h2>
 <p>（连续答对 5 次的卡片移到这里。）</p>

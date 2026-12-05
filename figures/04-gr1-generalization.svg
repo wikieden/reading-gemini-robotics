@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="305" viewBox="0 0 750 305">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">GR 1.0 训练数据金字塔与 85 任务泛化评测构成</text>
+<text x="16.0" y="295.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">数据来源：1.0 报告 §3.1 与 §3.4（85 个真机泛化任务 = 17 分布内 + 24 视觉 + 24 指令 + 20 动作）</text>
+<rect x="20.0" y="48.0" width="344.0" height="222.0" rx="10" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.55"/>
+<text x="30.0" y="66.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold">跨模态混合训练配方（越往下体量越大）</text>
+<rect x="112.0" y="80.0" width="160.0" height="38.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="192.0" y="95.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold">ALOHA 2 双臂真机动作</text>
+<text x="192.0" y="110.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">12 个月 · 数千小时 · 数千任务</text>
+<rect x="82.0" y="126.0" width="220.0" height="38.0" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4" opacity="1"/>
+<text x="192.0" y="141.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold">具身推理 (ER) 与 VQA 数据</text>
+<text x="192.0" y="156.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">指点、2D/3D 框、空间问答</text>
+<rect x="52.0" y="172.0" width="280.0" height="38.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="192.0" y="187.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold">多模态内容与代码</text>
+<text x="192.0" y="202.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">图像、视频、音频、程序逻辑</text>
+<rect x="34.0" y="218.0" width="316.0" height="38.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="192.0" y="233.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold">大规模互联网网页与多语言文档</text>
+<text x="192.0" y="248.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">生僻物名、多国语言、拼写容错来源</text>
+<rect x="384.0" y="48.0" width="346.0" height="222.0" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.55"/>
+<text x="394.0" y="66.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#ea580c" text-anchor="start" font-weight="bold">§3.4 泛化基准（共 85 个真机任务）</text>
+<text x="398.0" y="97.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="start" font-weight="bold">分布内 (In-Dist)</text>
+<rect x="520.0" y="84.0" width="104.0" height="20.0" rx="4" fill="#6b7280" stroke="#6b7280" stroke-width="1.4" opacity="0.85"/>
+<text x="632.0" y="98.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="bold">20%</text>
+<text x="398.0" y="115.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6b7280" text-anchor="start" font-weight="normal">17 个任务 · 训练同款场景与指令</text>
+<text x="398.0" y="143.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="start" font-weight="bold">视觉泛化 (Visual)</text>
+<rect x="520.0" y="130.0" width="145.6" height="20.0" rx="4" fill="#2563eb" stroke="#2563eb" stroke-width="1.4" opacity="0.85"/>
+<text x="673.6" y="144.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#2563eb" text-anchor="start" font-weight="bold">28%</text>
+<text x="398.0" y="161.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6b7280" text-anchor="start" font-weight="normal">24 个 · 加杂物 / 换背景桌布 / 改光照</text>
+<text x="398.0" y="189.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="start" font-weight="bold">指令泛化 (Instr.)</text>
+<rect x="520.0" y="176.0" width="145.6" height="20.0" rx="4" fill="#7c3aed" stroke="#7c3aed" stroke-width="1.4" opacity="0.85"/>
+<text x="673.6" y="190.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#7c3aed" text-anchor="start" font-weight="bold">28%</text>
+<text x="398.0" y="207.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6b7280" text-anchor="start" font-weight="normal">24 个 · 拼写错字 / 西班牙语 / 改写</text>
+<text x="398.0" y="235.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="start" font-weight="bold">动作泛化 (Action)</text>
+<rect x="520.0" y="222.0" width="124.8" height="20.0" rx="4" fill="#16a34a" stroke="#16a34a" stroke-width="1.4" opacity="0.85"/>
+<text x="652.8" y="236.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#16a34a" text-anchor="start" font-weight="bold">24%</text>
+<text x="398.0" y="253.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6b7280" text-anchor="start" font-weight="normal">20 个 · 新摆放位置 / 没见过的新物体</text>
+</svg>

@@ -68,11 +68,14 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
 <span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
 </div></header>
-<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html">讲义目录</a><a href="01-overview.html" class="cur"><span class="n">1</span>全景：两个模型、八次发布</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
-<h1 id="1">第 1 章 · 全景：两个模型、八次发布</h1><div class="run"><a class="btn" href="../animations/01-dual-model-loop.html">▶ 打开本章可交互动画</a></div>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html">讲义目录</a><a href="01-overview.html" class="cur"><span class="n">1</span>全景：两个模型、八次发布</a><a href="02-google-lineage.html"><span class="n">2</span>前史：Google 机器人十年</a><a href="03-embodied-reasoning.html"><span class="n">3</span>具身推理（ER）：让大模型看懂物理世界</a><a href="04-gr1-vla-architecture.html"><span class="n">4</span>GR 1.0 VLA：云端大脑 + 本地小脑</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="1">第 1 章 · 全景：两个模型、八次发布</h1><div class="run"><a class="btn" href="../animations/01-dual-model-loop.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/reading-gemini-robotics/blob/main/code/notebooks/ch01_overview.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch01_overview.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/reading-gemini-robotics
+cd reading-gemini-robotics/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch01_overview.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
 <blockquote>
 <p>本章回答：Gemini Robotics 到底是什么？为什么要拆成"想的模型"和"动的模型"两个？两者之间传的是什么？一个跑在云上的大模型，怎么让机器人每秒动 50 次？从 2025 年 3 月到 2026 年 11 月的八次发布，各加了什么？看官方的数字时要注意什么？<br />
-讲解日期：2026-11-20 · 上一章：无 · 下一章：第 2 章 前史：Google 机器人十年（待写）<br />
+讲解日期：2026-11-20 · 上一章：无 · 下一章：<a href="../lessons/02-google-lineage.html">第 2 章 前史：Google 机器人十年</a><br />
 对应原文：1.0 报告 <code>materials/text/papers/gemini-robotics-1.0-2503.20020.txt</code> §3.1 L825–L842；1.5 报告 <code>gemini-robotics-1.5-2510.03342.txt</code> §2.1 L141–L190；官方博客 <code>materials/text/articles/gr-2-blog.txt</code>、<code>gr-er-2-blog.txt</code>、<code>gr-2-5-blog.txt</code>；GR 2 安全报告 <code>materials/text/reports/gr-2-safety-report.txt</code> L33–L63。<br />
 本章缩写：GR = Gemini Robotics；VLA = Vision-Language-Action（视觉 / 语言 / 动作）；VLM = Vision-Language Model（视觉 / 语言 / 模型）；ER = Embodied Reasoning（具身 / 推理）；ERQA = Embodied Reasoning Question Answering（具身推理 / 问答）；MT = Motion Transfer（动作 / 迁移）；DoF = Degrees of Freedom（自由 / 度）；API = Application Programming Interface（应用程序 / 编程 / 接口）；SDK = Software Development Kit（软件 / 开发 / 工具包）；OOD = Out-Of-Distribution（分布 / 之外）；Hz = Hertz（赫兹，每秒次数）；ms = millisecond（毫秒）；pp = percentage points（百分点）；ASIMOV（Google 的机器人语义安全 benchmark 系列，以科幻作家 Isaac Asimov 命名，不是缩写）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
 </blockquote>
@@ -130,6 +133,8 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 </tr>
 </tbody>
 </table>
+<p><img alt="Gemini Robotics 家族三类模型的分工与开放边界" src="../figures/01-overview-roles.png" />
+<em>图 1-1 · ER 当大脑（对全部开发者开放 API），VLA 与 On-Device 当云端手与本地手（面向合作伙伴）</em></p>
 <p><strong>一句话</strong>：Gemini Robotics 是一个"ER 当大脑 + VLA 当手"的模型家族，赌的是通用大模型的物理常识能迁移到机器人上；能公开调用的只有 ER。</p>
 <h3 id="2026-11-20">第二步：两个模型之间传的是什么——一句话的子指令（2026-11-20）</h3>
 <p><strong>类比：工长对工人说话，用的是人话，不是图纸坐标。</strong> 工长说"把左边那箱瓷砖搬到厨房"，工人自己决定怎么弯腰、怎么抓。</p>
@@ -358,6 +363,8 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <li><strong>本体</strong>：一个双臂平台 → 三种身体一个模型 → 人形全身 + 灵巧手 + 多机 → 工厂产线。</li>
 <li><strong>安全</strong>：语义安全问答 → 编排层的路由（拒绝 / 问人 / 急停）→ 对抗越狱和推理时引导。</li>
 </ul>
+<p><img alt="八次发布沿能力、本体、安全三条线的演进" src="../figures/01-overview-timeline.png" />
+<em>图 1-2 · 18 个月八次发布：能力、本体、安全三条主线同步推高（仅 1.0 与 1.5 有技术报告）</em></p>
 <p><strong>一句话</strong>：八次发布按"能力、本体、安全"三条线读；1.0、1.5 有论文，之后只有博客和模型卡。</p>
 <h3 id="2026-11-20_2">第五步：读官方数字的三个问题（2026-11-20）</h3>
 <p><strong>类比：看商品广告。</strong> "比上一代快 30%"——跟哪一代比？30% 是多少的 30%？测了几次？</p>
@@ -593,7 +600,7 @@ for t in range(0, total_ms, dt):
 <ul>
 <li>把 <code>CONTROL_HZ</code> 改成 30，看 250 ms 延迟下 <span class="arithmatex">\(K_{\min}\)</span> 变成多少。</li>
 <li>给 <code>simulate_chunk_stream</code> 加一个"新块不替换、而是接在旧块后面"的选项，比较两种做法的卡顿时长。</li>
-</ul><nav class="pager"><span></span><span></span></nav>
+</ul><nav class="pager"><span></span><a href="02-google-lineage.html">第 2 章 · 前史：Google 机器人十年 →</a></nav>
 </main></div>
 <footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/reading-gemini-robotics">github.com/wikieden/reading-gemini-robotics</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
 <script>(function(){var d=document.documentElement,K=["s","m","l","xl"];

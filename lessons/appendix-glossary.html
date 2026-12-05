@@ -68,10 +68,10 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
 <span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
 </div></header>
-<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html">讲义目录</a><a href="01-overview.html"><span class="n">1</span>全景：两个模型、八次发布</a><a href="appendix-glossary.html" class="cur">附录 · 缩写与术语表</a></nav><main>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html">讲义目录</a><a href="01-overview.html"><span class="n">1</span>全景：两个模型、八次发布</a><a href="02-google-lineage.html"><span class="n">2</span>前史：Google 机器人十年</a><a href="03-embodied-reasoning.html"><span class="n">3</span>具身推理（ER）：让大模型看懂物理世界</a><a href="04-gr1-vla-architecture.html"><span class="n">4</span>GR 1.0 VLA：云端大脑 + 本地小脑</a><a href="appendix-glossary.html" class="cur">附录 · 缩写与术语表</a></nav><main>
 <h1 id="_1">附录 · 缩写与术语表</h1>
 <blockquote>
-<p>用途：讲义里遇到缩写，先查这一页。每章开头的"本章缩写"只列这一章用到的。整理日期：2026-11-20。<br />
+<p>用途：讲义里遇到缩写，先查这一页。每章开头的"本章缩写"只列这一章用到的。整理日期：2026-12-05。<br />
 写法：缩写 = 英文全称（逐词拆开的中文意思）；"第一次出现"指本书讲义里第一次出现的那一章。按字母排序。</p>
 </blockquote>
 <h2 id="_2">缩写</h2>
@@ -86,6 +86,36 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 </thead>
 <tbody>
 <tr>
+<td>2D</td>
+<td>Two-Dimensional</td>
+<td>二维：图像平面上的高和宽</td>
+<td><a href="../lessons/03-embodied-reasoning.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>3D</td>
+<td>Three-Dimensional</td>
+<td>三维：真实物理空间里的长、宽、高</td>
+<td><a href="../lessons/03-embodied-reasoning.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>ACT</td>
+<td>Action Chunking with Transformers</td>
+<td>用 Transformer 做动作分块：一次出一整段动作</td>
+<td><a href="../lessons/04-gr1-vla-architecture.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>ALOHA</td>
+<td>A Low-cost Open-source Hardware system for bimanual teleoperation</td>
+<td>低成本开源双臂遥操作硬件平台，GR 1.0 主采集平台为 ALOHA 2</td>
+<td><a href="../lessons/04-gr1-vla-architecture.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>AP</td>
+<td>Average Precision</td>
+<td>平均精确率：精确率包络对召回率的面积，如 3D 检测的 AP@15</td>
+<td><a href="../lessons/03-embodied-reasoning.html">第 3 章</a></td>
+</tr>
+<tr>
 <td>API</td>
 <td>Application Programming Interface</td>
 <td>应用程序 / 编程 / 接口：程序之间调用的约定</td>
@@ -98,9 +128,33 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
 </tr>
 <tr>
+<td>BC</td>
+<td>Behavior Cloning</td>
+<td>行为 / 克隆：照着人类示范做监督学习</td>
+<td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>CaP</td>
+<td>Code as Policies</td>
+<td>代码即策略：让语言模型直接写 Python 控制程序</td>
+<td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>CLIP</td>
+<td>Contrastive Language-Image Pre-training</td>
+<td>对比 / 语言-图像 / 预训练：把图像和文字映射到同一向量空间的编码器</td>
+<td><a href="../lessons/04-gr1-vla-architecture.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>CoT</td>
+<td>Chain-of-Thought</td>
+<td>思维 / 链：先一步步写出推理过程，再给最终答案</td>
+<td><a href="../lessons/03-embodied-reasoning.html">第 3 章</a></td>
+</tr>
+<tr>
 <td>DoF</td>
 <td>Degrees of Freedom</td>
-<td>自由 / 度：能独立运动的关节数，如 22 DoF 的五指手</td>
+<td>自由 / 度：能独立运动的关节数，如 14 DoF 双臂、22 DoF 五指手</td>
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
 </tr>
 <tr>
@@ -112,8 +166,20 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <tr>
 <td>ERQA</td>
 <td>Embodied Reasoning Question Answering</td>
-<td>具身推理 / 问答：GR 1.0 报告发布的开源 benchmark</td>
+<td>具身推理 / 问答：GR 1.0 报告发布的 400 题开源 benchmark</td>
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>FiLM</td>
+<td>Feature-wise Linear Modulation</td>
+<td>逐特征 / 线性 / 调制：用语言指令去缩放和平移视觉特征通道</td>
+<td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>Graphics Processing Unit</td>
+<td>图形 / 处理 / 单元：并行做大量矩阵运算的加速卡</td>
+<td><a href="../lessons/04-gr1-vla-architecture.html">第 4 章</a></td>
 </tr>
 <tr>
 <td>GR</td>
@@ -126,6 +192,30 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td>Hertz</td>
 <td>赫兹：每秒几次</td>
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>ICL</td>
+<td>In-Context Learning</td>
+<td>上下文 / 内 / 学习：不改模型权重，只靠提示词里给几个示范学会新行为</td>
+<td><a href="../lessons/03-embodied-reasoning.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>JSON</td>
+<td>JavaScript Object Notation</td>
+<td>JavaScript / 对象 / 表示法：ER 输出结构化坐标与标签所用的轻量文本格式</td>
+<td><a href="../lessons/03-embodied-reasoning.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>LLM</td>
+<td>Large Language Model</td>
+<td>大 / 语言 / 模型</td>
+<td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>LMP</td>
+<td>Language Model Program</td>
+<td>语言模型 / 程序：Code as Policies 里由语言模型生成的机器人控制程序</td>
+<td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
 </tr>
 <tr>
 <td>ms</td>
@@ -146,16 +236,70 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
 </tr>
 <tr>
+<td>OXE</td>
+<td>Open X-Embodiment</td>
+<td>开放 / 跨 / 本体：21 家机构联合整理的 22 种机器人、100 万+ 轨迹数据集</td>
+<td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
+</tr>
+<tr>
 <td>pp</td>
 <td>percentage points</td>
 <td>百分点：两个百分比之差，如 5% → 100% 是 +95 pp</td>
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
 </tr>
 <tr>
+<td>psi</td>
+<td>pounds per square inch</td>
+<td>磅 / 每平方英寸：工业压力表常见压强单位</td>
+<td><a href="../lessons/03-embodied-reasoning.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>RGB</td>
+<td>Red, Green, Blue</td>
+<td>红 / 绿 / 蓝：彩色相机的三通道图像；加深度通道记作 RGB-D</td>
+<td><a href="../lessons/03-embodied-reasoning.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>RL</td>
+<td>Reinforcement Learning</td>
+<td>强化 / 学习：靠奖励信号试错学策略</td>
+<td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>RT-1 / RT-2</td>
+<td>Robotics Transformer 1 / 2</td>
+<td>机器人 / Transformer：Google 在 Gemini Robotics 之前的两代代表性控制模型（RT-H 为带语言动作层级的续作）</td>
+<td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>RTC</td>
+<td>Real-Time Chunking</td>
+<td>实时 / 分块：边执行旧动作块边异步算新动作块，衔接处平滑不抖</td>
+<td><a href="../lessons/04-gr1-vla-architecture.html">第 4 章</a></td>
+</tr>
+<tr>
 <td>SDK</td>
 <td>Software Development Kit</td>
 <td>软件 / 开发 / 工具包</td>
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>TD</td>
+<td>Temporal Difference</td>
+<td>时间上的差分：强化学习里用下一步的价值估计更新当前状态价值</td>
+<td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>TPU</td>
+<td>Tensor Processing Unit</td>
+<td>张量 / 处理 / 单元：Google 自研的神经网络专用芯片</td>
+<td><a href="../lessons/04-gr1-vla-architecture.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>ViT</td>
+<td>Vision Transformer</td>
+<td>视觉 / Transformer：把图片切成小块当 token 处理的视觉编码器</td>
+<td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
 </tr>
 <tr>
 <td>VLA</td>
@@ -168,6 +312,12 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td>Vision-Language Model</td>
 <td>视觉 / 语言 / 模型：输入图像和文字、输出文字的模型</td>
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>VQA</td>
+<td>Visual Question Answering</td>
+<td>视觉 / 问答：看图回答文字问题的任务与数据</td>
+<td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
 </tr>
 </tbody>
 </table>
@@ -191,7 +341,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <tr>
 <td>action decoder（动作解码器）</td>
 <td>—</td>
-<td>GR 1.0 里跑在机器人本地的那一半 VLA，把云端 backbone 的输出变成动作块</td>
+<td>GR 1.0 里跑在机器人本地的那一半 VLA，把云端 backbone 的输出变成动作块并补偿延迟</td>
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
 </tr>
 <tr>
@@ -201,21 +351,45 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
 </tr>
 <tr>
+<td>affordance（可供性）</td>
+<td>—</td>
+<td>物体或场景对动作的"可操作性"（如杯把适合抓、当前状态下某技能有多大把握成功）</td>
+<td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>agentic vision（智能体视觉）</td>
+<td>—</td>
+<td>ER 1.6 把视觉推理与代码执行结合：先裁图放大看细节，再指点并用 Python 算几何比例</td>
+<td><a href="../lessons/03-embodied-reasoning.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>AutoRT</td>
+<td>—</td>
+<td>Google 2024 年用 VLM + LLM + 机器人宪法编排 20+ 台机器人半自主采集 7.7 万条数据的系统</td>
+<td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
+</tr>
+<tr>
 <td>backbone（主干）</td>
 <td>—</td>
-<td>GR 1.0 里跑在云端的那一半 VLA，是 Gemini Robotics-ER 的蒸馏版</td>
+<td>GR 1.0 里跑在云端的那一半 VLA，是 Gemini Robotics-ER 的蒸馏版（&lt;160 ms）</td>
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
 </tr>
 <tr>
 <td>baseline（基线）</td>
 <td>—</td>
-<td>用来比较的参照模型，官方博客里多半是自家上一代</td>
+<td>用来比较的参照模型，官方博客里多半是自家上一代，1.0 报告里是重训版 <span class="arithmatex">\(\pi_0\)</span> 与多任务扩散策略</td>
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>co-fine-tuning（联合微调）</td>
+<td>—</td>
+<td>RT-2 提出的训练配方：微调机器人动作数据时按比例混入原始网页图文数据，防止遗忘常识</td>
+<td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
 </tr>
 <tr>
 <td>distillation（蒸馏）</td>
 <td>—</td>
-<td>用大模型的输出训练一个更小更快的模型</td>
+<td>用大模型的输出或表征训练一个更小更快的学生模型</td>
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
 </tr>
 <tr>
@@ -223,6 +397,12 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td>—</td>
 <td>Google 2026 年的前沿通用模型；在机器人方向能直接控制、做 Real2Sim、事后标注、加速研发</td>
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>language motion（语言动作）</td>
+<td>—</td>
+<td>RT-H 在高层任务与底层数字动作之间插入的细粒度短语（如"手臂前伸"）</td>
+<td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
 </tr>
 <tr>
 <td>On-Device</td>
@@ -243,6 +423,18 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
 </tr>
 <tr>
+<td>puppeteering（木偶式遥操作）</td>
+<td>—</td>
+<td>ALOHA 操作员直接手握同构小号主臂带动大号从臂同步运动的数据采集方式</td>
+<td><a href="../lessons/04-gr1-vla-architecture.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>SayCan</td>
+<td>—</td>
+<td>Google 2022 年用"语言模型打分 × 价值函数可行度"给机器人排高层计划的方法</td>
+<td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
+</tr>
+<tr>
 <td>success detection（成功检测）</td>
 <td>—</td>
 <td>判断一个子任务有没有完成，决定进入下一步、重试还是求助</td>
@@ -259,6 +451,12 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td>—</td>
 <td>GR 1.5 的 VLA 在出动作前先生成一段自然语言思考（下一步、动作描述）</td>
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>TokenLearner</td>
+<td>—</td>
+<td>RT-1 里用空间注意力把每帧 81 个视觉特征格压缩成 8 个 token 的加速模块</td>
+<td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
 </tr>
 <tr>
 <td>Trusted Tester（受信测试者）</td>

@@ -68,12 +68,12 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
 <span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
 </div></header>
-<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html" class="cur">讲义目录</a><a href="01-overview.html"><span class="n">1</span>全景：两个模型、八次发布</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html" class="cur">讲义目录</a><a href="01-overview.html"><span class="n">1</span>全景：两个模型、八次发布</a><a href="02-google-lineage.html"><span class="n">2</span>前史：Google 机器人十年</a><a href="03-embodied-reasoning.html"><span class="n">3</span>具身推理（ER）：让大模型看懂物理世界</a><a href="04-gr1-vla-architecture.html"><span class="n">4</span>GR 1.0 VLA：云端大脑 + 本地小脑</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
 <h1 id="gemini-robotics">读懂 Gemini Robotics · 讲义目录</h1>
 <blockquote>
 <p>英文名 Reading Gemini Robotics。<br />
 在线阅读：<a href="https://wikieden.github.io/reading-gemini-robotics/">https://wikieden.github.io/reading-gemini-robotics/</a><br />
-14 章大纲 · 已写 1 章 · 1 个动画（GIF + 可交互页面）· 6 张复习卡片 · 覆盖 Gemini Robotics 1.0（2025-03）到 2.5（2026-11）的八次发布，讲到哪章写哪章，每章照 讲义书范本 补动画、代码对照和复习卡片（GM01 起）</p>
+14 章大纲 · 已写 4 章 · 4 个动画（GIF + 可交互页面）· 8 张静态图 · 18 张复习卡片 · 覆盖 Gemini Robotics 1.0（2025-03）到 2.5（2026-11）的八次发布，讲到哪章写哪章，每章照 讲义书范本 配静态图、动画、代码对照、notebook 和复习卡片（GM01 起）</p>
 </blockquote>
 <h2 id="_1">这本书讲什么</h2>
 <p>Google DeepMind 用 18 个月把 Gemini 接到了机器人身上：一个具身推理模型（ER）当大脑，一个 VLA 当手，后来又加了本地小模型、人形全身控制、多机协作，最后连通用前沿模型 Gemini 4 Argon 也进场当研发引擎。这本书从全景和 Google 机器人十年的前史讲起，逐个拆开 ER 的具身推理、VLA 的"云端大脑 + 本地小脑"、先想再动、一个模型控制多种身体、ER 当编排者，再讲评测和安全，最后看前沿模型进场以后专用机器人模型的位置。</p>
@@ -85,31 +85,26 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <h2 id="_2">讲解的特点</h2>
 <ul>
 <li><strong>一次一小步</strong>：每个概念按"白话类比 → 公式（每个符号说清楚怎么读）→ 小数字亲手算一遍"讲。</li>
-<li><strong>每章一个动画</strong>：关键机制做成可交互页面（▶ 播放、→ 单步、↺ 重来，有参数的配滑块），讲义里嵌 GIF。</li>
+<li><strong>关键机制都有图和动画</strong>：结构与对比画成静态图，动态时序和几何关系做成可交互页面（▶ 播放、→ 单步、↺ 重来，有参数的配滑块），讲义里嵌 PNG 与 GIF。</li>
 <li><strong>对照原文</strong>：讲到原文的地方标本地文本行号（如 1.0 报告 L830–L837），引用原句。</li>
 <li><strong>分清"官方写了"和"我们推测"</strong>：GR 2 以后没有技术报告，凡是推测都写明。</li>
 <li><strong>保留真实的学习过程</strong>：练习与作答记录里是学习时的原话、对错和点评。</li>
 <li><strong>术语不设门槛</strong>：缩写第一次出现就给英文全称并逐词解释，全书缩写见 <a href="../lessons/appendix-glossary.html">缩写与术语表</a>。</li>
-<li><strong>每章都有代码对照</strong>：讲义里的数字用 Python 算一遍，配测试核对；只算讲过的例子，不提前给练习答案。</li>
+<li><strong>每章都有代码对照</strong>：讲义里的数字用 Python 算一遍，配测试与可交互 notebook；只算讲过的例子，不提前给练习答案。</li>
 <li><strong>每章收尾有口诀</strong>：全部口诀汇总在本页末尾。</li>
 </ul>
 <h2 id="_3">示例动画</h2>
 <table>
-<thead>
 <tr>
-<th>动画</th>
-<th>章</th>
-<th>演什么</th>
+<td width="50%" valign="top"><img src="../animations/01-dual-model-loop.gif" width="100%" alt="双模型与动作块"><br><b>第 1 章 全景</b> · ER 拆任务、判成败；云端 VLA 每 250 ms 送一块动作<br><a href="../lessons/01-overview.html">讲义</a> · <a href="../animations/01-dual-model-loop.html">▶ 交互</a></td>
+<td width="50%" valign="top"><img src="../animations/02-saycan-rt2.gif" width="100%" alt="SayCan 打分与动作离散化"><br><b>第 2 章 前史</b> · Say × Can 筛掉空想技能，256 格离散化把连续动作编成整数词<br><a href="../lessons/02-google-lineage.html">讲义</a> · <a href="../animations/02-saycan-rt2.html">▶ 交互</a></td>
 </tr>
-</thead>
-<tbody>
 <tr>
-<td><img alt="双模型与动作块" src="../animations/01-dual-model-loop.gif" /></td>
-<td><a href="../lessons/01-overview.html">第 1 章 全景</a> · <a href="../animations/01-dual-model-loop.html">▶ 交互</a></td>
-<td>ER 拆任务、判成败；云端 VLA 每 250 ms 送一块动作，块不够长机器人就卡顿</td>
+<td width="50%" valign="top"><img src="../animations/03-er-spatial-gauge.gif" width="100%" alt="空间坐标与仪表读数"><br><b>第 3 章 具身推理</b> · 千分位 [y, x, θ] 抓取坐标 + Agentic Vision 放大指点读压力表<br><a href="../lessons/03-embodied-reasoning.html">讲义</a> · <a href="../animations/03-er-spatial-gauge.html">▶ 交互</a></td>
+<td width="50%" valign="top"><img src="../animations/04-async-chunk-blending.gif" width="100%" alt="异步动作块延迟补偿与平滑"><br><b>第 4 章 GR 1.0 VLA</b> · 跳过过期 d 步对齐当下，接缝 M 步加权消除抽搐<br><a href="../lessons/04-gr1-vla-architecture.html">讲义</a> · <a href="../animations/04-async-chunk-blending.html">▶ 交互</a></td>
 </tr>
-</tbody>
 </table>
+
 <h2 id="_4">其他入口</h2>
 <ul>
 <li>学习计划：阶段 A–J、逐章材料、里程碑</li>
@@ -193,31 +188,31 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td>ER 拆活判成败、VLA 当工具；延迟 × 频率 = 动作块下限；按能力、本体、安全三条线读发布；官方数字问三个问题</td>
 <td><a href="../animations/01-dual-model-loop.gif">双模型与动作块</a></td>
 <td>GM01–GM06</td>
-<td>✅ 讲解（练习待作答）</td>
+<td>✅ 正文（练习待作答）</td>
 </tr>
 <tr>
 <td>2</td>
-<td>前史：Google 机器人十年</td>
-<td>SayCan → RT-1 → PaLM-E → RT-2 → RT-X → AutoRT → RT-H</td>
-<td>—</td>
-<td>—</td>
-<td>⬜</td>
+<td><a href="../lessons/02-google-lineage.html">前史：Google 机器人十年</a></td>
+<td>SayCan 相乘落地 → RT-1 256 格离散化 → RT-2 网页混训但卡在 1–3 Hz → OXE / AutoRT / RT-H 铺路双模型</td>
+<td><a href="../animations/02-saycan-rt2.gif">SayCan 与动作离散化</a></td>
+<td>GM07–GM10</td>
+<td>✅ 正文（练习待作答）</td>
 </tr>
 <tr>
 <td>3</td>
-<td>具身推理（ER）</td>
-<td>ERQA、指点、3D 检测、抓取与轨迹；agentic vision 读仪表</td>
-<td>—</td>
-<td>—</td>
-<td>⬜</td>
+<td><a href="../lessons/03-embodied-reasoning.html">具身推理（ER）</a></td>
+<td>ERQA 考动手前空间判断；千分位 <code>[y, x]</code> 先竖后横；俯视抓取角 <span class="arithmatex">\([-90^\circ, 90^\circ]\)</span>；Agentic Vision 放大指点代码读表</td>
+<td><a href="../animations/03-er-spatial-gauge.gif">空间坐标与读表</a></td>
+<td>GM11–GM14</td>
+<td>✅ 正文（练习待作答）</td>
 </tr>
 <tr>
 <td>4</td>
-<td>GR 1.0 VLA：云端大脑 + 本地小脑</td>
-<td>backbone 蒸馏、160 / 250 ms、50 Hz；ALOHA 2 车队数据</td>
-<td>—</td>
-<td>—</td>
-<td>⬜</td>
+<td><a href="../lessons/04-gr1-vla-architecture.html">GR 1.0 VLA：云端大脑 + 本地小脑</a></td>
+<td>云端蒸馏主干 &lt;160 ms + 机载解码器 50 Hz；视野 <span class="arithmatex">\(H \ge d + R + M\)</span>，砍前 <span class="arithmatex">\(d\)</span> 步再平滑；ALOHA 2 混网页赢细粒度泛化</td>
+<td><a href="../animations/04-async-chunk-blending.gif">异步块对齐与平滑</a></td>
+<td>GM15–GM18</td>
+<td>✅ 正文（练习待作答）</td>
 </tr>
 <tr>
 <td>5</td>
@@ -305,6 +300,9 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <h2 id="_7">口诀汇总</h2>
 <ul>
 <li><strong>第 1 章</strong>：工长拆活熟练工干，中间只传一句话；大脑慢就一块多给，延迟乘频率是下限；能力本体加安全，八次发布三条线；跟谁比、绝对相对、测几次，近百就换失败率。</li>
+<li><strong>第 2 章</strong>：光说不练乘可行，SayCan 落地靠相乘；二五六格把数编，网页混训常识迁；模型越大手越慢，一到三赫卡灵巧；十年汇成双模型，脑管推理手追频。</li>
+<li><strong>第 3 章</strong>：认物容易动手难，ERQA 考空间；千分整数先 y 后 x，横竖写反抓空气；俯视抓取正负九十，对称夹爪不重号；表盘太小别硬猜，放大指点代码算。</li>
+<li><strong>第 4 章</strong>：云端蒸馏保常识，百六毫秒出主干；机载解码补延迟，两百五里跑五十；到达先砍过期步，接缝加权防抽搐；千时双臂混网页，生词错字也听懂。</li>
 </ul>
 </main></div>
 <footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/reading-gemini-robotics">github.com/wikieden/reading-gemini-robotics</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>

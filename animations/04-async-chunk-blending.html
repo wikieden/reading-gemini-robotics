@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>异步动作块：跳过过期步与接缝平滑</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 4 章 · 异步动作块流水线：跳过过期 d 步 + 接缝 M 步平滑</h1>
+<p class="sub">配套讲义：<a href="../lessons/04-gr1-vla-architecture.html">第 4 章 · GR 1.0 VLA：云端大脑 + 本地小脑</a>。每隔 R=10 步（200 ms）拍照发云端，经延迟 d 步后新动作块送达。对比三种机载接管方式：直接从第 0 步播（倒退锯齿）、跳过前 d 步硬切（接缝台阶）、跳过 d 步再线性混合 M 步（丝滑跟踪）。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 390"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">当前时间步</div><div class="v" id="st">0 / 60</div></div>
+<div class="stat"><div class="l">接管方式</div><div class="v" id="md">③ 跳步+平滑</div></div>
+<div class="stat"><div class="l">最小视野 H_min</div><div class="v" id="hm">26 步</div></div>
+<div class="stat"><div class="l">最大单步跳变</div><div class="v" id="mj">—</div></div>
+</div>
+<div class="row ctl">
+  <button id="m0">① 不跳过期步（倒退）</button>
+  <button id="m1">② 跳前 d 步（硬切）</button>
+  <button id="m2" class="on">③ 跳 d 步 + M 步平滑</button>
+</div>
+<div class="row ctl"><label>延迟 d = <b id="dv">13</b> 步</label><input id="dl" type="range" min="6" max="18" step="1" value="13"></div>
+<div class="row ctl"><label>平滑 M = <b id="mv">4</b> 步</label><input id="bl" type="range" min="0" max="8" step="1" value="4"></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">看点：竖直虚线是新动作块到达机载电脑的时刻（t = d, R+d, 2R+d...）。切到模式 ① 会看到每次新块到达机械臂都被往回拽到 d 步前的位置；模式 ② 对齐了现在但竖线处有折角跳变；模式 ③ 把接缝揉顺。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const N=60,R=10,H=36;
+const X0=48,Y0=42,W=604,GH=246;
+const PX=k=>X0+k/N*W,PY=v=>Y0+GH/2-v*(GH*0.40);
+let mode=2,d=13,M=4,curK=0,simData=null;
+
+function target(k){return Math.sin(k*0.11)*0.82+0.15*Math.cos(k*0.23)}
+// 每次拍照因为新视觉观测带来一点修正偏置，用来凸显块间交接差
+function chunkBias(reqIdx){return (reqIdx%2===0?1:-1)*0.11}
+
+function simulate(){
+  const queue=[];
+  const exec=[],arrivals=[];
+  let reqIdx=0;
+  const pending=[];
+  for(let k=0;k<=N;k++){
+    if(k%R===0){
+      const b=chunkBias(reqIdx++);
+      const ch=[];
+      for(let i=0;i<H;i++)ch.push(target(k+i)+b);
+      pending.push({arrive:k+d,t0:k,ch});
+    }
+    for(const p of pending){
+      if(p.arrive===k){
+        arrivals.push(p);
+        if(mode===0){
+          queue.length=0;
+          p.ch.forEach(v=>queue.push(v));
+        }else if(mode===1){
+          queue.length=0;
+          p.ch.slice(d).forEach(v=>queue.push(v));
+        }else{
+          const fresh=p.ch.slice(d);
+          const m=Math.min(M,queue.length,fresh.length);
+          for(let j=0;j<m;j++){
+            const w=(j+1)/(m+1);
+            fresh[j]=(1-w)*queue[j]+w*fresh[j];
+          }
+          queue.length=0;
+          fresh.forEach(v=>queue.push(v));
+        }
+      }
+    }
+    exec.push(queue.length?queue.shift():target(k));
+  }
+  let maxJump=0;
+  for(let k=d+1;k<=N;k++)maxJump=Math.max(maxJump,Math.abs(exec[k]-exec[k-1]));
+  return {exec,arrivals,maxJump};
+}
+
+function draw(){
+  clear(sv);
+  txt('灰虚线 = 理想目标轨迹 · 浅蓝细线 = 各次云端预测块 · 粗实线 = 机载实际执行轨迹（t ≥ d 起统计跳变）',{x:18,y:24,class:'m'},sv);
+  el('rect',{x:X0,y:Y0,width:W,height:GH,rx:6,fill:'var(--bg)',stroke:'var(--line)'},sv);
+  el('line',{x1:X0,y1:Y0+GH/2,x2:X0+W,y2:Y0+GH/2,stroke:'var(--line)'},sv);
+
+  // 画到达竖线与预测块细线
+  simData.arrivals.forEach(p=>{
+    if(p.arrive<=curK&&p.arrive<=N){
+      el('line',{x1:PX(p.arrive),y1:Y0,x2:PX(p.arrive),y2:Y0+GH,stroke:'var(--muted)','stroke-dasharray':'3 3',opacity:0.55},sv);
+      let dc='';
+      for(let i=0;i<H&&p.t0+i<=N;i++){
+        dc+=(i?'L':'M')+PX(p.t0+i).toFixed(1)+','+PY(p.ch[i]).toFixed(1);
+      }
+      el('path',{d:dc,fill:'none',stroke:'var(--accent)','stroke-width':1,opacity:0.35},sv);
+    }
+  });
+
+  // 理想轨迹
+  let dt='';
+  for(let k=0;k<=N;k++)dt+=(k?'L':'M')+PX(k).toFixed(1)+','+PY(target(k)).toFixed(1);
+  el('path',{d:dt,fill:'none',stroke:'var(--muted)','stroke-width':1.6,'stroke-dasharray':'5 4'},sv);
+
+  // 实际执行轨迹（到 curK）
+  let de='';
+  for(let k=0;k<=curK;k++)de+=(k?'L':'M')+PX(k).toFixed(1)+','+PY(simData.exec[k]).toFixed(1);
+  const col=mode===0?'var(--bad)':mode===1?'var(--warm)':'var(--good)';
+  el('path',{d:de,fill:'none',stroke:col,'stroke-width':2.8},sv);
+  el('circle',{cx:PX(curK),cy:PY(simData.exec[curK]),r:5,fill:col},sv);
+
+  // 时间刻度
+  [0,10,20,30,40,50,60].forEach(k=>{
+    txt(k+'步',{x:PX(k)-12,y:Y0+GH+18,class:'m'},sv);
+  });
+  const desc=[
+    '① 错误做法：不跳过拍照后已流逝的 '+d+' 步，每次新块到达都把机械臂猛拽回过去的位置！',
+    '② 只跳过前 '+d+' 步：时间对齐了不倒退，但新旧两块在竖虚线交接处硬切，产生台阶冲击。',
+    '③ 跳过前 '+d+' 步 + 前 '+M+' 步线性加权过渡：视野 H ≥ d+R+M = '+(d+R+M)+' 步，轨迹既准又顺滑。'
+  ][mode];
+  txt(desc,{x:18,y:344},sv);
+  txt('每步 20 ms (50 Hz) · 重规划间隔 R = 10 步 (200 ms) · 预测块总长 H = 36 步 (720 ms)',{x:18,y:370,class:'m'},sv);
+
+  $('st').textContent=curK+' / '+N;
+  $('md').textContent=['① 不跳步','② 跳步硬切','③ 跳步+平滑'][mode];
+  $('hm').textContent=(d+R+(mode===2?M:0))+' 步';
+  $('mj').textContent=simData.maxJump.toFixed(3);
+  $('dv').textContent=d;$('mv').textContent=M;
+  ['m0','m1','m2'].forEach((id,i)=>$(id).classList.toggle('on',mode===i));
+}
+
+// 录制时自动把三种模式各走一遍展示对比，手动点播放也顺畅推进
+let phase=0;
+function rebuild(){simData=simulate()}
+function reset(){
+  if(CAPTURE){mode=0;d=13;M=4;curK=20;phase=0;}
+  else{curK=0;phase=-1;}
+  rebuild();draw();
+}
+function next(){
+  if(CAPTURE){
+    const seq=[
+      [0,38],[0,60],[1,38],[1,60],[2,38],[2,60]
+    ];
+    if(phase>=seq.length)return false;
+    [mode,curK]=seq[phase++];rebuild();draw();
+    return phase<seq.length;
+  }
+  if(curK>=N)return false;
+  curK=Math.min(N,curK+3);draw();
+  return curK<N;
+}
+[0,1,2].forEach(i=>$('m'+i).onclick=()=>{ANIM.stop();mode=i;curK=N;rebuild();draw()});
+$('dl').oninput=()=>{ANIM.stop();d=+$('dl').value;curK=N;rebuild();draw()};
+$('bl').oninput=()=>{ANIM.stop();M=+$('bl').value;curK=N;rebuild();draw()};
+setupPlayer({captureSeed:1,reset,next},CAPTURE?650:90);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

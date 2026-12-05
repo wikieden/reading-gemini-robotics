@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 4 章 · GR 1.0 VLA：云端大脑 + 本地小脑 · 读懂 Gemini Robotics</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">读懂 Gemini Robotics</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html">讲义目录</a><a href="01-overview.html"><span class="n">1</span>全景：两个模型、八次发布</a><a href="02-google-lineage.html"><span class="n">2</span>前史：Google 机器人十年</a><a href="03-embodied-reasoning.html"><span class="n">3</span>具身推理（ER）：让大模型看懂物理世界</a><a href="04-gr1-vla-architecture.html" class="cur"><span class="n">4</span>GR 1.0 VLA：云端大脑 + 本地小脑</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="4-gr-10-vla">第 4 章 · GR 1.0 VLA：云端大脑 + 本地小脑</h1><div class="run"><a class="btn" href="../animations/04-async-chunk-blending.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/reading-gemini-robotics/blob/main/code/notebooks/ch04_gr1_vla.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch04_gr1_vla.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/reading-gemini-robotics
+cd reading-gemini-robotics/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch04_gr1_vla.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：把一个多模态大模型变成 50 Hz 实时控制双臂的 VLA，Gemini Robotics 1.0 是怎么把模型劈成"云端一半 + 机载一半"的？250 ms 的延迟下，怎么做到动作既不断流、交接处又不抽搐？它背后的 ALOHA 2 车队数据和训练配方长什么样，凭什么在真机上赢过 <span class="arithmatex">\(\pi_0\)</span> 和扩散策略？<br />
+讲解日期：2026-12-05 · 上一章：<a href="../lessons/03-embodied-reasoning.html">第 3 章 具身推理（ER）</a> · 下一章：第 5 章 专精与适配（待写）<br />
+对应原文：1.0 报告 <code>materials/text/papers/gemini-robotics-1.0-2503.20020.txt</code> §3.1 模型与数据 L825–L874、§3.2–3.4 开箱灵巧/听话/泛化评测 L876–L1083、附录 A 模型卡 L2112–L2143、附录 C.2 基线实现 L2966–L3036；ALOHA 2 <code>aloha-2-2405.02292.txt</code> L50–L90；ALOHA Unleashed <code>aloha-unleashed-2410.13126.txt</code>。<br />
+本章缩写：ACT = Action Chunking with Transformers（用 Transformer 做动作分块）；ALOHA = A Low-cost Open-source Hardware system for bimanual teleoperation（低成本开源双臂遥操作硬件）；GPU = Graphics Processing Unit（图形 / 处理 / 单元）；TPU = Tensor Processing Unit（张量 / 处理 / 单元）；CLIP = Contrastive Language-Image Pre-training（对比 / 语言-图像 / 预训练）；RTC = Real-Time Chunking（实时 / 分块）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>一个模型劈两半：云端蒸馏 backbone（&lt;160 ms）+ 机载 action decoder</td>
+</tr>
+<tr>
+<td>2</td>
+<td>异步流水线：跳过"过期步"补延迟，重叠区加权防跳变</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ALOHA 2 车队 14 维双臂数据 + 跨模态混合预训练配方</td>
+</tr>
+<tr>
+<td>4</td>
+<td>真机硬碰硬：跟 <span class="arithmatex">\(\pi_0\)</span> 和多任务扩散策略比，大底座到底赢在哪</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="vla-2026-12-05">第一步：为什么要把一个 VLA 劈成两半——算力留云端，敏捷留机身（2026-12-05）</h3>
+<p><strong>类比：总参谋部与前线排长。</strong> 总参谋部（Gemini 大底座）见过全世界所有的地图和战例，但装在一栋大楼（TPU 机房）里，塞不进士兵背包，发一封电报来回要 160 毫秒；前线排长（机载小电脑上的解码器）带的望远镜小，却能每 20 毫秒盯紧眼前的地形，把参谋部发来的作战意图变成连贯的脚步。</p>
+<p>第 2 章看到，RT-2 把 55B 大模型整块放云端、一步吐一串文本词，频率卡死在 1–3 Hz；而开源界的 <span class="arithmatex">\(\pi_0\)</span> 走了另一端——把模型砍到 3B（PaliGemma 底座 + 300M 动作专家，见 <a href="https://wikieden.github.io/vla-from-scratch/lessons/08-pi0.html">《VLA 从零到 π0》第 8 章 π0</a>），整块塞进桌边工作站的一张 RTX 4090 GPU 本地跑（1.0 报告 L870–L872, L2971–L2974）。</p>
+<p>Gemini Robotics 1.0 选了第三条路——<strong>云边劈开（Split VLA）</strong>（§3.1 L827–L839）：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>跑在哪</th>
+<th>怎么来的 / 做什么</th>
+<th>耗时账</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Gemini Robotics backbone</strong>（主干）</td>
+<td>云端 TPU（附录 A L2141：TPU v4 / v5p / v6e）</td>
+<td><strong>Gemini Robotics-ER 的蒸馏版（distilled version）</strong>；吃进图像和指令，做重度视觉语义理解</td>
+<td>从几秒压到 <strong>&lt; 160 ms</strong>（L832–L834）</td>
+</tr>
+<tr>
+<td><strong>网络往返 + 机载解码</strong></td>
+<td>云 ↔ 机器人机载电脑</td>
+<td>传压缩特征/中间量 + 结合最新本体感觉解码一整块底层动作，<strong>补偿主干延迟</strong></td>
+<td>合计增加约 <strong>90 ms</strong></td>
+</tr>
+<tr>
+<td><strong>端到端闭环</strong></td>
+<td>原始观测 → 低层动作块</td>
+<td>输出多步连续动作块，按 <strong>50 Hz</strong>（每 20 ms 一步）送给关节控制器</td>
+<td>端到端 <strong>≈ 250 ms</strong>（L835–L837）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>分清"官方写了"和"没公开的"</strong>：报告明确写了云端是 ER 蒸馏版（&lt;160 ms）、机载是延迟补偿的 action decoder（端到端 ≈250 ms、50 Hz），但<strong>没有公开</strong>两半之间传的是连续潜向量还是离散 token，也没公开机载 decoder 内部用的是流匹配（flow matching）、扩散还是轻量 Transformer（附录 A 表 7 L2121 只写了一句宽泛的 <code>"generates text about robot actions"</code>，学术界普遍推测机载 decoder 是结合最新关节状态的条件生成头或插值修正网络）。</p>
+<p><img alt="GR 1.0 云端主干加本地解码器架构与基线部署对比" src="../figures/04-gr1-cloud-local.png" />
+<em>图 4-1 · 三种 VLA 部署路线对比：RT-2 全在云端（1–3 Hz）、<span class="arithmatex">\(\pi_0\)</span> 全塞本地 4090（受限于 3B 底座）、GR 1.0 云端蒸馏主干 + 机载解码器（保住大底座常识，同时跑满 50 Hz）</em></p>
+<p><strong>一句话</strong>：GR 1.0 把大底座蒸馏后留在云端保常识（&lt;160 ms），在机身放轻量 action decoder 补延迟，兼顾了"脑子大"和"手脚快"。</p>
+<h3 id="250-ms-2026-12-05">第二步：250 ms 延迟下怎么做到"不断流、不抽搐"——跳过过期步 + 块间平滑（2026-12-05）</h3>
+<p>第 1 章算过最低块长 <span class="arithmatex">\(K_{\min} = \lceil 0.25 \times 50 \rceil = 13\)</span> 步。但如果真把这 13 步走光了再去拍下一张照片，等新块回来的 250 ms 里机器人又得僵住！要在真机上丝滑跑起来，机载 decoder 和调度器必须同时解决<strong>三个时序陷阱</strong>（异步分块的通用原理见 <a href="https://wikieden.github.io/robot-edge-inference/lessons/06-realtime-scheduling.html">《机器人端侧推理》第 6 章 实时调度与异步分块</a>）：</p>
+<p><strong>类比：看着后视镜开快车。</strong> 你在 <span class="arithmatex">\(t_0 = 0\text{ ms}\)</span> 拍了一张路况发给云端；等云端在 <span class="arithmatex">\(t = 260\text{ ms}\)</span> 把"未来 1 秒的方向盘轨迹"发回来时，你的车已经往前开了 260 毫秒（13 步）！如果你傻乎乎地从新轨迹的"第 0 毫秒"开始打方向盘，等于强行把车往 260 毫秒前的位置拽——机械臂当场就会猛抽一下！</p>
+<p>把这笔时间账写成三个整数（以控制步 <span class="arithmatex">\(\Delta t = 20\text{ ms}\)</span> 为单位）：</p>
+<ul>
+<li><span class="arithmatex">\(d = \lceil L \cdot f \rceil\)</span>：<strong>推理延迟步数</strong>（<span class="arithmatex">\(L = 250\text{ ms}\)</span> 时约 <span class="arithmatex">\(12.5 \to d = 13\)</span> 步）；</li>
+<li><span class="arithmatex">\(R\)</span>：<strong>重规划间隔</strong>（每隔多少步拍一张新图发请求，比如每 <span class="arithmatex">\(R = 10\)</span> 步 = 200 ms 发一次）；</li>
+<li><span class="arithmatex">\(H\)</span>：<strong>预测视野（chunk 总长度）</strong>，模型一次往前预测未来 <span class="arithmatex">\(H\)</span> 步动作 <span class="arithmatex">\(A = [a_0, a_1, \dots, a_{H-1}]\)</span>。</li>
+</ul>
+<p>要让整条流水线永远不断粮、而且对齐当前时刻，必须满足两条铁律：</p>
+<ol>
+<li><strong>跳过已经过期的 <span class="arithmatex">\(d\)</span> 步（延迟对齐）</strong>：在 <span class="arithmatex">\(t_0\)</span> 拍照算出的动作块 <span class="arithmatex">\(A\)</span>，等到 <span class="arithmatex">\(t_0 + d\)</span> 才送达机身；此时 <span class="arithmatex">\(a_0 \dots a_{d-1}\)</span> 对应的时刻已经过去了，<strong>必须直接丢掉前 <span class="arithmatex">\(d\)</span> 步，从 <span class="arithmatex">\(a_d\)</span> 开始执行</strong>！</li>
+<li><strong>预测视野 <span class="arithmatex">\(H\)</span> 必须盖住"延迟 + 下一次间隔"</strong>：从 <span class="arithmatex">\(a_d\)</span> 开始，至少要撑过 <span class="arithmatex">\(R\)</span> 步，下一块才会送达，所以：</li>
+</ol>
+<p>$<span class="arithmatex">\(H \ge d + R\)</span>$</p>
+<p>如果还要留 <span class="arithmatex">\(M\)</span> 步做新旧两块的平滑过渡（blending），则需要 <span class="arithmatex">\(H \ge d + R + M\)</span>。</p>
+<ol start="3">
+<li><strong>交接处线性/指数混合（防跳变）</strong>：新块在 <span class="arithmatex">\(t_0 + d\)</span> 接管时，和上一块剩下的尾巴往往差几毫米（因为两次拍照看到了新变化）。直接硬切会产生关节加速度尖峰，工程上在交接的前 <span class="arithmatex">\(M\)</span> 步做线性加权过渡（或 ACT 的时间集成 temporal ensembling）：</li>
+</ol>
+<p>$<span class="arithmatex">\(a_{\text{exec}}[k] = (1 - w_k)\,a_{\text{old}}[k] + w_k\,a_{\text{new}}[d + k], \qquad w_k = \frac{k + 1}{M + 1}\quad (k = 0, \dots, M-1)\)</span>$</p>
+<p><strong>例子</strong>（手算一遍交接）：设延迟 <span class="arithmatex">\(d = 13\)</span> 步（260 ms），重规划间隔 <span class="arithmatex">\(R = 10\)</span> 步（200 ms），过渡区 <span class="arithmatex">\(M = 3\)</span> 步 <span class="arithmatex">\(\implies\)</span> 预测视野至少要 <span class="arithmatex">\(H \ge 13 + 10 + 3 = \mathbf{26}\)</span> 步（ACT 在 ALOHA 上常取 <span class="arithmatex">\(H = 50\)</span> 或 <span class="arithmatex">\(100\)</span> 步，绰绰有余）。
+设在交接时刻，旧块剩余的 3 步夹爪高度（毫米）是 <span class="arithmatex">\([100, 102, 104]\)</span>，新块跳过前 13 步后对应的 3 步（<span class="arithmatex">\(a_{13}, a_{14}, a_{15}\)</span>）因为发现杯子偏高，修正成了 <span class="arithmatex">\([108, 110, 112]\)</span>。取 <span class="arithmatex">\(M = 3\)</span>，权重 <span class="arithmatex">\(w_k = \frac{1}{4}, \frac{2}{4}, \frac{3}{4}\)</span>：</p>
+<ul>
+<li><span class="arithmatex">\(k = 0\)</span>：<span class="arithmatex">\(0.75 \times 100 + 0.25 \times 108 = 75 + 27 = \mathbf{102.0}\text{ mm}\)</span>（硬切会从上一步 98 直接跳到 108，跳 10 mm；混合后只走 4 mm！）</li>
+<li><span class="arithmatex">\(k = 1\)</span>：<span class="arithmatex">\(0.50 \times 102 + 0.50 \times 110 = 51 + 55 = \mathbf{106.0}\text{ mm}\)</span></li>
+<li><span class="arithmatex">\(k = 2\)</span>：<span class="arithmatex">\(0.25 \times 104 + 0.75 \times 112 = 26 + 84 = \mathbf{110.0}\text{ mm}\)</span>，随后平滑汇入新块轨迹 <span class="arithmatex">\(112\text{ mm}\dots\)</span></li>
+</ul>
+<p><strong>场景代码</strong>（机载实时循环里的"跳过过期步 + 线性过渡"缓冲器，不到 15 行就能放进 ROS 2 控制节点）：</p>
+<pre><code class="language-python">class LatencyCompensatedChunkBuffer:
+    def __init__(self, blend_steps: int = 4):
+        self.queue: list[list[float]] = []              # 当前待执行的未来动作队列
+        self.blend = blend_steps
+
+    def on_new_chunk(self, chunk: list[list[float]], delay_steps: int) -&gt; None:
+        fresh = chunk[delay_steps:]                     # 1. 丢掉拍照以来已经过去的 d 步
+        m = min(self.blend, len(self.queue), len(fresh))
+        for k in range(m):                              # 2. 前 m 步新旧线性平滑，消除接缝抖动
+            w = (k + 1) / (m + 1)
+            fresh[k] = [(1 - w) * o + w * n for o, n in zip(self.queue[k], fresh[k])]
+        self.queue = fresh                              # 3. 接管后续轨迹
+</code></pre>
+<p><strong>一句话</strong>：云端慢不可怕——视野 <span class="arithmatex">\(H \ge d + R + M\)</span>，到达时砍掉前 <span class="arithmatex">\(d\)</span> 步对齐现在，再用 <span class="arithmatex">\(M\)</span> 步把新旧轨迹揉顺，机器人就既不卡也不抖。</p>
+<h3 id="aloha-2-2026-12-05">第三步：ALOHA 2 车队与混合数据——不仅练手艺，还要防"变傻"（2026-12-05）</h3>
+<p>巧妇难为无米之炊。GR 1.0 之所以能做折纸、绕耳机线这种精细双臂活，底座是一支实打实跑了一整年的硬件车队（§3.1 L841–L847，<code>aloha-2-2405.02292.txt</code> L50–L90）：</p>
+<ol>
+<li><strong>硬件：ALOHA 2 双臂工作台</strong>。桌面上装两只 6 自由度 ViperX 从臂（follower）各带 1 个平行夹爪，共 <strong><span class="arithmatex">\(2 \times (6 + 1) = 14\text{ DoF}\)</span></strong>；操作员握着两只同构的小号 WidowX 主臂（leader）直接拽着动（puppeteering，木偶式遥操作，L51–L55）。相比一代 ALOHA，二代换上了低摩擦滑轨夹爪、被动重力补偿吊架（操作员采一天不累）和带全局快门的 RealSense D405 相机（手快也不糊片，L76–L89）。</li>
+<li><strong>真机数据规模</strong>：一整支 ALOHA 2 车队连续采了 <strong>12 个月</strong>，攒下<strong>数千小时（thousands of hours）、覆盖数千种任务</strong>的专家双臂示范（1.0 报告 L841–L844）。按 50 Hz 折算，每 1,000 小时就是 <span class="arithmatex">\(1000 \times 3600 \times 50 = \mathbf{1.8 \times 10^8}\)</span>（1.8 亿）个控制步帧！</li>
+<li><strong>混合训练数据金字塔</strong>（L845–L860）：沿用 RT-2 的核心教训，训练数据里<strong>绝不只有机器人动作</strong>，而是混入了四层非动作数据——<strong>网页文档、代码、多模态内容（图像/音频/视频）、以及第 3 章的具身推理（ER）与视觉问答数据</strong>。</li>
+</ol>
+<p>为什么要费劲混这么多非动作数据？第四步的对比实验直接给出了答案。</p>
+<h3 id="pi_0-2026-12-05">第四步：真机硬碰硬——跟 <span class="arithmatex">\(\pi_0\)</span> 和扩散策略比，赢在哪、还缺什么？（2026-12-05）</h3>
+<p>为了证明不是靠"数据多欺负人"，团队把当时最强的两条路线拉到<strong>完全相同的 ALOHA 2 动作数据配比</strong>上重训到收敛，在真机上做盲测 A/B 对比（§3.1 L862–L874，附录 C.2 L2966–L3030）：</p>
+<ul>
+<li><strong>基线 1：<span class="arithmatex">\(\pi_0\)</span> re-implement</strong>（PaliGemma 3B VLM + 流匹配动作专家，batch 2048 训 300K 步，实测比开源官方 <code>openpi</code> 权重还强，L2977–L2980）；</li>
+<li><strong>基线 2：Multi-task Diffusion Policy</strong>（ALOHA Unleashed 的扩散策略架构 + CLIP 文本编码器，batch 512 训 2M 步，L3016–L3020；扩散策略原理见 <a href="https://wikieden.github.io/diffusion-from-scratch/lessons/18-video-and-action.html">《从零读懂扩散模型》第 18 章 视频与动作</a>）。</li>
+</ul>
+<p>三组真机大考的结果，把三个模型的底牌照得一清二楚：</p>
+<table>
+<thead>
+<tr>
+<th>评测维度</th>
+<th>怎么测</th>
+<th>结果对比</th>
+<th>背后的原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>① 开箱灵巧度</strong>（§3.2，20 个任务，L881–L912）</td>
+<td>不微调直接测叠衣服、倒豆子、打开眼镜盒、绕耳机线</td>
+<td>GR 1.0 在一半任务上成功率 <strong>&gt; 80%</strong>；在绕耳机线、开粉色文件夹、插红积木等难任务上，<strong>两个基线都是 0%，只有 GR 1.0 能做成</strong></td>
+<td>高容量主干 + 多模态预训练才能同时装下几千种任务的复杂双臂协调（特别是软体变形物）</td>
+</tr>
+<tr>
+<td><strong>② 细粒度听话程度</strong>（§3.3，5 场景 25 条指令，L917–L948）</td>
+<td>精确方位词与未见物体，如"把牙膏放进收纳盒最下面那格"</td>
+<td>熟悉物体上 GR 1.0 和 <span class="arithmatex">\(\pi_0\)</span> 都远超扩散策略；换上<strong>没见过的新物体 + 精细属性词</strong>，<span class="arithmatex">\(\pi_0\)</span> 抓错目标，GR 1.0 明显胜出</td>
+<td>CLIP 文本塔太弱；3B PaliGemma 认熟物够用，但遇到生僻物体和复杂空间从句，还得靠 Gemini 级大底座 + 网页/ER 混训</td>
+</tr>
+<tr>
+<td><strong>③ 三维泛化大考</strong>（§3.4，85 个任务，L953–L1020）</td>
+<td>20% 分布内 + <strong>28% 视觉干扰</strong>（杂物/换桌布/变光）+ <strong>28% 指令改写</strong>（拼写错误 <code>"Put the top lft gren grapes..."</code>、西班牙语、啰嗦长句）+ <strong>24% 动作泛化</strong>（新初始位置/新杯子）</td>
+<td>GR 1.0 在全部四个子项的平均进度分（progress score）上一致领先</td>
+<td>拼写错误和外语指令在机器人示范里根本没出现过，纯粹是从混训的网页与多语言语料里"白嫖"来的抗噪力</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="GR 1.0 混合训练数据金字塔与 85 任务泛化评测构成" src="../figures/04-gr1-generalization.png" />
+<em>图 4-2 · 左：机器人示范只占训练配方塔尖，底下托着网页、代码与 ER 数据；右：85 个泛化测试任务按分布内、视觉、指令、动作四块切分</em></p>
+<p><strong>但 GR 1.0 也有没解决的硬骨头</strong>（L909–L912）：报告坦承，在最极致的灵巧长程任务（比如"把鞋带穿进鞋孔""一步步折一只狐狸折纸"）上，单靠多任务通用模型开箱即用还是搞不定；而且 ALOHA 2 训出来的模型怎么搬到双臂 Franka 甚至人形机器人 Apollo 上？这就是下一章（第 5 章：专精与少样本跨本体适配）要讲的事。</p>
+<h3 id="_2">动画演示：异步动作块的延迟对齐与接缝平滑</h3>
+<p><img alt="异步动作块延迟补偿与平滑" src="../animations/04-async-chunk-blending.gif" /></p>
+<p>可交互版：<a href="../animations/04-async-chunk-blending.html">animations/04-async-chunk-blending.html</a>（切换"直接从头播 / 跳过过期 <span class="arithmatex">\(d\)</span> 步 / 跳过 <span class="arithmatex">\(d\)</span> 步 + <span class="arithmatex">\(M\)</span> 步平滑"三种模式，可调延迟 <span class="arithmatex">\(d\)</span> 与平滑步数 <span class="arithmatex">\(M\)</span>）</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>虚线是目标理想正弦轨迹，每隔 <span class="arithmatex">\(R = 10\)</span> 步（200 ms）机器人拍一次照发往云端，隔 <span class="arithmatex">\(d = 13\)</span> 步（260 ms）收到一条带轻微观测误差的新预测块（浅色细线）。</li>
+<li>模式 ① <strong>不跳过过期步</strong>：每次新块到达都从第 0 步重播，轨迹每隔 200 ms 就猛地往回拽一截，呈锯齿倒退状。</li>
+<li>模式 ② <strong>只跳过前 <span class="arithmatex">\(d\)</span> 步、不平滑</strong>：时间对齐了，不再倒退，但在每个新块接管的竖线处有明显的台阶跳变（关节猛抖一下）。</li>
+<li>模式 ③ <strong>跳过 <span class="arithmatex">\(d\)</span> 步 + 前 <span class="arithmatex">\(M\)</span> 步线性混合</strong>：台阶变成顺滑斜坡，绿线稳稳贴着目标走。</li>
+</ol>
+<h2 id="_3">练习与作答记录</h2>
+<p><strong>题 1</strong>（第二步 · 异步视野下限）：某机器人的本地控制频率提高到了 <span class="arithmatex">\(f = 100\text{ Hz}\)</span>（每步 <span class="arithmatex">\(10\text{ ms}\)</span>），云端主干 + 网络的端到端延迟是 <span class="arithmatex">\(L = 180\text{ ms}\)</span>，系统每 <span class="arithmatex">\(120\text{ ms}\)</span> 拍一张新图发请求，并在新块接管时留 <span class="arithmatex">\(M = 5\)</span> 步做线性平滑。（a）延迟步数 <span class="arithmatex">\(d\)</span> 和重规划间隔步数 <span class="arithmatex">\(R\)</span> 各是多少步？（b）模型一次输出的预测视野 <span class="arithmatex">\(H\)</span> 至少要多少步（对应多少毫秒），才能保证既不空档又能完成平滑？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第二步 · 交接平滑手算）：在 <span class="arithmatex">\(t\)</span> 时刻新动作块到达，已经跳过了前 <span class="arithmatex">\(d\)</span> 步。旧队列里接下来 2 步的关节目标角是 <span class="arithmatex">\([30^\circ, 32^\circ]\)</span>，新块对齐后的前 3 步目标角是 <span class="arithmatex">\([36^\circ, 38^\circ, 40^\circ]\)</span>。取平滑步数 <span class="arithmatex">\(M = 2\)</span>（权重 <span class="arithmatex">\(w_0 = 1/3,\ w_1 = 2/3\)</span>），请手算接下来执行的这 3 步角度分别是多少度，并对比"硬切"与"平滑"在第一步产生的单步角速度跳变（假设上一步刚执行完 <span class="arithmatex">\(28^\circ\)</span>）。</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第一、四步 · 方案权衡）：假设你要给仓库里的分拣机械臂选型，现场 Wi-Fi 偶尔会有 <span class="arithmatex">\(800\text{ ms}\)</span> 的抖动尖峰，但分拣的纸箱和口令每天都是固定的十几种。对比 <strong>GR 1.0（云端主干 + 本地解码）</strong> 和 <strong><span class="arithmatex">\(\pi_0\)</span>（单卡本地 3B VLA）</strong>，你会选哪一种架构？如果要保留云端大模型处理偶尔出现的奇怪退货件，怎么把两者结合起来？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_4">口诀</h2>
+<blockquote>
+<p>云端蒸馏保常识，百六毫秒出主干；<br />
+机载解码补延迟，两百五里跑五十；<br />
+到达先砍过期步，接缝加权防抽搐；<br />
+千时双臂混网页，生词错字也听懂。</p>
+</blockquote>
+<h2 id="_5">本章复习卡片</h2>
+<p>GM15–GM18。练习做完后，按答错、卡住的地方补上。</p>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_7">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ Gemini Robotics 1.0 报告</td>
+<td>§3.1–3.4（L825–L1083）、附录 C.2（L2966–L3036）</td>
+<td>云+端双半设计、数据组成、与 <span class="arithmatex">\(\pi_0\)</span> / 扩散策略的三组完整真机对比</td>
+</tr>
+<tr>
+<td>★ ALOHA 2 论文</td>
+<td><code>aloha-2-2405.02292.txt</code> L50–L150</td>
+<td>14 DoF 主从双臂硬件结构、重力补偿、全局快门相机为什么对规模化采集关键</td>
+</tr>
+<tr>
+<td>ALOHA Unleashed</td>
+<td><code>aloha-unleashed-2410.13126.txt</code> §3–§4</td>
+<td>多任务扩散策略基线的原始配方与双臂灵巧任务（系鞋带、挂衣服）设定</td>
+</tr>
+<tr>
+<td>本仓库 <a href="https://wikieden.github.io/vla-from-scratch/lessons/08-pi0.html">vla-deep-dive 第 8 章 π0</a> 与 <a href="https://wikieden.github.io/vla-from-scratch/lessons/13-rtc.html">第 13 章 实时分块 RTC</a></td>
+<td>全章</td>
+<td><span class="arithmatex">\(\pi_0\)</span> 的流匹配动作专家架构，以及推理期冻结前缀、光滑拼接新块的 RTC 算法</td>
+</tr>
+<tr>
+<td>本仓库 <a href="https://wikieden.github.io/robot-edge-inference/lessons/06-realtime-scheduling.html">ai-infra-edge 第 6 章 实时调度</a></td>
+<td>全章</td>
+<td>端侧推理延迟抖动（jitter）、双缓冲队列与截止期错失分析</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">数学原理</h3>
+<ul>
+<li><strong>流水线无饥饿条件（Pipeline Non-Starvation）</strong>：时刻 <span class="arithmatex">\(t_k = kR\)</span> 发出第 <span class="arithmatex">\(k\)</span> 次请求，到达时刻为 <span class="arithmatex">\(kR + d\)</span>，有效可用动作覆盖 <span class="arithmatex">\([kR + d,\ kR + H)\)</span>。要使第 <span class="arithmatex">\(k+1\)</span> 块到达时刻 <span class="arithmatex">\((k+1)R + d\)</span> 不晚于第 <span class="arithmatex">\(k\)</span> 块耗尽时刻 <span class="arithmatex">\(kR + H\)</span>（且留出 <span class="arithmatex">\(M\)</span> 步与下一块重叠），充要条件为 <span class="arithmatex">\((k+1)R + d + M \le kR + H \iff H \ge d + R + M\)</span>。</li>
+<li><strong>C⁰/C¹ 接缝平滑</strong>：硬切换在接缝处引入阶跃 <span class="arithmatex">\(\Delta a = a_{\text{new}}[d] - a_{\text{old}}[0]\)</span>，二阶差分（离散加速度，正比于电机力矩冲击）放大为 <span class="arithmatex">\(\Delta a / \Delta t^2\)</span>；<span class="arithmatex">\(M\)</span> 步线性斜坡把阶跃均摊到 <span class="arithmatex">\(M+1\)</span> 步，单步跳变降为 <span class="arithmatex">\(\Delta a / (M + 1)\)</span>。</li>
+</ul>
+<h3 id="_9">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(d = \lceil L \cdot f \rceil\)</span></td>
+<td>端到端延迟 <span class="arithmatex">\(L\)</span> 折合的控制步数（新块到达时需跳过的前缀步数）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(H \ge d + R + M\)</span></td>
+<td>异步流水线不断流且能做 <span class="arithmatex">\(M\)</span> 步平滑的最小预测视野（块长）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(a_{\text{exec}}[k] = (1 - w_k)a_{\text{old}}[k] + w_k a_{\text{new}}[d+k]\)</span></td>
+<td>新旧动作块交接处的线性过渡，<span class="arithmatex">\(w_k = \frac{k+1}{M+1}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(N_{\text{steps}} = T_{\text{hours}} \times 3600 \times f\)</span></td>
+<td>采集小时数换算成控制步帧数（1000 小时 @ 50 Hz = 1.8 亿步）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python 标准库。代码在仓库本地 <code>gemini-robotics/solutions/chapter-code/ch04_gr1_vla.py</code>，配套测试 <code>tests/test_ch04.py</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd gemini-robotics/solutions/chapter-code  
+uv run python ch04_gr1_vla.py   # 一步一步打印  
+uv run pytest tests/test_ch04.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第二步 最小预测视野</td>
+<td><span class="arithmatex">\(H_{\min} = d + R + M\)</span></td>
+<td><code>min_horizon_steps(0.26, 0.20, 50, 3)</code></td>
+<td><code>d=13, R=10, M=3 -&gt; H_min=26</code> 步</td>
+</tr>
+<tr>
+<td>第二步 跳过过期 + 线性混合</td>
+<td><span class="arithmatex">\((1-w_k)a_{\text{old}} + w_k a_{\text{new}}[d+k]\)</span></td>
+<td><code>blend_handoff([100,102,104], new_chunk, d=13, m=3)</code></td>
+<td><code>[102.0, 106.0, 110.0]</code> mm（最大单步跳变从 <code>10.0</code> 降到 <code>4.0</code> mm）</td>
+</tr>
+<tr>
+<td>第二步 三种接管模式仿真</td>
+<td>全程跟踪均方根误差与最大跳变</td>
+<td><code>simulate_async_tracking(mode=...)</code></td>
+<td>不跳步误差极大；跳步+平滑的最大单步跳变最小</td>
+</tr>
+<tr>
+<td>第三步 车队帧数与泛化占比</td>
+<td><span class="arithmatex">\(85 \times (0.20, 0.28, 0.28, 0.24)\)</span></td>
+<td><code>dataset_and_eval_stats()</code></td>
+<td>1000 小时 = <code>1.8e8</code> 步；85 任务拆成 <code>17 / 24 / 24 / 20</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def blend_handoff(old_tail: list[float], new_chunk: list[float], delay_steps: int, blend_steps: int) -&gt; list[float]:
+    aligned = new_chunk[delay_steps:]                 # 丢掉拍照后已流逝的 delay_steps 步
+    m = min(blend_steps, len(old_tail), len(aligned))
+    out = []
+    for k in range(m):
+        w = (k + 1) / (m + 1)                         # 权重 1/(m+1), 2/(m+1), ..., m/(m+1)
+        out.append((1.0 - w) * old_tail[k] + w * aligned[k])
+    return out + aligned[m:]                          # 平滑段之后完全走新块
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ol>
+<li>第 1 章的简单模型假设"每隔 250 ms 发一次、前一块刚好走完"，要求 <span class="arithmatex">\(H \ge 13\)</span>；本章真实异步流水线为了不等空档，每隔 <span class="arithmatex">\(R = 200\text{ ms}\)</span> 就提前发下一次请求，所以<strong>同一时刻云端可能正在算下一块，机身还在走上一块</strong>，要求 <span class="arithmatex">\(H \ge d + R + M = 26\)</span> 步，比第 1 章的下限长了一倍。</li>
+<li>如果网络突然抖动一下（比如某次延迟从 13 步飙到 20 步），<code>new_chunk[20:]</code> 剩下的步数变少，只要预设 <span class="arithmatex">\(H = 50\)</span> 步留足余量，缓冲区依然不会空！这就是为什么真实部署总把 <span class="arithmatex">\(H\)</span> 设成 <span class="arithmatex">\(K_{\min}\)</span> 的 3–4 倍。</li>
+<li>85 个泛化任务按报告写的百分比 <code>20% / 28% / 28% / 24%</code> 乘出来是 <code>17.0 / 23.8 / 23.8 / 20.4</code>，四舍五入成整数刚好是 <code>17 + 24 + 24 + 20 = 85</code> 个任务——论文写百分比时四舍五入了小数位。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>在 <code>simulate_async_tracking</code> 里给每次推理延迟加一个随机抖动（比如 <code>11 ~ 16</code> 步），看看 <span class="arithmatex">\(H = 26\)</span> 会不会断流、改成 <span class="arithmatex">\(H = 35\)</span> 稳不稳。</li>
+<li>把线性权重换成指数权重 <span class="arithmatex">\(w_k = 1 - \exp(-(k+1)/\tau)\)</span>，比较接缝处的最大加速度。</li>
+</ul><nav class="pager"><a href="03-embodied-reasoning.html">← 第 3 章 · 具身推理（ER）：让大模型看懂物理世界</a><span></span></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/reading-gemini-robotics">github.com/wikieden/reading-gemini-robotics</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

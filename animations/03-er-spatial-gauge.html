@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>具身推理：千分位抓取与 Agentic Vision 读表</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 3 章 · 千分位 [y, x, θ] 抓取 + Agentic Vision 四步读表盘</h1>
+<p class="sub">配套讲义：<a href="../lessons/03-embodied-reasoning.html">第 3 章 · 具身推理（ER）：让大模型看懂物理世界</a>。左：ER 输出 0–1000 的 [y, x, θ] 俯视抓取（注意先竖轴 y 后横轴 x，θ ∈ [-90°, 90°]）；右：ER 1.6 读远景压力表的四步闭环（框表盘 → 裁图放大 → 四点标定 → 代码算角度）。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 390"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">俯视抓取 JSON</div><div class="v" id="gj">[375, 625, -30°]</div></div>
+<div class="stat"><div class="l">640×480 像素坐标</div><div class="v" id="gp">(400, 180)</div></div>
+<div class="stat"><div class="l">Agentic Vision 阶段</div><div class="v" id="st">① 原图找表</div></div>
+<div class="stat"><div class="l">代码解算压力值</div><div class="v" id="rd">—</div></div>
+</div>
+<div class="row ctl"><label>抓取旋转角 θ = <b id="tv">-30</b>°</label><input id="th" type="range" min="-90" max="90" step="5" value="-30"></div>
+<div class="row ctl"><label>真实表盘压力 <b id="pv">65</b> psi</label><input id="psi" type="range" min="0" max="100" step="5" value="65"></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">看点：左图红虚线是如果你把 [y, x] 错当成 [x, y] 解析会抓歪到的位置（偏 200 px）！右图按播放依次走过 ER 1.6 的四步：远景小表看不清刻度 → 调代码裁剪放大 → 指点圆心/零点/满点/针尖 → atan2 算出张角比例。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const gL=el('g',{},sv),gR=el('g',{},sv),gMsg=el('g',{},sv);
+let theta=-30,psi=65,stage=0;
+const STAGES=[
+  '① 全图检测：框出角落压力表 box_2d=[140, 720, 310, 890]（原图太小，直猜仅 23%–86%）',
+  '② 代码放大 (Zoom)：ER 在沙盒写 Python 裁出表盘高清局部，看清量程 0–100 psi',
+  '③ 四点指点：标出圆心 C、零刻度 P_min (0 psi)、满刻度 P_max (100 psi) 与指针尖 P_needle',
+  '④ 代码算角度：atan2 顺时针张角 Δφ_needle / 270° × 100 → 精确读出亚刻度值（准确率 93%）'
+];
+function ptOnDial(cx,cy,r,degFromMin){
+  // 0 psi 在钟面左下 135°（图像系：x 向右，y 向下，正右为 0°，顺时针增加：左下是 +135°）
+  const a=(135+degFromMin)*Math.PI/180;
+  return [cx+r*Math.cos(a),cy+r*Math.sin(a)];
+}
+function draw(){
+  clear(gL);clear(gR);clear(gMsg);
+  // 左半：640x480 桌面画面
+  txt('左：俯视抓取 [y, x, θ]（原图 W=640, H=480）',{x:18,y:22,class:'m'},gL);
+  const X0=26,Y0=38,W=288,H=216;
+  el('rect',{x:X0,y:Y0,width:W,height:H,rx:6,fill:'var(--bg)',stroke:'var(--accent)','stroke-width':1.5},gL);
+  txt('x: 0 → 1000',{x:X0+W-76,y:Y0+16,class:'m'},gL);
+  txt('y ↓',{x:X0+8,y:Y0+H-8,class:'m'},gL);
+
+  const ny=375,nx=625;
+  const gx=X0+nx/1000*W,gy=Y0+ny/1000*H;
+  // 画勺子（垂直于抓取角，方便观察）
+  const objAng=(theta+90)*Math.PI/180;
+  el('line',{x1:gx-38*Math.cos(objAng),y1:gy-38*Math.sin(objAng),x2:gx+38*Math.cos(objAng),y2:gy+38*Math.sin(objAng),stroke:'var(--amber)','stroke-width':9,'stroke-linecap':'round'},gL);
+  // 正确平行二指夹爪（两指连线角 = theta）
+  const a=theta*Math.PI/180,dx=24*Math.cos(a),dy=24*Math.sin(a),px=-8*Math.sin(a),py=8*Math.cos(a);
+  el('line',{x1:gx-dx,y1:gy-dy,x2:gx+dx,y2:gy+dy,stroke:'var(--good)','stroke-width':2.5},gL);
+  [-1,1].forEach(s=>{
+    el('line',{x1:gx+s*dx-px,y1:gy+s*dy-py,x2:gx+s*dx+px,y2:gy+s*dy+py,stroke:'var(--good)','stroke-width':4,'stroke-linecap':'round'},gL);
+  });
+  el('circle',{cx:gx,cy:gy,r:4,fill:'var(--good)'},gL);
+  txt('✓ 正确 (400, 180)',{x:gx-42,y:gy-30},gL);
+
+  // 错误拆反 [x, y] 的位置
+  const wx=X0+ny/1000*W,wy=Y0+nx/1000*H;
+  el('circle',{cx:wx,cy:wy,r:4,fill:'var(--bad)'},gL);
+  el('line',{x1:gx,y1:gy,x2:wx,y2:wy,stroke:'var(--bad)','stroke-dasharray':'4 3'},gL);
+  txt('✗ 若拆反成 (240, 300)',{x:wx-20,y:wy+18,class:'m'},gL);
+  txt('夹爪对称：θ='+theta+'° 与 '+(theta>=0?theta-180:theta+180)+'° 姿态完全相同',{x:22,y:276,class:'m'},gL);
+
+  // 右半：Agentic Vision 读仪表
+  txt('右：ER 1.6 读压力表（0–100 psi，张角 270°）',{x:344,y:22,class:'m'},gR);
+  const RX=344,RY=38,RW=314,RH=246;
+  el('rect',{x:RX,y:RY,width:RW,height:RH,rx:8,fill:'var(--bg)',stroke:'var(--line)'},gR);
+
+  const sweep=psi/100*270;
+  if(stage===0){
+    // 远景巡检图，角落小表盘
+    el('rect',{x:RX+24,y:RY+30,width:266,height:180,rx:4,fill:'var(--card)',stroke:'var(--line)'},gR);
+    txt('Spot 巡检远景大图（管道与阀门）',{x:RX+36,y:RY+54,class:'m'},gR);
+    el('line',{x1:RX+40,y1:RY+150,x2:RX+270,y2:RY+150,stroke:'var(--muted)','stroke-width':8},gR);
+    const sx=RX+228,sy=RY+88;
+    el('circle',{cx:sx,cy:sy,r:22,fill:'var(--bg)',stroke:'var(--text)','stroke-width':1.5},gR);
+    const [nx1,ny1]=ptOnDial(sx,sy,15,sweep);
+    el('line',{x1:sx,y1:sy,x2:nx1,y2:ny1,stroke:'var(--bad)','stroke-width':1.5},gR);
+    el('rect',{x:sx-28,y:sy-28,width:56,height:56,fill:'none',stroke:'var(--accent)','stroke-width':2,'stroke-dasharray':'4 2'},gR);
+    txt('box_2d（字太小看不清）',{x:sx-96,y:sy+44,class:'m'},gR);
+  }else{
+    // 放大后的高清表盘
+    const cx=RX+157,cy=RY+124,R=88;
+    el('circle',{cx,cy,r:R+8,fill:'var(--card)',stroke:'var(--text)','stroke-width':2},gR);
+    el('circle',{cx,cy,r:R,fill:'var(--bg)',stroke:'var(--line)'},gR);
+    for(let v=0;v<=100;v+=10){
+      const [x1,y1]=ptOnDial(cx,cy,R-10,v/100*270);
+      const [x2,y2]=ptOnDial(cx,cy,R,v/100*270);
+      el('line',{x1,y1,x2,y2,stroke:'var(--muted)','stroke-width':v%50===0?2.2:1.2},gR);
+      if(v%25===0){
+        const [lx,ly]=ptOnDial(cx,cy,R-24,v/100*270);
+        txt(String(v),{x:lx-8,y:ly+4,class:'m'},gR);
+      }
+    }
+    txt('psi',{x:cx-10,y:cy+46,class:'m'},gR);
+    const [pxn,pyn]=ptOnDial(cx,cy,R-14,sweep);
+    el('line',{x1:cx,y1:cy,x2:pxn,y2:pyn,stroke:'var(--warm)','stroke-width':3,'stroke-linecap':'round'},gR);
+    el('circle',{cx,cy,r:4.5,fill:'var(--text)'},gR);
+
+    if(stage>=2){
+      const [x0,y0]=ptOnDial(cx,cy,R-4,0);
+      const [xm,ym]=ptOnDial(cx,cy,R-4,270);
+      const [lx0,ly0]=ptOnDial(cx,cy,R+24,0);
+      const [lxm,lym]=ptOnDial(cx,cy,R+24,270);
+      const [lxn,lyn]=ptOnDial(cx,cy,R+22,sweep);
+      [[cx,cy,cx+10,cy-8,'C','var(--purple)'],
+       [x0,y0,lx0-32,ly0+8,'P_min','var(--accent)'],
+       [xm,ym,lxm-4,lym+8,'P_max','var(--accent)'],
+       [pxn,pyn,lxn-22,lyn,'P_needle','var(--good)']].forEach(([px2,py2,tx,ty,lb,c])=>{
+        el('circle',{cx:px2,cy:py2,r:5.2,fill:c},gR);
+        txt(lb,{x:tx,y:ty},gR);
+      });
+    }
+    if(stage>=3){
+      txt(`Δφ = ${sweep.toFixed(1)}° / 270° → ${psi.toFixed(1)} psi`,{x:RX+62,y:RY+234},gR);
+    }
+  }
+
+  // 底部四步指示条
+  ['① 框表盘','② 裁图放大','③ 四点指点','④ 代码算角'].forEach((lb,i)=>{
+    const bx=24+i*162;
+    el('rect',{x:bx,y:304,width:148,height:32,rx:6,fill:i===stage?'var(--accent-bg)':'var(--bg)',stroke:i===stage?'var(--accent)':'var(--line)','stroke-width':i===stage?2:1},gMsg);
+    txt(lb,{x:bx+32,y:325},gMsg);
+  });
+  txt(STAGES[stage],{x:24,y:366},gMsg);
+
+  $('gj').textContent=`[${ny}, ${nx}, ${theta}°]`;
+  $('gp').textContent='(400, 180)';
+  $('st').textContent=['① 原图找表','② 裁剪放大','③ 关键点指点','④ 代码插值'][stage];
+  $('rd').textContent=stage>=3?psi.toFixed(1)+' psi':'待解算';
+  $('tv').textContent=theta;
+  $('pv').textContent=psi;
+}
+const CAP_SEQ=[
+  {st:0,th:-30,p:65},{st:1,th:-30,p:65},{st:2,th:-30,p:65},{st:3,th:-30,p:65},
+  {st:3,th:25,p:65},{st:3,th:25,p:35}
+];
+let capIdx=0;
+function reset(){capIdx=0;stage=0;theta=-30;psi=65;$('th').value=theta;$('psi').value=psi;draw()}
+function next(){
+  if(capIdx>=CAP_SEQ.length-1)return false;
+  capIdx++;const s=CAP_SEQ[capIdx];stage=s.st;theta=s.th;psi=s.p;
+  $('th').value=theta;$('psi').value=psi;draw();
+  return capIdx<CAP_SEQ.length-1;
+}
+$('th').oninput=()=>{ANIM.stop();theta=+$('th').value;draw()};
+$('psi').oninput=()=>{ANIM.stop();psi=+$('psi').value;if(stage<2)stage=3;draw()};
+setupPlayer({captureSeed:1,reset,next},850);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

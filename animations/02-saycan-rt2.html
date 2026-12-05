@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SayCan 打分与 256 格动作离散化</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 2 章 · SayCan 联合打分 + RT-1/2 的动作格数离散化</h1>
+<p class="sub">配套讲义：<a href="../lessons/02-google-lineage.html">第 2 章 · 前史：Google 机器人十年</a>。上半部分：LLM 只知"哪句有用（Say）"，价值函数提供"眼前能成吗（Can）"，两者相乘筛掉空想技能；下半部分：把连续轨迹切成 B 个整数格再还原，看 256 格为什么够准。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 410"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">当前桌面场景</div><div class="v" id="scn">海绵在手边</div></div>
+<div class="stat"><div class="l">SayCan 选中技能</div><div class="v" id="win">—</div></div>
+<div class="stat"><div class="l">动作离散格数 B</div><div class="v" id="bv">256 格</div></div>
+<div class="stat"><div class="l">最坏半格误差</div><div class="v" id="ev">0.39 mm</div></div>
+</div>
+<div class="row ctl"><label>量化格数 B = <b id="bl">256</b></label><input id="bins" type="range" min="4" max="256" step="4" value="256"></div>
+<div class="row ctl"><button id="sc0" class="on">场景 A：没纸巾、有海绵</button><button id="sc1">场景 B：纸巾刚补上</button></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">看点：自动播放会依次演示不同场景与格数 B（4 → 16 → 64 → 256）。只有 4 或 8 格时，橙色量化动作呈粗糙台阶；升到 256 格时，[-100, +100] mm 区间最坏误差仅 0.39 mm，和原曲线几乎重合。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const SCENES=[
+  {name:'没纸巾、有海绵',items:[
+    {k:'拿纸巾',say:0.70,can:0.10},{k:'拿海绵',say:0.25,can:0.90},{k:'拿可乐罐',say:0.05,can:0.80}]},
+  {name:'纸巾刚补上',items:[
+    {k:'拿纸巾',say:0.70,can:0.85},{k:'拿海绵',say:0.25,can:0.90},{k:'拿可乐罐',say:0.05,can:0.80}]}
+];
+const STEPS=[
+  {sc:0,b:8,note:'第 1 拍：桌上没纸巾（Can=0.10），光听 LLM 会抓空；相乘后「拿海绵」(0.225) 胜出 · 动作仅 8 格（粗糙台阶）'},
+  {sc:0,b:16,note:'第 2 拍：动作格数升到 16 格，台阶变密，最坏半格误差 6.67 mm'},
+  {sc:0,b:64,note:'第 3 拍：动作格数升到 64 格，最坏半格误差 1.59 mm'},
+  {sc:0,b:256,note:'第 4 拍：RT-1 / RT-2 标准 256 格（0..255），最坏误差仅 0.39 mm，几乎贴合连续曲线'},
+  {sc:1,b:256,note:'第 5 拍：桌上补上纸巾（Can=0.85），Say×Can = 0.595，「拿纸巾」自动反超「拿海绵」！'}
+];
+let scIdx=0,B=256,stepIdx=0,caption='';
+const gTop=el('g',{},sv),gBot=el('g',{},sv);
+
+function quant(v,b){
+  const r=(v+100)/200;
+  const idx=Math.max(0,Math.min(b-1,Math.round(r*(b-1))));
+  return -100+idx/(b-1)*200;
+}
+function render(){
+  clear(gTop);clear(gBot);
+  const sc=SCENES[scIdx];
+  txt('① SayCan（指令："桌面湿了，擦一下"）：蓝 = Say p(ℓ|i) · 青 = Can p(c|s,ℓ) · 橙 = 相乘得分',{x:18,y:22,class:'m'},gTop);
+  let bestI=0,bestP=-1;
+  sc.items.forEach((it,i)=>{const p=it.say*it.can;if(p>bestP){bestP=p;bestI=i}});
+  sc.items.forEach((it,i)=>{
+    const y=42+i*46,p=it.say*it.can,win=i===bestI;
+    el('rect',{x:18,y:y-6,width:644,height:40,rx:6,fill:'var(--bg)',stroke:win?'var(--good)':'var(--line)','stroke-width':win?2:1},gTop);
+    txt((win?'★ ':'   ')+it.k,{x:28,y:y+19},gTop);
+    // Say bar
+    el('rect',{x:135,y:y+3,width:it.say*140,height:9,rx:3,fill:'var(--accent)'},gTop);
+    txt('Say '+it.say.toFixed(2),{x:282,y:y+11,class:'m'},gTop);
+    // Can bar
+    el('rect',{x:135,y:y+16,width:it.can*140,height:9,rx:3,fill:'var(--teal)'},gTop);
+    txt('Can '+it.can.toFixed(2),{x:282,y:y+25,class:'m'},gTop);
+    // Product bar
+    el('rect',{x:370,y:y+6,width:Math.max(3,p*200),height:16,rx:4,fill:win?'var(--good)':'var(--warm)'},gTop);
+    txt('Say×Can = '+p.toFixed(3)+(win?' (选中)':""),{x:378+p*200,y:y+19},gTop);
+  });
+
+  // 下半：离散化曲线
+  txt('② RT-1 / RT-2 均匀离散化：连续末端位移 [-100, +100] mm → B='+B+' 个整数 token 再还原',{x:18,y:204,class:'m'},gBot);
+  const X0=54,Y0=220,W=600,H=146;
+  el('rect',{x:X0,y:Y0,width:W,height:H,rx:6,fill:'var(--bg)',stroke:'var(--line)'},gBot);
+  [-100,0,100].forEach(v=>{
+    const py=Y0+H-(v+100)/200*H;
+    el('line',{x1:X0,y1:py,x2:X0+W,y2:py,stroke:'var(--line)','stroke-dasharray':v===0?'4 3':''},gBot);
+    txt((v>0?'+':'')+v,{x:14,y:py+4,class:'m'},gBot);
+  });
+  if(B<=32){
+    for(let k=0;k<B;k++){
+      const py=Y0+H-k/(B-1)*H;
+      el('line',{x1:X0,y1:py,x2:X0+W,y2:py,stroke:'var(--line)',opacity:0.45},gBot);
+    }
+  }
+  const wave=u=>85*Math.sin(u*Math.PI*2);
+  let dCont='',dQuant='';
+  for(let i=0;i<=120;i++){
+    const u=i/120,px=X0+u*W;
+    const v=wave(u),q=quant(v,B);
+    const py1=Y0+H-(v+100)/200*H,py2=Y0+H-(q+100)/200*H;
+    dCont+=(i?'L':'M')+px.toFixed(1)+','+py1.toFixed(1);
+    dQuant+=(i?'L':'M')+px.toFixed(1)+','+py2.toFixed(1);
+  }
+  el('path',{d:dCont,fill:'none',stroke:'var(--accent)','stroke-width':2,'stroke-dasharray':'5 3'},gBot);
+  el('path',{d:dQuant,fill:'none',stroke:'var(--warm)','stroke-width':2.3},gBot);
+  // 标注讲义例子 +35 mm（精确落在正弦曲线上升段 wave(u)=35 处）
+  const exU=Math.asin(35/85)/(Math.PI*2),exV=35,exQ=quant(exV,B),exBin=Math.round((exV+100)/200*(B-1));
+  const exX=X0+exU*W,exY=Y0+H-(exQ+100)/200*H;
+  el('circle',{cx:exX,cy:exY,r:4.5,fill:'var(--good)'},gBot);
+  txt('例 +35mm → 格 '+exBin+' (还原 '+exQ.toFixed(1)+'mm)',{x:exX+10,y:exY+4,class:'m'},gBot);
+  txt(caption,{x:18,y:394},gBot);
+
+  $('scn').textContent=sc.name;
+  $('win').textContent=sc.items[bestI].k+' ('+bestP.toFixed(3)+')';
+  $('bv').textContent=B+' 格';
+  $('ev').textContent=(200/(2*(B-1))).toFixed(2)+' mm';
+  $('bl').textContent=B;
+  $('sc0').classList.toggle('on',scIdx===0);
+  $('sc1').classList.toggle('on',scIdx===1);
+}
+function applyStep(s){scIdx=s.sc;B=s.b;$('bins').value=B;caption=s.note;render()}
+function reset(){stepIdx=0;applyStep(STEPS[0])}
+function next(){if(stepIdx>=STEPS.length-1)return false;stepIdx++;applyStep(STEPS[stepIdx]);return stepIdx<STEPS.length-1}
+$('bins').oninput=()=>{ANIM.stop();B=+$('bins').value;caption='手动调节：B='+B+' 格，单格宽 '+(200/(B-1)).toFixed(2)+' mm';render()};
+$('sc0').onclick=()=>{ANIM.stop();scIdx=0;caption='切换至场景 A：没纸巾、有海绵';render()};
+$('sc1').onclick=()=>{ANIM.stop();scIdx=1;caption='切换至场景 B：纸巾补上了';render()};
+setupPlayer({captureSeed:1,reset,next},900);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

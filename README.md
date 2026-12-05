@@ -4,7 +4,7 @@
 
 > 英文名 Reading Gemini Robotics。
 > 在线阅读：<https://wikieden.github.io/reading-gemini-robotics/>
-> 14 章大纲 · 已写 1 章 · 1 个动画（GIF + 可交互页面）· 6 张复习卡片 · 覆盖 Gemini Robotics 1.0（2025-03）到 2.5（2026-11）的八次发布，讲到哪章写哪章，每章照 讲义书范本 补动画、代码对照和复习卡片（GM01 起）
+> 14 章大纲 · 已写 4 章 · 4 个动画（GIF + 可交互页面）· 8 张静态图 · 18 张复习卡片 · 覆盖 Gemini Robotics 1.0（2025-03）到 2.5（2026-11）的八次发布，讲到哪章写哪章，每章照 讲义书范本 配静态图、动画、代码对照、notebook 和复习卡片（GM01 起）
 
 ## 这本书讲什么
 
@@ -17,28 +17,35 @@ Google DeepMind 用 18 个月把 Gemini 接到了机器人身上：一个具身�
 ## 讲解的特点
 
 - **一次一小步**：每个概念按"白话类比 → 公式（每个符号说清楚怎么读）→ 小数字亲手算一遍"讲。
-- **每章一个动画**：关键机制做成可交互页面（▶ 播放、→ 单步、↺ 重来，有参数的配滑块），讲义里嵌 GIF。
+- **关键机制都有图和动画**：结构与对比画成静态图，动态时序和几何关系做成可交互页面（▶ 播放、→ 单步、↺ 重来，有参数的配滑块），讲义里嵌 PNG 与 GIF。
 - **对照原文**：讲到原文的地方标本地文本行号（如 1.0 报告 L830–L837），引用原句。
 - **分清"官方写了"和"我们推测"**：GR 2 以后没有技术报告，凡是推测都写明。
 - **保留真实的学习过程**：练习与作答记录里是学习时的原话、对错和点评。
 - **术语不设门槛**：缩写第一次出现就给英文全称并逐词解释，全书缩写见 [缩写与术语表](https://wikieden.github.io/reading-gemini-robotics/lessons/appendix-glossary.html)。
-- **每章都有代码对照**：讲义里的数字用 Python 算一遍，配测试核对；只算讲过的例子，不提前给练习答案。
+- **每章都有代码对照**：讲义里的数字用 Python 算一遍，配测试与可交互 notebook；只算讲过的例子，不提前给练习答案。
 - **每章收尾有口诀**：全部口诀汇总在本页末尾。
 
 ## 示例动画
 
-| 动画 | 章 | 演什么 |
-|---|---|---|
-| ![双模型与动作块](https://wikieden.github.io/reading-gemini-robotics/animations/01-dual-model-loop.gif) | [第 1 章 全景](https://wikieden.github.io/reading-gemini-robotics/lessons/01-overview.html) · [▶ 交互](https://wikieden.github.io/reading-gemini-robotics/animations/01-dual-model-loop.html) | ER 拆任务、判成败；云端 VLA 每 250 ms 送一块动作，块不够长机器人就卡顿 |
+<table>
+<tr>
+<td width="50%" valign="top"><img src="https://wikieden.github.io/reading-gemini-robotics/animations/01-dual-model-loop.gif" width="100%" alt="双模型与动作块"><br><b>第 1 章 全景</b> · ER 拆任务、判成败；云端 VLA 每 250 ms 送一块动作<br><a href="https://wikieden.github.io/reading-gemini-robotics/lessons/01-overview.html">讲义</a> · <a href="https://wikieden.github.io/reading-gemini-robotics/animations/01-dual-model-loop.html">▶ 交互</a></td>
+<td width="50%" valign="top"><img src="https://wikieden.github.io/reading-gemini-robotics/animations/02-saycan-rt2.gif" width="100%" alt="SayCan 打分与动作离散化"><br><b>第 2 章 前史</b> · Say × Can 筛掉空想技能，256 格离散化把连续动作编成整数词<br><a href="https://wikieden.github.io/reading-gemini-robotics/lessons/02-google-lineage.html">讲义</a> · <a href="https://wikieden.github.io/reading-gemini-robotics/animations/02-saycan-rt2.html">▶ 交互</a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="https://wikieden.github.io/reading-gemini-robotics/animations/03-er-spatial-gauge.gif" width="100%" alt="空间坐标与仪表读数"><br><b>第 3 章 具身推理</b> · 千分位 [y, x, θ] 抓取坐标 + Agentic Vision 放大指点读压力表<br><a href="https://wikieden.github.io/reading-gemini-robotics/lessons/03-embodied-reasoning.html">讲义</a> · <a href="https://wikieden.github.io/reading-gemini-robotics/animations/03-er-spatial-gauge.html">▶ 交互</a></td>
+<td width="50%" valign="top"><img src="https://wikieden.github.io/reading-gemini-robotics/animations/04-async-chunk-blending.gif" width="100%" alt="异步动作块延迟补偿与平滑"><br><b>第 4 章 GR 1.0 VLA</b> · 跳过过期 d 步对齐当下，接缝 M 步加权消除抽搐<br><a href="https://wikieden.github.io/reading-gemini-robotics/lessons/04-gr1-vla-architecture.html">讲义</a> · <a href="https://wikieden.github.io/reading-gemini-robotics/animations/04-async-chunk-blending.html">▶ 交互</a></td>
+</tr>
+</table>
 
 ## 目录
 
 | 章 | 主题 | 一句话精要 | 动画 | 卡片 | 状态 |
 |---|---|---|---|---|---|
-| 1 | [全景：两个模型、八次发布](https://wikieden.github.io/reading-gemini-robotics/lessons/01-overview.html) | ER 拆活判成败、VLA 当工具；延迟 × 频率 = 动作块下限；按能力、本体、安全三条线读发布；官方数字问三个问题 | [双模型与动作块](https://wikieden.github.io/reading-gemini-robotics/animations/01-dual-model-loop.gif) | GM01–GM06 | ✅ 讲解（练习待作答） |
-| 2 | 前史：Google 机器人十年 | SayCan → RT-1 → PaLM-E → RT-2 → RT-X → AutoRT → RT-H | — | — | ⬜ |
-| 3 | 具身推理（ER） | ERQA、指点、3D 检测、抓取与轨迹；agentic vision 读仪表 | — | — | ⬜ |
-| 4 | GR 1.0 VLA：云端大脑 + 本地小脑 | backbone 蒸馏、160 / 250 ms、50 Hz；ALOHA 2 车队数据 | — | — | ⬜ |
+| 1 | [全景：两个模型、八次发布](https://wikieden.github.io/reading-gemini-robotics/lessons/01-overview.html) | ER 拆活判成败、VLA 当工具；延迟 × 频率 = 动作块下限；按能力、本体、安全三条线读发布；官方数字问三个问题 | [双模型与动作块](https://wikieden.github.io/reading-gemini-robotics/animations/01-dual-model-loop.gif) | GM01–GM06 | ✅ 正文（练习待作答） |
+| 2 | [前史：Google 机器人十年](https://wikieden.github.io/reading-gemini-robotics/lessons/02-google-lineage.html) | SayCan 相乘落地 → RT-1 256 格离散化 → RT-2 网页混训但卡在 1–3 Hz → OXE / AutoRT / RT-H 铺路双模型 | [SayCan 与动作离散化](https://wikieden.github.io/reading-gemini-robotics/animations/02-saycan-rt2.gif) | GM07–GM10 | ✅ 正文（练习待作答） |
+| 3 | [具身推理（ER）](https://wikieden.github.io/reading-gemini-robotics/lessons/03-embodied-reasoning.html) | ERQA 考动手前空间判断；千分位 `[y, x]` 先竖后横；俯视抓取角 $[-90^\circ, 90^\circ]$；Agentic Vision 放大指点代码读表 | [空间坐标与读表](https://wikieden.github.io/reading-gemini-robotics/animations/03-er-spatial-gauge.gif) | GM11–GM14 | ✅ 正文（练习待作答） |
+| 4 | [GR 1.0 VLA：云端大脑 + 本地小脑](https://wikieden.github.io/reading-gemini-robotics/lessons/04-gr1-vla-architecture.html) | 云端蒸馏主干 <160 ms + 机载解码器 50 Hz；视野 $H \ge d + R + M$，砍前 $d$ 步再平滑；ALOHA 2 混网页赢细粒度泛化 | [异步块对齐与平滑](https://wikieden.github.io/reading-gemini-robotics/animations/04-async-chunk-blending.gif) | GM15–GM18 | ✅ 正文（练习待作答） |
 | 5 | 专精与适配 | 长程灵巧、少样本新任务、新本体 | — | — | ⬜ |
 | 6 | 先想再动：Thinking VLA | 思考写什么、为什么帮多步任务 | — | — | ⬜ |
 | 7 | Motion Transfer | 一个模型控制 ALOHA、Franka、Apollo；零样本跨本体 | — | — | ⬜ |
