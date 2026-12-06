@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="310" viewBox="0 0 750 310">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">1.5 报告 §3.2 三档自有数据量的跨本体收益规律</text>
+<text x="16.0" y="300.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">等效样本模型 N_eff = N_self + α · N_ext：中户同构吃满 MT 甜点，五指人形受限于形态鸿沟上限</text>
+<rect x="22.0" y="50.0" width="224.0" height="222.0" rx="10" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.55"/>
+<text x="32.0" y="68.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold">大户：ALOHA 2</text>
+<rect x="36.0" y="80.0" width="196.0" height="42.0" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" opacity="1"/>
+<text x="134.0" y="104.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold">自有数千小时</text>
+<text x="42.0" y="146.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#1f2937" text-anchor="start" font-weight="normal">• 单混异构数据：几乎无益</text>
+<text x="42.0" y="167.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#1f2937" text-anchor="start" font-weight="normal">• 开启 MT 后：显著提分</text>
+<text x="42.0" y="188.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#1f2937" text-anchor="start" font-weight="normal">• 原因：靠 MT 滤除异构噪声、</text>
+<text x="42.0" y="209.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#1f2937" text-anchor="start" font-weight="normal">  提纯额外场景多样性</text>
+<rect x="264.0" y="50.0" width="224.0" height="222.0" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.55"/>
+<text x="274.0" y="68.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#16a34a" text-anchor="start" font-weight="bold">中户：双臂 Franka（甜点）</text>
+<rect x="278.0" y="80.0" width="196.0" height="42.0" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" opacity="1"/>
+<text x="376.0" y="104.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold">自有中等规模 · 同属平行爪</text>
+<text x="284.0" y="146.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#1f2937" text-anchor="start" font-weight="normal">• 单混异构数据：明显上涨</text>
+<text x="284.0" y="167.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#1f2937" text-anchor="start" font-weight="normal">• 开启 MT 后：收益大幅放大</text>
+<text x="284.0" y="188.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#1f2937" text-anchor="start" font-weight="normal">• 算例：等效样本 1.65x → 3.28x</text>
+<text x="284.0" y="209.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#1f2937" text-anchor="start" font-weight="normal">• 双向零样本与 ALOHA 互传技能</text>
+<rect x="506.0" y="50.0" width="224.0" height="222.0" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.55"/>
+<text x="516.0" y="68.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#ea580c" text-anchor="start" font-weight="bold">贫困户：Apollo 人形</text>
+<rect x="520.0" y="80.0" width="196.0" height="42.0" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" opacity="1"/>
+<text x="618.0" y="104.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold">自有数据稀缺 · 五指灵巧手</text>
+<text x="526.0" y="146.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#1f2937" text-anchor="start" font-weight="normal">• 单混外援数据：性能暴涨 (4.5x)</text>
+<text x="526.0" y="167.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#1f2937" text-anchor="start" font-weight="normal">• 开启 MT 额外增益：相对变小</text>
+<text x="526.0" y="188.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#1f2937" text-anchor="start" font-weight="normal">• 原因：二指爪与五指手形态差太远，</text>
+<text x="526.0" y="209.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#1f2937" text-anchor="start" font-weight="normal">  触及几何对齐的物理边界</text>
+</svg>

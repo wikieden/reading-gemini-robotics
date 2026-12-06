@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="310" viewBox="0 0 750 310">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">人形蹲捡的质心平衡约束，以及 GR 2「公开事实 vs 工程推演」分栏</text>
+<text x="16.0" y="300.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">算例：70 kg 机器人前伸 +0.55 m 拎 5 kg 水壶，臀部后坐把合成质心从 +0.186 m（越界）拉回 +0.083 m</text>
+<rect x="20.0" y="48.0" width="300.0" height="224.0" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.55"/>
+<text x="30.0" y="66.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#ea580c" text-anchor="start" font-weight="bold">屈膝前探时的支撑多边形约束</text>
+<line x1="40.0" y1="232.0" x2="300.0" y2="232.0" stroke="#1f2937" stroke-width="1.8"/>
+<rect x="120.0" y="222.0" width="84.0" height="10.0" rx="2" fill="#2563eb" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="162.0" y="250.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#2563eb" text-anchor="middle" font-weight="bold">脚掌支撑区 [-10, +18] cm</text>
+<polyline points="150.0,222.0 182.0,182.0 126.0,148.0 168.0,98.0 256.0,150.0" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<circle cx="172.0" cy="82.0" r="11" fill="#e0ecff" stroke="#2563eb" stroke-width="2"/>
+<rect x="246.0" y="150.0" width="22.0" height="26.0" rx="3" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="257.0" y="190.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#ea580c" text-anchor="middle" font-weight="normal">5kg 壶</text>
+<line x1="175.0" y1="134.0" x2="175.0" y2="222.0" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="4 3"/>
+<circle cx="175.0" cy="222.0" r="5" fill="#16a34a" stroke="#fff" stroke-width="1.4"/>
+<text x="42.0" y="106.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#16a34a" text-anchor="start" font-weight="bold">臀后坐拉回质心</text>
+<text x="42.0" y="121.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#16a34a" text-anchor="start" font-weight="bold">CoM = +8.3 cm ✓</text>
+<rect x="340.0" y="48.0" width="390.0" height="224.0" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.55"/>
+<text x="350.0" y="66.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#0d9488" text-anchor="start" font-weight="bold">严守边界：博客写了什么 vs 运控架构推演</text>
+<rect x="356.0" y="80.0" width="358.0" height="82.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="535.0" y="110.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="bold">官方明确公开（GR 2 / ER 2 博客与模型卡）</text>
+<text x="535.0" y="126.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">• 同一 GR 2 检查点控 Apollo(两种五指手) + Franka</text>
+<text x="535.0" y="140.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">• 支持走、蹲、伸手全身任务；ER 2 共享语义双机交接</text>
+<rect x="356.0" y="176.0" width="358.0" height="82.0" rx="8" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.4" opacity="1"/>
+<text x="535.0" y="206.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="bold">合理工程推演（未发论文，标明推测）</text>
+<text x="535.0" y="222.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">• VLA 在 30–50 Hz 出上肢动作块与躯干/步态参考指令</text>
+<text x="535.0" y="236.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">• 双足 200–1000 Hz 踝髋动态防摔仍由机载 RL/WBC 控制器闭环</text>
+</svg>

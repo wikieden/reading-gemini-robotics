@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="315" viewBox="0 0 750 315">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">为什么异构关节硬混会互搏，以及 Motion Transfer 的中间对齐</text>
+<text x="16.0" y="305.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">例：同发 Δθ₁ = +0.10 rad，短臂甲向左走 3.75 cm，反肘长臂乙向右走 6.00 cm；MT 先对齐世界交互意图</text>
+<rect x="20.0" y="48.0" width="290.0" height="228.0" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.55"/>
+<text x="30.0" y="66.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">裸关节混训：同名不同命</text>
+<rect x="38.0" y="82.0" width="254.0" height="52.0" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" opacity="1"/>
+<text x="165.0" y="104.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="bold">同一指令：&quot;把杯子往左推&quot;</text>
+<text x="165.0" y="120.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.2" fill="#4b5563" text-anchor="middle" font-weight="normal">甲标签 +0.10 rad  vs  乙标签 -0.0625 rad</text>
+<rect x="38.0" y="152.0" width="254.0" height="52.0" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4" opacity="1"/>
+<text x="165.0" y="174.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="bold">无区分单头硬求平均</text>
+<text x="165.0" y="190.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.2" fill="#4b5563" text-anchor="middle" font-weight="normal">输出 +0.019 rad → 甲不动、乙往右退！</text>
+<line x1="165.0" y1="134.0" x2="165.0" y2="152.0" stroke="#dc2626" stroke-width="1.6"/>
+<polygon points="165.0,152.0 160.8,144.1 169.2,144.1" fill="#dc2626" stroke="#dc2626" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="165.0" y="236.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#991b1b" text-anchor="middle" font-weight="bold">梯度正负抵消，大数据集反而欠拟合</text>
+<rect x="330.0" y="48.0" width="400.0" height="228.0" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.55"/>
+<text x="340.0" y="66.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#16a34a" text-anchor="start" font-weight="bold">GR 1.5 Motion Transfer：单一检查点控三机身</text>
+<rect x="346.0" y="78.0" width="108.0" height="46.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="400.0" y="97.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold">ALOHA 2</text>
+<text x="400.0" y="112.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">14D 桌面双臂</text>
+<rect x="346.0" y="136.0" width="108.0" height="46.0" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4" opacity="1"/>
+<text x="400.0" y="155.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold">双臂 Franka</text>
+<text x="400.0" y="170.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">16D 工业力控臂</text>
+<rect x="346.0" y="194.0" width="108.0" height="46.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="400.0" y="213.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold">Apollo 人形</text>
+<text x="400.0" y="228.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">30+D 五指灵巧手</text>
+<rect x="482.0" y="106.0" width="112.0" height="106.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="538.0" y="142.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold">共享运动主干</text>
+<text x="538.0" y="157.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">对齐三维末端意图</text>
+<text x="538.0" y="170.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">与物理接触后果</text>
+<text x="538.0" y="184.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">(零样本跨机身)</text>
+<rect x="620.0" y="78.0" width="96.0" height="46.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="668.0" y="97.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="bold">14D 动作块</text>
+<text x="668.0" y="112.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">甲 +0.10 rad</text>
+<rect x="620.0" y="136.0" width="96.0" height="46.0" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4" opacity="1"/>
+<text x="668.0" y="155.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="bold">16D 动作块</text>
+<text x="668.0" y="170.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">乙 -0.06 rad</text>
+<rect x="620.0" y="194.0" width="96.0" height="46.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="668.0" y="213.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="bold">五指动作块</text>
+<text x="668.0" y="228.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">人形手腕手指</text>
+<line x1="454.0" y1="123.7" x2="482.0" y2="135.5" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="482.0,135.5 473.0,136.3 476.3,128.5" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="594.0" y1="134.0" x2="620.0" y2="122.4" stroke="#16a34a" stroke-width="1.6"/>
+<polygon points="620.0,122.4 614.5,129.5 611.0,121.8" fill="#16a34a" stroke="#16a34a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="454.0" y1="159.0" x2="482.0" y2="159.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="482.0,159.0 474.1,163.2 474.1,154.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="594.0" y1="159.0" x2="620.0" y2="159.0" stroke="#16a34a" stroke-width="1.6"/>
+<polygon points="620.0,159.0 612.1,163.2 612.1,154.8" fill="#16a34a" stroke="#16a34a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="454.0" y1="194.3" x2="482.0" y2="182.5" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="482.0,182.5 476.3,189.5 473.0,181.7" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="594.0" y1="184.0" x2="620.0" y2="195.6" stroke="#16a34a" stroke-width="1.6"/>
+<polygon points="620.0,195.6 611.0,196.2 614.5,188.5" fill="#16a34a" stroke="#16a34a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+</svg>

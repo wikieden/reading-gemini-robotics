@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="310" viewBox="0 0 750 310">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">Google 的三层机器人策略评测漏斗：各司其职</text>
+<text x="16.0" y="300.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">1.5 报告：&gt;90% 开发评测在 MuJoCo 完成；Veo 评测报告：填补柔性体、免建模 OOD 与危险红队空白</text>
+<rect x="36.0" y="68.0" width="678.0" height="58.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="375.0" y="93.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">第一层：对齐物理仿真 MuJoCo（承担 &gt;90% 日常超参与架构筛选）</text>
+<text x="375.0" y="109.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">零硬件磨损、高并发跑分，与真机排名高度一致；但建新资产慢、测不好软布液体与复杂光照</text>
+<rect x="86.0" y="146.0" width="578.0" height="62.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="375.0" y="173.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">第二层：Veo 动作条件化视频世界模拟器（OOD 泛化 + 预测性安全红队）</text>
+<text x="375.0" y="189.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">给一张真机图 + 50Hz 动作块直出多视角未来视频；配合图像编辑一键植入新桌布、笔记本电脑或人手</text>
+<rect x="146.0" y="228.0" width="458.0" height="54.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="375.0" y="251.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">第三层：真机同工位随机交错 A/B/n 盲测（最终签收金标准）</text>
+<text x="375.0" y="267.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">配对起点轮换抵消早晚光照与夹爪磨损漂移，带 95% 置信区间报告真实成功率</text>
+<line x1="375.0" y1="126.0" x2="375.0" y2="146.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="375.0,146.0 370.8,138.1 379.2,138.1" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="375.0" y1="208.0" x2="375.0" y2="228.0" stroke="#16a34a" stroke-width="1.6"/>
+<polygon points="375.0,228.0 370.8,220.1 379.2,220.1" fill="#16a34a" stroke="#16a34a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+</svg>
