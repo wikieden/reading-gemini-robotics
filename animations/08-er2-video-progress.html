@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ER 2 视频五档进度与时刻定位</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 8 章 · ER 2 流式视频编排：五档进度 + Moment-Finding 抓满杯</h1>
+<p class="sub">配套讲义：<a href="../lessons/08-er-orchestrator.html">第 8 章 · ER 当 Orchestrator：把 VLA 变成工具</a>。ER 2 盯着连续视频流把每帧归入五档进度（57.4% 准确率）；跨入 80–100% 时提前并行预想下一步工具调用；倒咖啡液面到线瞬间靠 Moment-Finding（MAE 0.96s）喊停。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 385"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">当前子任务</div><div class="v" id="tk">① 提起咖啡壶</div></div>
+<div class="stat"><div class="l">ER 2 五档进度</div><div class="v" id="pb">0–20%</div></div>
+<div class="stat"><div class="l">Moment-Finding</div><div class="v" id="mf">监控中</div></div>
+<div class="stat"><div class="l">下一步预热</div><div class="v" id="pf">等待 80%</div></div>
+</div>
+<div class="row ctl"><button id="nudge">中途把杯子挪歪（测试进度回退与自纠）</button></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">看点：进度跨过第 5 档（80–100%）时，右侧"流式并行预想"提前亮绿，省掉步间停顿；第 ② 步液面升满瞬间触发橙色关键时刻旗标，立刻停手切入第 ③ 步。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const BINS=['0–20%','20–40%','40–60%','60–80%','80–100%'];
+const FRAMES=[
+  {step:'① 提起咖啡壶',b:1,cup:0.05,pre:false,mf:false,msg:'VLA 执行 run_vla("pick up coffee pot")'},
+  {step:'① 提起咖啡壶',b:4,cup:0.05,pre:true,mf:false,msg:'进入 80–100% 档 → Live API 后台提前规划第 ② 步倒咖啡！'},
+  {step:'② 往杯里倒咖啡',b:1,cup:0.35,pre:false,mf:false,msg:'零停顿无缝切入第 ② 步，液面上升中 (35%)'},
+  {step:'② 往杯里倒咖啡',b:3,cup:0.72,pre:false,mf:false,msg:'液面接近杯口 (72%)，ER 2 紧盯连续视频流'},
+  {step:'② 往杯里倒咖啡（被挪歪！）',b:1,cup:0.72,pre:false,mf:false,slip:true,msg:'杯子被人往右挪开！视频进度回落至 20–40%，ER 2 立即修正对准'},
+  {step:'② 往杯里倒咖啡',b:4,cup:0.92,pre:true,mf:true,msg:'★ Moment-Finding 命中满杯帧 (MAE 0.96s)！立即停倒并预热第 ③ 步'},
+  {step:'③ 把咖啡递给用户',b:4,cup:0.92,pre:false,mf:false,done:true,msg:'VLA 平稳递出咖啡，全流程零气泡完成 ✓'}
+];
+let idx=0;
+
+function draw(){
+  clear(sv);
+  const f=FRAMES[idx];
+  txt('ER 2 实时视频五档进度分类（0–20% … 80–100%，实测准确率 57.4%）：',{x:20,y:24,class:'m'},sv);
+  BINS.forEach((lb,i)=>{
+    const x=20+i*128,on=i===f.b,past=i<f.b;
+    el('rect',{x,y:36,width:120,height:34,rx:6,fill:on?'var(--accent-bg)':past?'var(--card)':'var(--bg)',stroke:on?'var(--accent)':'var(--line)','stroke-width':on?2:1},sv);
+    txt(lb,{x:x+30,y:58},sv);
+  });
+
+  // 左：杯子液位与咖啡壶示意
+  el('rect',{x:20,y:88,width:330,height:212,rx:8,fill:'var(--bg)',stroke:'var(--line)'},sv);
+  txt('连续相机视频流（非静态快照）',{x:34,y:110,class:'m'},sv);
+  const cx=f.slip?235:175,cy=195,cw=64,ch=84;
+  // 咖啡壶倾倒流线
+  el('rect',{x:96,y:122,width:48,height:34,rx:5,fill:'var(--muted)'},sv);
+  if(f.step.startsWith('②')&&!f.mf){
+    el('line',{x1:146,y1:148,x2:175,y2:268,stroke:'var(--warm)','stroke-width':4,'stroke-dasharray':'6 3'},sv);
+  }
+  // 杯子与液面
+  el('rect',{x:cx-cw/2,y:cy,width:cw,height:ch,rx:4,fill:'#fff',stroke:'var(--text)','stroke-width':2},sv);
+  const lh=Math.round(ch*f.cup);
+  el('rect',{x:cx-cw/2+2,y:cy+ch-lh,width:cw-4,height:lh,fill:f.mf?'var(--good)':'var(--amber)',opacity:0.85},sv);
+  el('line',{x1:cx-cw/2-8,y1:cy+8,x2:cx+cw/2+8,y2:cy+8,stroke:'var(--bad)','stroke-dasharray':'3 3'},sv);
+  txt('满杯停手线',{x:cx+cw/2+12,y:cy+12,class:'m'},sv);
+
+  // 右：Live API 双工状态面板
+  el('rect',{x:368,y:88,width:292,height:212,rx:8,fill:'var(--bg)',stroke:'var(--line)'},sv);
+  txt('ER 2 + Live API 编排器状态',{x:384,y:112,class:'m'},sv);
+  const boxes=[
+    ['当前工具调用',f.step,'var(--accent)'],
+    ['流式并行预想 (≥80% 触发)',f.pre?'⚡ 正在后台生成下一步工具调用！':'等待当前步进入 80–100% 档',f.pre?'var(--good)':'var(--muted)'],
+    ['关键时刻定位 Moment-Finding',f.mf?'★ 抓到满杯关键帧！立即中断倒水':'持续扫描视频流关键事件...',f.mf?'var(--warm)':'var(--muted)']
+  ];
+  boxes.forEach(([t,v,c],i)=>{
+    const y=126+i*56;
+    el('rect',{x:382,y,width:264,height:46,rx:6,fill:'var(--card)',stroke:c,'stroke-width':1.4},sv);
+    txt(t,{x:392,y:y+17,class:'m'},sv);
+    txt(v,{x:392,y:y+36},sv);
+  });
+
+  txt(f.msg,{x:20,y:332},sv);
+  txt('对比传统串行：流式预想把每步交接处的 2 秒规划停顿藏进了动作收尾阶段',{x:20,y:358,class:'m'},sv);
+
+  $('tk').textContent=f.step.slice(0,9);
+  $('pb').textContent=BINS[f.b];
+  $('mf').textContent=f.mf?'★ 已触发停倒':f.done?'已完成':'监控中';
+  $('pf').textContent=f.pre?'⚡ 并行规划中':'待机';
+}
+function reset(){idx=0;draw()}
+function next(){
+  if(idx>=FRAMES.length-1)return false;
+  idx++;if(!CAPTURE&&idx===4)idx=5; // 默认顺畅播，点按钮可跳到挪歪帧；录制时把挪歪自纠也录进去！
+  draw();return idx<FRAMES.length-1;
+}
+$('nudge').onclick=()=>{ANIM.stop();idx=4;draw()};
+setupPlayer({captureSeed:1,reset,next},850);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

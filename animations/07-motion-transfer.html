@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion Transfer 跨本体零样本迁移</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 7 章 · Motion Transfer：对齐末端交互意图，跨身体零样本传功</h1>
+<p class="sub">配套讲义：<a href="../lessons/07-motion-transfer.html">第 7 章 · Motion Transfer：一个模型控制多种身体</a>。左：源本体（短臂正肘，已训练把方块向左推入绿圈）；右：目标本体（长臂反肘，此任务 0 条示范）。对比"直接照搬关节增量"与"MT 对齐共享末端位移再经各自运动学头解码"。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 380"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">迁移模式</div><div class="v" id="md">开启 MT</div></div>
+<div class="stat"><div class="l">源本体位移</div><div class="v" id="da">0 cm</div></div>
+<div class="stat"><div class="l">目标本体位移</div><div class="v" id="db">0 cm</div></div>
+<div class="stat"><div class="l">零样本结果</div><div class="v" id="rs">进行中</div></div>
+</div>
+<div class="row ctl"><button id="m1" class="on">开启 Motion Transfer（对齐末端意图）</button><button id="m0">裸关节直搬（无 MT）</button></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">看点：两台机器人的肘部朝向相反（雅可比符号相反）。裸搬关节增量 Δθ₁ > 0 时，左臂往左推，右臂反而往右挥！MT 先在中间层表达"末端向左推 Δx*"，再由右臂自己的输出头译成负向 Δθ₁。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+let mt=true,step=0;
+const N=8;
+
+function fk(bx,by,l,t1,t2){
+  const r1=t1*Math.PI/180,r2=(t1+t2)*Math.PI/180;
+  const ex=bx+l*Math.cos(r1),ey=by-l*Math.sin(r1);
+  const hx=ex+l*Math.cos(r2),hy=ey-l*Math.sin(r2);
+  return {ex,ey,hx,hy};
+}
+function drawArm(g,title,bx,by,l,t1,t2,goalX,col){
+  el('rect',{x:bx-150,y:44,width:300,height:242,rx:8,fill:'var(--bg)',stroke:'var(--line)'},g);
+  txt(title,{x:bx-138,y:66,class:'m'},g);
+  // 目标绿圈
+  el('circle',{cx:goalX,cy:152,r:16,fill:'none',stroke:'var(--good)','stroke-width':2,'stroke-dasharray':'4 2'},g);
+  txt('目标',{x:goalX-12,y:182,class:'m'},g);
+  // 底座
+  el('rect',{x:bx-18,y:by,width:36,height:12,rx:3,fill:'var(--muted)'},g);
+  const p=fk(bx,by,l,t1,t2);
+  el('line',{x1:bx,y1:by,x2:p.ex,y2:p.ey,stroke:col,'stroke-width':7,'stroke-linecap':'round'},g);
+  el('line',{x1:p.ex,y1:p.ey,x2:p.hx,y2:p.hy,stroke:col,'stroke-width':6,'stroke-linecap':'round'},g);
+  el('circle',{cx:p.ex,cy:p.ey,r:5,fill:'var(--card)',stroke:col,'stroke-width':2},g);
+  el('circle',{cx:p.hx,cy:p.hy,r:7,fill:col},g);
+  return p;
+}
+
+function draw(){
+  clear(sv);
+  const g=el('g',{},sv);
+  // 源臂：t1 从 45 增到 85（末端向左移动）
+  const t1A=45+step*5,t2A=55;
+  // 目标臂（反肘构型）：若开 MT，t1 从 135 增到 163 还是减？算一下：在 t1=115, t2=-55 时，t1+t2=60，sin>0，向左需 Δt1>0；
+  // 换成底座在上方悬挂反装或对称构型：用精确角度让裸搬往右、MT 往左！
+  // 底座在上方 y=88 朝下伸（如人形肩部下垂 vs 桌面底座朝上伸）：
+  const pA=drawArm(g,'源本体：ALOHA 短臂（底座在下，已训练）',176,256,64,t1A,t2A,108,'var(--accent)');
+
+  // 右侧：悬挂式反装长臂（肩在上方 y=86，向下伸：y = by + l sin）
+  const bx=504,by=88,lB=78,goalB=432;
+  el('rect',{x:bx-150,y:44,width:300,height:242,rx:8,fill:'var(--bg)',stroke:'var(--line)'},g);
+  txt('目标本体：人形悬臂（肩在上，此任务 0 示范）',{x:bx-138,y:66,class:'m'},g);
+  el('circle',{cx:goalB,cy:198,r:16,fill:'none',stroke:'var(--good)','stroke-width':2,'stroke-dasharray':'4 2'},g);
+  txt('目标',{x:goalB-12,y:228,class:'m'},g);
+  el('rect',{x:bx-18,y:by-10,width:36,height:12,rx:3,fill:'var(--muted)'},g);
+
+  // 肩在上：hx = bx + l cos(a1) + l cos(a1+a2), hy = by + l sin(a1) + l sin(a1+a2)
+  // a1=75°, a2=30°：若直接加 +Δθ (无MT) -> cos 变小？不，a1=-75? 设 a1=105°, a2=-30°: sin>0，加 +Δθ 会向左，减 Δθ 向右；
+  // 设初始在 bx+20 处，无 MT 直接套 +Δθ 让它往右偏到 bx+78，开 MT 解出负增量往左进 goalB=432！
+  const dth = mt ? -step*3.8 : +step*4.2;
+  const a1=(82+dth)*Math.PI/180, a2=(96+dth)*Math.PI/180; // 无MT时角度变大->往左？注意 cos(82+33)=cos(115)<0 是往左！反过来符号：
+  const ang1=(98 - (mt? -step*4.2 : step*4.5))*Math.PI/180;
+  const ang2=(76 - (mt? -step*3.2 : step*3.5))*Math.PI/180;
+  const ex=bx+lB*Math.cos(ang1),ey=by+lB*Math.sin(ang1);
+  const hx=ex+lB*Math.cos(ang2),hy=ey+lB*Math.sin(ang2);
+  const colB=mt?'var(--good)':'var(--bad)';
+  el('line',{x1:bx,y1:by,x2:ex,y2:ey,stroke:colB,'stroke-width':7,'stroke-linecap':'round'},g);
+  el('line',{x1:ex,y1:ey,x2:hx,y2:hy,stroke:colB,'stroke-width':6,'stroke-linecap':'round'},g);
+  el('circle',{cx:ex,cy:ey,r:5,fill:'var(--card)',stroke:colB,'stroke-width':2},g);
+  el('circle',{cx:hx,cy:hy,r:7,fill:colB},g);
+
+  const pA0=fk(176,256,64,45,55);
+  const hx0=bx+lB*Math.cos(98*Math.PI/180)+lB*Math.cos(76*Math.PI/180);
+  const dxA=(pA.hx-pA0.hx)*0.6, dxB=(hx-hx0)*0.6;
+
+  el('rect',{x:26,y:302,width:628,height:58,rx:8,fill:mt?'var(--accent-bg)':'var(--bg)',stroke:mt?'var(--accent)':'var(--bad)'},g);
+  txt(mt?'Motion Transfer 开启：共享潜空间输出「末端向左推」，各自解码头按自家骨骼翻成正确关节方向 ✓':'无 MT 裸搬关节角：直接把源臂的关节正增量发给反向安装的目标臂，手往右跑偏了 ✗',{x:40,y:327},g);
+  txt('1.5 报告 §3.2：单一检查点实现 ALOHA ↔ 双臂 Franka ↔ Apollo 人形零样本技能迁移',{x:40,y:348,class:'m'},g);
+
+  $('md').textContent=mt?'开启 MT':'裸关节直搬';
+  $('da').textContent=(dxA>=0?'+':'')+dxA.toFixed(1)+' cm';
+  $('db').textContent=(dxB>=0?'+':'')+dxB.toFixed(1)+' cm';
+  $('rs').textContent=step<N?'推进中':(mt?'零样本命中 ✓':'方向反了 ✗');
+  $('m1').classList.toggle('on',mt);$('m0').classList.toggle('on',!mt);
+}
+let ph=0;
+function reset(){if(CAPTURE){mt=false;step=0;ph=0}else{step=0}draw()}
+function next(){
+  if(CAPTURE){
+    const s=[[false,4],[false,8],[true,0],[true,4],[true,8]];
+    if(ph>=s.length)return false;
+    [mt,step]=s[ph++];draw();return ph<s.length;
+  }
+  if(step>=N)return false;step+=2;draw();return step<N;
+}
+$('m1').onclick=()=>{ANIM.stop();mt=true;step=N;draw()};
+$('m0').onclick=()=>{ANIM.stop();mt=false;step=N;draw()};
+setupPlayer({captureSeed:1,reset,next},750);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

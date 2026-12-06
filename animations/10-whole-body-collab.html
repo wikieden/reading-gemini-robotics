@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GR 2 全身质心平衡与多机协作</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 10 章 · GR 2：人形蹲捡质心平衡 + 双机共享语义协作</h1>
+<p class="sub">配套讲义：<a href="../lessons/10-gr2-whole-body-multi-robot.html">第 10 章 · GR 2：全身、22 自由度灵巧手与多机协作</a>。左：70 kg 人形前伸 +55 cm 拎水壶时，髋部后坐把合成质心拉回脚掌支撑区 [-10, +18] cm；右：Apollo 2 搬运至交接区后，ER 2 调度 Franka Duo 接力精密插装（89.6%）。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 380"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">水壶质量 m</div><div class="v" id="mv">5 kg</div></div>
+<div class="stat"><div class="l">躯干质心 x_body</div><div class="v" id="bv">+5 cm</div></div>
+<div class="stat"><div class="l">合成质心 x_CoM</div><div class="v" id="cv">+8.3 cm ✓</div></div>
+<div class="stat"><div class="l">双机协作阶段</div><div class="v" id=" ph">① 人形取料</div></div>
+</div>
+<div class="row ctl"><label>水壶质量 <b id="ml">5</b> kg</label><input id="m" type="range" min="1" max="15" step="1" value="5"></div>
+<div class="row ctl"><label>躯干前后位置 <b id="bl">5</b> cm</label><input id="bx" type="range" min="-8" max="17" step="1" value="5"></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">看点：脚掌前沿在 +18 cm。把躯干位置拖到 +16 cm（站直不后坐），5 kg 水壶就会把合成质心拽到 +18.6 cm 越界翻车！播放看完整四拍：站直前探失衡 → 屈膝后坐稳住 → 送入交接区 → Franka 精装。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+let mObj=5,xBody=5,stage=1;
+const SEQ=[
+  {m:5,xb:16,st:0,note:'对比拍：若躯干不后坐 (x_body=+16cm)，拎起 5kg 水壶后合成质心冲到 +18.6cm > 脚尖 +18cm，前倾失衡！'},
+  {m:5,xb:5,st:1,note:'第 1 拍：GR 2 全身协调屈膝后坐 (x_body=+5cm)，合成质心回到 +8.3cm，稳稳从地板拎起水壶/零件箱'},
+  {m:5,xb:5,st:2,note:'第 2 拍：Apollo 2 迈步走到工作台，将零件箱放入黄色共享交接区并撤出安全距离'},
+  {m:5,xb:5,st:3,note:'第 3 拍：ER 2 确认交接区清空，唤醒固定双臂 Franka Duo 完成亚毫米精密插装（成功率 89.6%）✓'}
+];
+let idx=1;
+
+function draw(){
+  clear(sv);
+  const com=(70*xBody+mObj*55)/(70+mObj),safe=com>=-10&&com<=18;
+  // 左：全身蹲捡侧视几何
+  el('rect',{x:20,y:26,width:312,height:268,rx:8,fill:'var(--bg)',stroke:safe?'var(--line)':'var(--bad)','stroke-width':safe?1:2},sv);
+  txt('左：Apollo 2 屈膝前探静力学（脚掌 [-10, +18] cm）',{x:32,y:48,class:'m'},sv);
+  const OX=145,GY=246,SC=2.2; // 1 cm = 2.2 px
+  el('line',{x1:40,y1:GY,x2:312,y2:GY,stroke:'var(--muted)','stroke-width':2},sv);
+  // 脚掌 [-10, +18]
+  el('rect',{x:OX-10*SC,y:GY-9,width:28*SC,height:9,rx:2,fill:'var(--accent)'},sv);
+  txt('-10',{x:OX-10*SC-10,y:GY+16,class:'m'},sv);
+  txt('+18cm(脚尖)',{x:OX+18*SC-18,y:GY+16,class:'m'},sv);
+
+  // 机器人连杆随 xBody 变化
+  const hipX=OX+(xBody-4)*SC,hipY=GY-82,kneeX=OX+12*SC,kneeY=GY-42;
+  const shX=OX+(xBody+6)*SC,shY=GY-142,handX=OX+55*SC,handY=GY-96;
+  const rCol=safe?'var(--text)':'var(--bad)';
+  el('polyline',{points:`${OX},${GY-9} ${kneeX},${kneeY} ${hipX},${hipY} ${shX},${shY} ${handX},${handY}`,fill:'none',stroke:rCol,'stroke-width':5,'stroke-linejoin':'round','stroke-linecap':'round'},sv);
+  el('circle',{cx:shX+4,cy:shY-16,r:11,fill:'var(--accent-bg)',stroke:rCol,'stroke-width':2},sv);
+  // 重物
+  el('rect',{x:handX-11,y:handY,width:22,height:26,rx:4,fill:'var(--amber)',stroke:'var(--text)'},sv);
+  txt(mObj+'kg',{x:handX-10,y:handY+40,class:'m'},sv);
+  // 合成质心投影线
+  const comPx=OX+com*SC;
+  el('line',{x1:comPx,y1:hipY-10,x2:comPx,y2:GY,stroke:safe?'var(--good)':'var(--bad)','stroke-width':2,'stroke-dasharray':'4 3'},sv);
+  el('circle',{cx:comPx,cy:GY-4,r:5.5,fill:safe?'var(--good)':'var(--bad)'},sv);
+  txt(`x_CoM = ${com>=0?'+':''}${com.toFixed(1)} cm ${safe?'(稳)':'(越过脚尖!)'}`,{x:44,y:282},sv);
+
+  // 右：多机共享语义交接俯视图
+  el('rect',{x:348,y:26,width:312,height:268,rx:8,fill:'var(--bg)',stroke:'var(--line)'},sv);
+  txt('右：ER 2 编排异构双机协作（Apollo 2 + Franka Duo）',{x:360,y:48,class:'m'},sv);
+  // ER 2 顶栏
+  el('rect',{x:396,y:62,width:216,height:38,rx:6,fill:'var(--accent-bg)',stroke:'var(--accent)'},sv);
+  txt('ER 2：共享语义编排器',{x:434,y:86},sv);
+
+  // Apollo 区、交接区、Franka 区
+  const apX=stage===2?452:392;
+  el('circle',{cx:apX,cy:178,r:24,fill:'var(--card)',stroke:'var(--teal)','stroke-width':2.5},sv);
+  txt('Apollo',{x:apX-19,y:182},sv);
+  txt('擅长行走搬运',{x:368,y:224,class:'m'},sv);
+
+  el('rect',{x:476,y:148,width:62,height:60,rx:6,fill:'var(--bg)',stroke:'var(--amber)','stroke-width':2,'stroke-dasharray':'4 3'},sv);
+  txt('交接区',{x:488,y:224,class:'m'},sv);
+
+  el('rect',{x:566,y:152,width:68,height:52,rx:6,fill:'var(--card)',stroke:'var(--purple)','stroke-width':2.5},sv);
+  txt('Franka',{x:579,y:183},sv);
+  txt('精装 89.6%',{x:568,y:224,class:'m'},sv);
+
+  // 物料块位置
+  const boxPos=stage<=1?[apX+16,168]:stage===2?[497,168]:[590,168];
+  el('rect',{x:boxPos[0],y:boxPos[1],width:20,height:20,rx:3,fill:'var(--good)'},sv);
+  txt(stage<=1?'ER 2 → Apollo：去远处蹲捡零件箱':stage===2?'Apollo 放入交接区并撤回手臂':'ER 2 → Franka：从交接区取件精密插装 ✓',{x:364,y:268},sv);
+
+  txt(SEQ[idx]?.note||'手动调节质量与躯干位置，观察合成质心是否留在脚掌支撑区内',{x:20,y:332},sv);
+  txt('GR 2 同权重控三机身：五指手拧下灯泡 92% vs 拧上 36%（对准漏斗差 56 pp）',{x:20,y:358,class:'m'},sv);
+
+  $('mv').textContent=mObj+' kg';
+  $('bv').textContent=(xBody>=0?'+':'')+xBody+' cm';
+  $('cv').textContent=(com>=0?'+':'')+com.toFixed(1)+' cm '+(safe?'✓':'✗');
+  document.getElementById(' ph').textContent=['失衡演示','① 人形蹲捡','② 放入交接','③ 双臂精装'][stage];
+  $('ml').textContent=mObj;$('bl').textContent=xBody;
+}
+function apply(i){idx=i;const s=SEQ[i];mObj=s.m;xBody=s.xb;stage=s.st;$('m').value=mObj;$('bx').value=xBody;draw()}
+function reset(){apply(0)}
+function next(){if(idx>=SEQ.length-1)return false;apply(idx+1);return idx<SEQ.length-1}
+$('m').oninput=()=>{ANIM.stop();mObj=+$('m').value;idx=-1;draw()};
+$('bx').oninput=()=>{ANIM.stop();xBody=+$('bx').value;idx=-1;draw()};
+setupPlayer({captureSeed:1,reset,next},950);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

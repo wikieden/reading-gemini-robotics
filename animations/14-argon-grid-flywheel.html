@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Argon 2cm 视觉坐标网格与研发飞轮</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 14 章 · Gemini 4 Argon：2 cm 视觉网格 + GR 2.5 飞轮</h1>
+<p class="sub">配套讲义：<a href="../lessons/14-argon-and-recap.html">第 14 章 · 前沿模型进场与总复盘：Argon、GR 2.5 与专用模型的位置</a>。左：在手腕相机图上投射 2 cm 世界坐标黄格与青色夹爪准星，把三维反投影心算变成看图读数；右：Argon Real2Sim 造景 + 事后重标助推 GR 2.5 进奔驰产线达 96%。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 385"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">手腕视觉网格</div><div class="v" id="gd">开启 (2 cm)</div></div>
+<div class="stat"><div class="l">零样本定位误差</div><div class="v" id="er">0.4 cm ✓</div></div>
+<div class="stat"><div class="l">研发飞轮阶段</div><div class="v" id="fw">① 真实镜头</div></div>
+<div class="stat"><div class="l">产线配料成功率</div><div class="v" id="sr">—</div></div>
+</div>
+<div class="row ctl"><button id="gon" class="on">开启 2 cm 标定网格 + 夹爪准星</button><button id="goff">关闭网格（裸图盲估）</button></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">看点：左图打开网格后，倒下的马克杯柄清楚压在 (24, -4) cm 格点旁，Argon 零样本一抓即准；右图展示"前沿模型离线造数当老师 + 专用 VLA 上线跑 50Hz 当快手"的终极协同。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+let gridOn=true,stage=0;
+const STAGES=[
+  {fw:'① 拍一张真机图',sr:'基线 ~60%',desc:'第 1 步：输入一张真实工位相机图或手绘草图'},
+  {fw:'② Argon Real2Sim',sr:'生成 1000+ 变体',desc:'第 2 步：Argon 自动构建物理校准的 MuJoCo 数字孪生并裂变上千种摆放练习'},
+  {fw:'③ 事后密集打标',sr:'提炼高优轨迹',desc:'第 3 步：Argon 回看仿真与真机失败录像，逐帧补标密集价值函数与改进假说'},
+  {fw:'④ 蒸馏进 GR 2.5',sr:'奔驰产线 96% ✓',desc:'第 4 步：专用 GR 2.5 VLA 吸收数据，几周后训练即在奔驰产线跑出 96% 配料成功率！'}
+];
+
+function draw(){
+  clear(sv);
+  // 左：wrist_cam.png 2cm 视觉网格示意
+  el('rect',{x:20,y:24,width:308,height:270,rx:8,fill:'var(--bg)',stroke:'var(--line)'},sv);
+  txt('左：wrist_cam.png（手腕俯视相机）',{x:34,y:46,class:'m'},sv);
+  const GX=44,GY=58,GW=260,GH=202;
+  el('rect',{x:GX,y:GY,width:GW,height:GH,rx:6,fill:'#eef2f6',stroke:'#94a3b8'},sv);
+
+  if(gridOn){
+    for(let i=1;i<6;i++){
+      const x=GX+i*GW/6;
+      el('line',{x1:x,y1:GY,x2:x,y2:GY+GH,stroke:'#b45309',opacity:0.45,'stroke-dasharray':'3 2'},sv);
+      txt((-6+i*2)+'cm',{x:x-13,y:GY+GH-6,class:'m','font-size':10},sv);
+    }
+    for(let j=1;j<5;j++){
+      const y=GY+j*GH/5;
+      el('line',{x1:GX,y1:y,x2:GX+GW,y2:y,stroke:'#b45309',opacity:0.45,'stroke-dasharray':'3 2'},sv);
+      txt((28-j*2)+'cm',{x:GX+5,y:y-4,class:'m','font-size':10},sv);
+    }
+    // 青色夹爪准星 [ + ]
+    const cx=GX+GW*0.5,cy=GY+GH*0.6;
+    el('line',{x1:cx-18,y1:cy,x2:cx+18,y2:cy,stroke:'#0284c7','stroke-width':2.4},sv);
+    el('line',{x1:cx,y1:cy-10,x2:cx,y2:cy+10,stroke:'#0284c7','stroke-width':2.4},sv);
+    txt('[ + ] 当前夹爪中心',{x:cx-46,y:cy+22,class:'m'},sv);
+  }
+  // 目标马克杯与杯柄 (落在 x=-2cm, X=24cm 即 i=2, j=2)
+  const mx=GX+GW*(2/6),my=GY+GH*(2/5);
+  el('circle',{cx:mx+18,cy:my,r:18,fill:'#ea580c',stroke:'#fff','stroke-width':2},sv);
+  el('rect',{x:mx-8,y:my-5,width:14,height:10,rx:3,fill:'#f97316',stroke:'#fff'},sv);
+  // Argon 预测落点
+  const px=gridOn?mx-2:mx-36,py=gridOn?my:my+28;
+  el('circle',{cx:px,cy:py,r:6.5,fill:gridOn?'var(--good)':'var(--bad)',stroke:'#fff','stroke-width':1.8},sv);
+  txt(gridOn?'Argon 读格点 (24, -2)cm 命中 ✓':'无网格盲估像素：偏 4.8 cm 抓空 ✗',{x:34,y:280},sv);
+
+  // 右：Argon → GR 2.5 飞轮四步
+  el('rect',{x:346,y:24,width:314,height:270,rx:8,fill:'var(--bg)',stroke:'var(--line)'},sv);
+  txt('右：Argon 加速 GR 2.5 进汽车产线飞轮',{x:360,y:46,class:'m'},sv);
+  const steps=[
+    '① 真实产线单镜头 / 草图输入',
+    '② Argon Real2Sim 建孪生练千场',
+    '③ Argon 事后标密集奖励与败因',
+    '④ 专用 GR 2.5 跑 50Hz · 奔驰 96%'
+  ];
+  steps.forEach((lb,i)=>{
+    const y=62+i*54,on=(i===stage),done=(i<stage);
+    el('rect',{x:364,y,width:278,height:42,rx:7,fill:on?'var(--accent-bg)':done?'var(--card)':'var(--bg)',stroke:on?'var(--accent)':done?'var(--good)':'var(--line)','stroke-width':on?2.2:1.2},sv);
+    txt((done?'✓ ':on?'▶ ':'   ')+lb,{x:376,y:y+26},sv);
+  });
+
+  txt(STAGES[stage].desc,{x:20,y:328},sv);
+  txt('三层终局分工：Argon 离线造景当院士 · ER 2 亚秒流式当工长 · GR 2.5 / On-Device 跑 50Hz 当快手',{x:20,y:354,class:'m'},sv);
+
+  $('gd').textContent=gridOn?'开启 (2 cm)':'关闭';
+  $('er').textContent=gridOn?'0.4 cm ✓':'4.8 cm ✗';
+  $('fw').textContent=STAGES[stage].fw;
+  $('sr').textContent=STAGES[stage].sr;
+  $('gon').classList.toggle('on',gridOn);$('goff').classList.toggle('on',!gridOn);
+}
+const SEQ=[[false,0],[true,0],[true,1],[true,2],[true,3]];
+let idx=1;
+function apply(k){idx=k;[gridOn,stage]=SEQ[k];draw()}
+function reset(){apply(0)}
+function next(){if(idx>=SEQ.length-1)return false;apply(idx+1);return idx<SEQ.length-1}
+$('gon').onclick=()=>{ANIM.stop();gridOn=true;draw()};
+$('goff').onclick=()=>{ANIM.stop();gridOn=false;draw()};
+setupPlayer({captureSeed:1,reset,next},900);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

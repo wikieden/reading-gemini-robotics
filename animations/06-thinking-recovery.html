@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thinking VLA 失手换手自救</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 6 章 · Thinking VLA：内心独白驱动隐式切换与失手自救</h1>
+<p class="sub">配套讲义：<a href="../lessons/06-thinking-vla.html">第 6 章 · 先想再动：Thinking VLA</a>（复现 1.5 报告图 7：Apollo 人形把桌上的水瓶和黄网球装进白袋）。第 2 拍水瓶从右手滑落滚到左臂区：开启思考时独白秒切左手捡瓶；关闭思考时右手原地空抓。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 380"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">模式</div><div class="v" id="md">Thinking ON</div></div>
+<div class="stat"><div class="l">当前拍</div><div class="v" id="st">0 / 5</div></div>
+<div class="stat"><div class="l">袋内物品</div><div class="v" id="bg">0 / 2</div></div>
+<div class="stat"><div class="l">峰值 / 平摊延迟</div><div class="v" id="lt">330 / 266 ms</div></div>
+</div>
+<div class="row ctl"><button id="ton" class="on">Thinking ON（先想再动）</button><button id="toff">Thinking OFF（无独白）</button></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">看点：上方气泡是 VLA 追加进自己上下文窗口的短思考 τ（约 10 个词）。抓稳网球后自动切"放进白袋"（省掉外置成功检测器）；右手滑落水瓶后立刻改成"用左手拿起水瓶"。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+let think=true,k=0;
+const ON_SEQ=[
+  {t:'"pick up the water bottle with right hand"',lx:170,ly:210,rx:470,ry:225,bx:470,by:235,tx:220,ty:250,bag:0,msg:'第 1 拍：右手伸向右侧水瓶'},
+  {t:'"oops — pick up the water bottle with the left hand!"',lx:195,ly:235,rx:490,ry:215,bx:195,by:245,tx:220,ty:250,bag:0,msg:'第 2 拍：水瓶手滑滚到左边！独白立即刷新，改派左手去捡'},
+  {t:'"put the water bottle into the white bag"',lx:340,ly:195,rx:500,ry:200,bx:340,by:205,tx:220,ty:250,bag:1,msg:'第 3 拍：左手抓稳水瓶送入中央白袋（隐式感知抓稳完成）'},
+  {t:'"pick up the yellow tennis ball"',lx:220,ly:242,rx:500,ry:200,bx:340,by:205,tx:220,ty:250,bag:1,msg:'第 4 拍：自动切换子目标，抓起黄网球'},
+  {t:'"put the yellow tennis ball in the white bag"',lx:340,ly:195,rx:500,ry:200,bx:340,by:205,tx:346,ty:208,bag:2,msg:'第 5 拍：网球入袋，两件全部完成 ✓'}
+];
+const OFF_SEQ=[
+  {t:'（无思考文本，直接出关节动作块）',lx:170,ly:210,rx:470,ry:225,bx:470,by:235,tx:220,ty:250,bag:0,msg:'第 1 拍：无思考模式，右手伸向水瓶'},
+  {t:'（无思考文本）',lx:170,ly:210,rx:485,ry:235,bx:195,by:245,tx:220,ty:250,bag:0,msg:'第 2 拍：水瓶滑到左侧，但无语言重锚定，右手仍在原位'},
+  {t:'（无思考文本）',lx:170,ly:210,rx:475,ry:240,bx:195,by:245,tx:220,ty:250,bag:0,msg:'第 3 拍：右手在右边反复空抓 ✗'},
+  {t:'（无思考文本）',lx:170,ly:210,rx:482,ry:236,bx:195,by:245,tx:220,ty:250,bag:0,msg:'第 4 拍：卡死在第一步，无法推进到黄网球 ✗'},
+  {t:'（无思考文本）',lx:170,ly:210,rx:478,ry:238,bx:195,by:245,tx:220,ty:250,bag:0,msg:'第 5 拍：回合超时失败（0 / 2 入袋）'}
+];
+
+function draw(){
+  clear(sv);
+  const s=(think?ON_SEQ:OFF_SEQ)[k];
+  // 思考气泡
+  el('rect',{x:28,y:18,width:624,height:54,rx:10,fill:think?'var(--accent-bg)':'var(--bg)',stroke:think?'var(--accent)':'var(--line)','stroke-width':1.6},sv);
+  txt('VLA Context 思考槽 τ：',{x:44,y:40,class:'m'},sv);
+  txt(s.t,{x:44,y:60},sv);
+
+  // 桌面与机器人双臂俯视简图
+  el('rect',{x:40,y:92,width:600,height:218,rx:8,fill:'var(--bg)',stroke:'var(--line)'},sv);
+  // 机器人躯干肩部
+  el('rect',{x:270,y:98,width:140,height:28,rx:6,fill:'var(--card)',stroke:'var(--muted)'},sv);
+  txt('Apollo 双臂躯干',{x:294,y:117,class:'m'},sv);
+  // 中央白袋
+  el('rect',{x:296,y:172,width:88,height:74,rx:8,fill:'#ffffff',stroke:'var(--text)','stroke-width':2},sv);
+  txt('白袋 ('+s.bag+'/2)',{x:310,y:264,class:'m'},sv);
+
+  // 左臂与右臂
+  el('line',{x1:285,y1:126,x2:s.lx,y2:s.ly,stroke:'var(--teal)','stroke-width':7,'stroke-linecap':'round'},sv);
+  el('circle',{cx:s.lx,cy:s.ly,r:8,fill:'var(--teal)'},sv);
+  txt('左手',{x:s.lx-14,y:s.ly-14,class:'m'},sv);
+
+  el('line',{x1:395,y1:126,x2:s.rx,y2:s.ry,stroke:'var(--purple)','stroke-width':7,'stroke-linecap':'round'},sv);
+  el('circle',{cx:s.rx,cy:s.ry,r:8,fill:'var(--purple)'},sv);
+  txt('右手',{x:s.rx-10,y:s.ry-14,class:'m'},sv);
+
+  // 水瓶与黄网球
+  el('rect',{x:s.bx-10,y:s.by-14,width:20,height:28,rx:4,fill:'var(--accent)'},sv);
+  txt('水瓶',{x:s.bx-12,y:s.by+28,class:'m'},sv);
+  el('circle',{cx:s.tx,cy:s.ty,r:11,fill:'var(--amber)',stroke:'var(--text)'},sv);
+  if(s.bag<2)txt('网球',{x:s.tx-12,y:s.ty+26,class:'m'},sv);
+
+  txt(s.msg,{x:28,y:342},sv);
+  txt(think?'每 5 块复用一次思考：平摊延迟 266 ms，峰值 330 ms（50Hz 下块长 ≥ 17 步即可不卡）':'不生成思考：延迟 250 ms，但遇突发滑落缺乏显式语义重规划',{x:28,y:366,class:'m'},sv);
+
+  $('md').textContent=think?'Thinking ON':'Thinking OFF';
+  $('st').textContent=(k+1)+' / 5';
+  $('bg').textContent=s.bag+' / 2';
+  $('lt').textContent=think?'330 / 266 ms':'250 / 250 ms';
+  $('ton').classList.toggle('on',think);
+  $('toff').classList.toggle('on',!think);
+}
+let capStep=0;
+function reset(){
+  if(CAPTURE){think=true;k=0;capStep=0;}else{k=0;}
+  draw();
+}
+function next(){
+  if(CAPTURE){
+    const seq=[[true,1],[true,2],[true,4],[false,1],[false,3]];
+    if(capStep>=seq.length)return false;
+    [think,k]=seq[capStep++];draw();return capStep<seq.length;
+  }
+  if(k>=4)return false;
+  k++;draw();return k<4;
+}
+$('ton').onclick=()=>{ANIM.stop();think=true;k=0;draw()};
+$('toff').onclick=()=>{ANIM.stop();think=false;k=0;draw()};
+setupPlayer({captureSeed:1,reset,next},850);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

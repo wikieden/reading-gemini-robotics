@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>真机 A/B 置信区间与 Veo MMRV</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 11 章 · 真机试验次数 n 收窄误差棒 + Veo 世界模拟器 MMRV</h1>
+<p class="sub">配套讲义：<a href="../lessons/11-evaluation-ab-and-veo.html">第 11 章 · 怎么评测通用机器人策略：真机 A/B 统计与 Veo 世界模拟器</a>。左：真实成功率为 60% 与 70% 的两个模型，随每组真机次数 n 增大，95% 置信区间从重叠到彻底分开（需 n≈353）；右：6 个检查点在 Veo 模拟器上的预测排名与 MMRV。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 380"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">每组真机试验数 n</div><div class="v" id="nv">20 次</div></div>
+<div class="stat"><div class="l">70% 模型的 95% 半宽</div><div class="v" id="hw">±20.1 pp</div></div>
+<div class="stat"><div class="l">区间是否分离</div><div class="v" id="sp">重叠难分</div></div>
+<div class="stat"><div class="l">Veo 模拟器 r / MMRV</div><div class="v" id="mm">—</div></div>
+</div>
+<div class="row ctl"><label>每组真机次数 n = <b id="nl">20</b></label><input id="n" type="range" min="15" max="400" step="5" value="20"></div>
+<div class="row ctl"><label>模拟器预测噪声 <b id="el">0.04</b></label><input id="ep" type="range" min="0" max="0.25" step="0.01" value="0.04"></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">看点：左图 n=20 时 ±20 pp 的大误差棒完全糊在一起；n 升到 350+ 才稳稳分出 10 pp 胜负。右图红线标出模拟器排反的检查点对，只有排反一对真机差距很大的模型时 MMRV 才会飙升。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const REAL=[0.22,0.38,0.50,0.55,0.72,0.86];
+const NOISE_DIR=[0.6,-0.5,0.9,-0.85,0.4,-0.5];
+let n=20,eps=0.04,idx=0;
+const SEQ=[[20,0.04],[80,0.04],[200,0.04],[360,0.04],[360,0.16]];
+
+function pearson(xs,ys){
+  const mx=xs.reduce((a,b)=>a+b)/xs.length,my=ys.reduce((a,b)=>a+b)/ys.length;
+  let c=0,vx=0,vy=0;
+  for(let i=0;i<xs.length;i++){c+=(xs[i]-mx)*(ys[i]-my);vx+=(xs[i]-mx)**2;vy+=(ys[i]-my)**2}
+  return c/Math.sqrt(vx*vy);
+}
+function mmrv(r,p){
+  let s=0;
+  for(let i=0;i<r.length;i++){
+    let m=0;
+    for(let j=0;j<r.length;j++)if((r[i]-r[j])*(p[i]-p[j])<0)m=Math.max(m,Math.abs(r[i]-r[j]));
+    s+=m;
+  }
+  return s/r.length;
+}
+
+function draw(){
+  clear(sv);
+  const h60=1.96*Math.sqrt(0.6*0.4/n),h70=1.96*Math.sqrt(0.7*0.3/n);
+  const sep=(0.70-h70)>(0.60+h60);
+
+  // 左：A/B 95% CI
+  el('rect',{x:20,y:26,width:304,height:268,rx:8,fill:'var(--bg)',stroke:'var(--line)'},sv);
+  txt('左：真机交错 A/B 的 95% 置信区间',{x:34,y:48,class:'m'},sv);
+  const LY=72,LH=186,PY=v=>LY+LH-(v-0.30)/0.65*LH;
+  [0.4,0.5,0.6,0.7,0.8,0.9].forEach(v=>{
+    el('line',{x1:64,y1:PY(v),x2:304,y2:PY(v),stroke:'var(--line)'},sv);
+    txt(Math.round(v*100)+'%',{x:28,y:PY(v)+4,class:'m'},sv);
+  });
+  [[135,0.60,h60,'基线 A (60%)','var(--accent)'],[238,0.70,h70,'新模型 B (70%)','var(--good)']].forEach(([x,p,h,lb,c])=>{
+    const y1=PY(Math.min(0.94,p+h)),y2=PY(Math.max(0.32,p-h)),ym=PY(p);
+    el('line',{x1:x,y1,x2:x,y2,stroke:c,'stroke-width':3},sv);
+    el('line',{x1:x-12,y1,x2:x+12,y2:y1,stroke:c,'stroke-width':2.5},sv);
+    el('line',{x1:x-12,y1:y2,x2:x+12,y2,stroke:c,'stroke-width':2.5},sv);
+    el('circle',{cx:x,cy:ym,r:6,fill:c},sv);
+    txt(lb,{x:x-40,y:278,class:'m'},sv);
+  });
+
+  // 右：Veo 散点与逆序对
+  el('rect',{x:344,y:26,width:316,height:268,rx:8,fill:'var(--bg)',stroke:'var(--line)'},sv);
+  txt('右：Veo 模拟预测 vs 真机（红线 = 排反模型对）',{x:358,y:48,class:'m'},sv);
+  const RX=392,RY=72,RW=242,RH=180;
+  el('rect',{x:RX,y:RY,width:RW,height:RH,fill:'none',stroke:'var(--line)'},sv);
+  el('line',{x1:RX,y1:RY+RH,x2:RX+RW,y2:RY,stroke:'var(--muted)','stroke-dasharray':'4 3'},sv);
+  const pred=REAL.map((v,i)=>clamp(v+NOISE_DIR[i]*eps,0.05,0.98));
+  const PX=v=>RX+v*RW,QPY=v=>RY+RH-v*RH;
+  for(let i=0;i<REAL.length;i++){
+    for(let j=i+1;j<REAL.length;j++){
+      if((REAL[i]-REAL[j])*(pred[i]-pred[j])<0){
+        el('line',{x1:PX(REAL[i]),y1:QPY(pred[i]),x2:PX(REAL[j]),y2:QPY(pred[j]),stroke:'var(--bad)','stroke-width':2.2},sv);
+      }
+    }
+  }
+  REAL.forEach((rv,i)=>{
+    el('circle',{cx:PX(rv),cy:QPY(pred[i]),r:5,fill:'var(--purple)'},sv);
+  });
+  const rVal=pearson(REAL,pred),mVal=mmrv(REAL,pred);
+  txt('真机成功率 R →',{x:RX+76,y:274,class:'m'},sv);
+
+  txt(`n=${n} 次时 B 的区间为 70% ± ${(h70*100).toFixed(1)}pp · 右图 Veo 相关 r=${rVal.toFixed(2)}, MMRV=${mVal.toFixed(3)}`,{x:20,y:332},sv);
+  txt('Veo 报告 1600+ 次真机核验：名义场景 r=0.88, MMRV=0.03（足够可靠地筛掉差检查点）',{x:20,y:358,class:'m'},sv);
+
+  $('nv').textContent=n+' 次';
+  $('hw').textContent='±'+(h70*100).toFixed(1)+' pp';
+  $('sp').textContent=sep?'✓ 已显著分离':'重叠难分';
+  $('mm').textContent=`${rVal.toFixed(2)} / ${mVal.toFixed(3)}`;
+  $('nl').textContent=n;$('el').textContent=eps.toFixed(2);
+}
+function apply(i){idx=i;[n,eps]=SEQ[i];$('n').value=n;$('ep').value=eps;draw()}
+function reset(){apply(0)}
+function next(){if(idx>=SEQ.length-1)return false;apply(idx+1);return idx<SEQ.length-1}
+$('n').oninput=()=>{ANIM.stop();n=+$('n').value;draw()};
+$('ep').oninput=()=>{ANIM.stop();eps=+$('ep').value;draw()};
+setupPlayer({captureSeed:1,reset,next},900);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

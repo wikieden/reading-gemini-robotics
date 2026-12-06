@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="315" viewBox="0 0 750 315">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">少样本快速适配（≤100 条）与跨新本体迁移</text>
+<text x="16.0" y="305.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">来源：1.0 报告 §4.3（7/8 子任务 ≤100 条过 70%）与 §4.4（微调上 Franka 工业臂与 Apollo 五指人形）</text>
+<rect x="20.0" y="48.0" width="350.0" height="228.0" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.55"/>
+<text x="30.0" y="66.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#0d9488" text-anchor="start" font-weight="bold">§4.3 少样本微调示意曲线（15–60 分钟采集）</text>
+<line x1="74.0" y1="228.0" x2="350.0" y2="228.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68.0" y="232.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="end" font-weight="normal">0</text>
+<line x1="74.0" y1="157.0" x2="350.0" y2="157.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68.0" y="161.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="end" font-weight="normal">50</text>
+<line x1="74.0" y1="128.6" x2="350.0" y2="128.6" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68.0" y="132.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="end" font-weight="normal">70</text>
+<line x1="74.0" y1="86.0" x2="350.0" y2="86.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68.0" y="90.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="end" font-weight="normal">100</text>
+<line x1="74.0" y1="86.0" x2="74.0" y2="228.0" stroke="#f0f1f3" stroke-width="1"/>
+<text x="74.0" y="243.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<line x1="143.0" y1="86.0" x2="143.0" y2="228.0" stroke="#f0f1f3" stroke-width="1"/>
+<text x="143.0" y="243.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">25</text>
+<line x1="212.0" y1="86.0" x2="212.0" y2="228.0" stroke="#f0f1f3" stroke-width="1"/>
+<text x="212.0" y="243.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">50</text>
+<line x1="350.0" y1="86.0" x2="350.0" y2="228.0" stroke="#f0f1f3" stroke-width="1"/>
+<text x="350.0" y="243.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">100</text>
+<line x1="74.0" y1="228.0" x2="350.0" y2="228.0" stroke="#1f2937" stroke-width="1.3"/>
+<line x1="74.0" y1="86.0" x2="74.0" y2="228.0" stroke="#1f2937" stroke-width="1.3"/>
+<text x="212.0" y="260.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="normal">新任务示范条数 N</text>
+<text transform="translate(34.0,157.0) rotate(-90)" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle">成功率 (%)</text>
+<line x1="74.0" y1="128.6" x2="350.0" y2="128.6" stroke="#ca8a04" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="346.0" y="123.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#ca8a04" text-anchor="end" font-weight="normal">70% 门槛</text>
+<polyline points="74.0,206.7 101.6,178.1 143.0,149.0 212.0,122.5 350.0,104.9" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<polyline points="74.0,228.0 101.6,228.0 143.0,216.4 212.0,192.1 350.0,159.2" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 3" opacity="1"/>
+<line x1="175.0" y1="188.0" x2="197.0" y2="188.0" stroke="#0d9488" stroke-width="2.5"/>
+<text x="203.0" y="192.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="start" font-weight="normal">GR 1.0 预训练微调</text>
+<line x1="175.0" y1="206.0" x2="197.0" y2="206.0" stroke="#9ca3af" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="203.0" y="210.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="start" font-weight="normal">小底座 / 从头单训</text>
+<rect x="390.0" y="48.0" width="340.0" height="228.0" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.55"/>
+<text x="400.0" y="66.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#7c3aed" text-anchor="start" font-weight="bold">§4.4 换进出头，主干泛化力跟着搬家</text>
+<rect x="408.0" y="82.0" width="134.0" height="58.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="475.0" y="101.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="bold">ALOHA 2 预训练</text>
+<text x="475.0" y="116.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#4b5563" text-anchor="middle" font-weight="normal">14 DoF · 数千小时</text>
+<text x="475.0" y="130.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#4b5563" text-anchor="middle" font-weight="normal">学会识物与抗干扰</text>
+<rect x="408.0" y="166.0" width="134.0" height="62.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="475.0" y="187.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="bold">保留 VLM 主干</text>
+<text x="475.0" y="202.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#4b5563" text-anchor="middle" font-weight="normal">只换几百万参数的</text>
+<text x="475.0" y="216.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#4b5563" text-anchor="middle" font-weight="normal">本体状态/动作线性头</text>
+<line x1="475.0" y1="140.0" x2="475.0" y2="166.0" stroke="#7c3aed" stroke-width="1.6"/>
+<polygon points="475.0,166.0 470.8,158.1 479.2,158.1" fill="#7c3aed" stroke="#7c3aed" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="572.0" y="82.0" width="142.0" height="66.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="643.0" y="105.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold">双臂 Franka (16D)</text>
+<text x="643.0" y="120.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">平均 63% · 抗杂物/变位</text>
+<text x="643.0" y="133.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">远超单任务扩散策略</text>
+<rect x="572.0" y="166.0" width="142.0" height="66.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="643.0" y="189.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold">Apollo 人形 (30+D)</text>
+<text x="643.0" y="204.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">五指灵巧手打包午餐</text>
+<text x="643.0" y="217.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">（1.0 每机身一权重）</text>
+<line x1="538.5" y1="166.0" x2="575.4" y2="148.0" stroke="#16a34a" stroke-width="1.6"/>
+<polygon points="575.4,148.0 570.1,155.3 566.4,147.7" fill="#16a34a" stroke="#16a34a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="542.0" y1="197.8" x2="572.0" y2="198.2" stroke="#ea580c" stroke-width="1.6"/>
+<polygon points="572.0,198.2 564.0,202.3 564.1,193.8" fill="#ea580c" stroke="#ea580c" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+</svg>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLIFT 黑盒闭环微调飞轮</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 9 章 · CLIFT：局部前 30% 贴 Advantage=True，两轮飞轮逼近满分</h1>
+<p class="sub">配套讲义：<a href="../lessons/09-on-device.html">第 9 章 · On-Device：断网本地跑与黑盒闭环微调</a>。只有托管 SFT 黑盒接口（无权重、无梯度）时，给排进前 q% 的轨迹块贴文本后缀 "Advantage=True"，其余贴 "Advantage=False" 喂回重训，推理时锁定 "Advantage=True"。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 380"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">飞轮轮次</div><div class="v" id="cy">第 0 轮 (纯 SFT)</div></div>
+<div class="stat"><div class="l">优势筛选比例 q</div><div class="v" id="qv">前 30%</div></div>
+<div class="stat"><div class="l">样本平均回报</div><div class="v" id="mn">—</div></div>
+<div class="stat"><div class="l">过及格线 (≥70) 成功率</div><div class="v" id="sr">—</div></div>
+</div>
+<div class="row ctl"><label>前 q% 标正优势：q = <b id="ql">30</b>%</label><input id="q" type="range" min="10" max="60" step="5" value="30"></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">看点：竖直虚线是任务成功及格线（70 分）。第 0 轮纯抄人类示范只有约 30% 过线；每转一轮飞轮，新分布向着上一轮绿色的前 30% 高分区聚拢，第 2 轮几乎全员过线。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const BASE=[-1.65,-1.32,-1.08,-0.88,-0.71,-0.55,-0.41,-0.27,-0.14,-0.02,0.11,0.24,0.38,0.52,0.67,0.84,1.03,1.25,1.52,1.88];
+let cyc=0,qPct=30;
+
+function roundScores(c,q){
+  // 按截尾均值递推每轮 20 个确定性分位点得分
+  let mu=63.7,sig=12.0;
+  for(let r=0;r<c;r++){
+    const arr=BASE.map(z=>mu+sig*z).sort((a,b)=>a-b);
+    const cutIdx=Math.max(0,Math.min(arr.length-1,Math.floor(arr.length*(1-q/100))));
+    const top=arr.slice(cutIdx);
+    mu=top.reduce((a,b)=>a+b,0)/top.length;
+    sig*=0.82;
+  }
+  return BASE.map(z=>Math.min(99.5,Math.max(15,mu+sig*z)));
+}
+
+function draw(){
+  clear(sv);
+  const arr=roundScores(cyc,qPct);
+  const cutIdx=Math.max(0,Math.min(arr.length-1,Math.floor(arr.length*(1-qPct/100))));
+  const cutVal=arr[cutIdx];
+  const passCnt=arr.filter(v=>v>=70).length;
+  const meanVal=arr.reduce((a,b)=>a+b,0)/arr.length;
+
+  txt(`Unitree G1 真机闭环 20 个动作块得分分布（绿 = 排名前 ${qPct}% 贴 "Advantage=True" · 红 = 贴 "Advantage=False"）`,{x:18,y:24,class:'m'},sv);
+  const X0=48,Y0=44,W=596,H=230;
+  el('rect',{x:X0,y:Y0,width:W,height:H,rx:8,fill:'var(--bg)',stroke:'var(--line)'},sv);
+
+  // 分数坐标 0..100
+  [20,40,60,70,80,100].forEach(v=>{
+    const px=X0+v/100*W;
+    el('line',{x1:px,y1:Y0,x2:px,y2:Y0+H,stroke:v===70?'var(--accent)':'var(--line)','stroke-width':v===70?2:1,'stroke-dasharray':v===70?'5 3':''},sv);
+    txt(v+(v===70?' (及格)':''),{x:px-(v===70?22:10),y:Y0+H+18,class:'m'},sv);
+  });
+
+  arr.forEach((v,i)=>{
+    const y=Y0+10+i*10.6,w=v/100*W,pos=i>=cutIdx;
+    el('rect',{x:X0,y,width:w,height:8,rx:3,fill:pos?'var(--good)':'var(--warm)',opacity:pos?0.92:0.55},sv);
+  });
+  const cpx=X0+cutVal/100*W;
+  el('line',{x1:cpx,y1:Y0,x2:cpx,y2:Y0+H,stroke:'var(--good)','stroke-width':1.8},sv);
+  txt(`前 ${qPct}% 线 (${cutVal.toFixed(0)}分)`,{x:Math.min(540,cpx+6),y:Y0+18},sv);
+
+  const titles=[
+    '第 0 轮（仅人类示范 SFT）：真机接触存在协变量偏移，大量轨迹掉在 70 分及格线左侧',
+    '第 1 轮 CLIFT 飞轮：喂入带 Advantage=True/False 的数据重调黑盒 API，推理锁 True，成功率跃升！',
+    '第 2 轮 CLIFT 飞轮：分布继续向高回报上分位浓缩，无需碰模型权重或梯度即逼近 100% 过线 ✓'
+  ];
+  txt(titles[cyc],{x:20,y:322},sv);
+  txt('秘诀：每轮合并全量打标数据回退原始预训练底座重微调，防止多轮自训累积漂移',{x:20,y:348,class:'m'},sv);
+
+  $('cy').textContent=['第 0 轮 (纯 SFT)','第 1 轮飞轮','第 2 轮飞轮'][cyc];
+  $('qv').textContent='前 '+qPct+'%';
+  $('mn').textContent=meanVal.toFixed(1)+' 分';
+  $('sr').textContent=Math.round(passCnt/arr.length*100)+'% ('+passCnt+'/20)';
+  $('ql').textContent=qPct;
+}
+function reset(){cyc=0;qPct=30;$('q').value=30;draw()}
+function next(){if(cyc>=2)return false;cyc++;draw();return cyc<2}
+$('q').oninput=()=>{ANIM.stop();qPct=+$('q').value;draw()};
+setupPlayer({captureSeed:1,reset,next},950);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>
