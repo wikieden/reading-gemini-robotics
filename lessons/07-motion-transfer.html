@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 7 章 · Motion Transfer：一个模型控制多种身体 · 读懂 Gemini Robotics</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">读懂 Gemini Robotics</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html">讲义目录</a><a href="01-overview.html"><span class="n">1</span>全景：两个模型、八次发布</a><a href="02-google-lineage.html"><span class="n">2</span>前史：Google 机器人十年</a><a href="03-embodied-reasoning.html"><span class="n">3</span>具身推理（ER）：让大模型看懂物理世界</a><a href="04-gr1-vla-architecture.html"><span class="n">4</span>GR 1.0 VLA：云端大脑 + 本地小脑</a><a href="05-specialization-adaptation.html"><span class="n">5</span>专精与适配：长程灵巧、百条示范与跨新本体</a><a href="06-thinking-vla.html"><span class="n">6</span>先想再动：Thinking VLA</a><a href="07-motion-transfer.html" class="cur"><span class="n">7</span>Motion Transfer：一个模型控制多种身体</a><a href="08-er-orchestrator.html"><span class="n">8</span>ER 当 Orchestrator：把 VLA 变成工具</a><a href="09-on-device.html"><span class="n">9</span>On-Device：断网本地跑与黑盒闭环微调</a><a href="10-gr2-whole-body-multi-robot.html"><span class="n">10</span>GR 2：全身、22 自由度灵巧手与多机协作</a><a href="11-evaluation-ab-and-veo.html"><span class="n">11</span>怎么评测通用机器人策略：真机 A/B 统计与 Veo 世界模拟器</a><a href="12-asimov-constitutions.html"><span class="n">12</span>语义安全：ASIMOV 基准与机器人宪法</a><a href="13-agentic-safety.html"><span class="n">13</span>Agentic 安全：拒绝、求助、急停与抗越狱</a><a href="14-argon-and-recap.html"><span class="n">14</span>前沿模型进场与总复盘：Argon、GR 2.5 与专用模型的位置</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="7-motion-transfer">第 7 章 · Motion Transfer：一个模型控制多种身体</h1><div class="run"><a class="btn" href="../animations/07-motion-transfer.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/reading-gemini-robotics/blob/main/code/notebooks/ch07_motion_transfer.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch07_motion_transfer.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/reading-gemini-robotics
+cd reading-gemini-robotics/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch07_motion_transfer.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：ALOHA 双臂是桌面细杆平行爪，Franka 是粗壮的工业七轴臂，Apollo 是站立的五指人形——关节数、臂长、相机位置全不一样，为什么硬塞进一个模型训会"互相打架"？GR 1.5 的 Motion Transfer（动作迁移）是怎么用一个权重检查点同时控制这三种身体，甚至让机器人在零样本下学会"只在别人身上练过的招式"的？<br />
+讲解日期：2026-12-05 · 上一章：<a href="../lessons/06-thinking-vla.html">第 6 章 先想再动：Thinking VLA</a> · 下一章：<a href="../lessons/08-er-orchestrator.html">第 8 章 ER 当 Orchestrator：把 VLA 变成工具</a><br />
+对应原文：1.5 报告 <code>materials/text/papers/gemini-robotics-1.5-2510.03342.txt</code> §2.1–2.2 Motion Transfer 与多本体数据 L187–L200、§3 总述 L224–L250、§3.2 Learning across different robot embodiments L537–L579；对照 Open X-Embodiment <code>open-x-embodiment-2310.08864.txt</code> L268–L450。<br />
+本章缩写：EE = End-Effector（末端 / 执行器：夹爪或灵巧手所在的机械臂末端）；IK = Inverse Kinematics（逆 / 运动学）。其余缩写（MT、GR、VLA、ALOHA、OXE、DoF）见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>为什么异构机器人硬混训会打架：同一个关节角增量，动出来的方向全反了</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Motion Transfer 的核心思想：对齐"物理交互意图"，解耦"各自骨骼运动学"</td>
+</tr>
+<tr>
+<td>3</td>
+<td>零样本跨身体传功：只在 Franka 上教的活，ALOHA 和 Apollo 没练过就会干</td>
+</tr>
+<tr>
+<td>4</td>
+<td>数据量三档规律：大户、中户、贫困户，谁最吃跨本体红利、边界在哪</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-12-05">第一步：为什么多本体数据硬混会打架——"同名不同命"的关节空间（2026-12-05）</h3>
+<p><strong>类比：把钢琴谱、吉他谱和小提琴谱撕碎混成一本教学生。</strong> 虽然演的都是同一首《欢乐颂》（物理任务相同：把杯子拿起来），但钢琴的"右手三指按下"和吉他的"右手三指拨弦"完全是两套肌肉动作！如果不标清楚现在抱的是哪件乐器、也不把它们先翻译成统一的"五线谱音高"，学生练完只会手抽筋。</p>
+<p>看三种机器人的真实硬件账（1.5 报告 §2.2 L195–L199，运动学基础见 <a href="https://wikieden.github.io/robot-architecture/lessons/02-kinematics.html">《机器人软硬件架构》第 2 章 运动学</a>）：</p>
+<table>
+<thead>
+<tr>
+<th>机器人本体</th>
+<th>机械结构</th>
+<th>关节数（单臂 + 手）</th>
+<th>视觉视角</th>
+<th>自有数据量级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ALOHA 2</strong></td>
+<td>轻型桌面连杆双臂 + 平行夹爪</td>
+<td><span class="arithmatex">\((6 + 1) \times 2 = 14\text{ DoF}\)</span></td>
+<td>顶视 + 前视 + 双手腕</td>
+<td><strong>极大</strong>（大户，数千小时）</td>
+</tr>
+<tr>
+<td><strong>Bi-arm Franka</strong></td>
+<td>工业七轴力控双臂 + 平行夹爪</td>
+<td><span class="arithmatex">\((7 + 1) \times 2 = 16\text{ DoF}\)</span></td>
+<td>外部固定 + 手腕相机</td>
+<td><strong>中等</strong>（中户）</td>
+</tr>
+<tr>
+<td><strong>Apptronik Apollo</strong></td>
+<td>全尺寸人形双臂 + 五指灵巧手</td>
+<td><span class="arithmatex">\((7 + \text{多指}) \times 2 &gt; 30\text{ DoF}\)</span></td>
+<td>头部第一视角俯视</td>
+<td><strong>稀缺</strong>（贫困户，采集最难）</td>
+</tr>
+</tbody>
+</table>
+<p>用平面两连杆机械臂亲手算一下"关节角增量同名不同命"有多致命：设连杆长 <span class="arithmatex">\(l_1, l_2\)</span>，关节角 <span class="arithmatex">\((\theta_1, \theta_2)\)</span>，末端横坐标 <span class="arithmatex">\(x = l_1 \cos\theta_1 + l_2 \cos(\theta_1 + \theta_2)\)</span>，一阶微分（雅可比关系）为：</p>
+<div class="arithmatex">\[\Delta x \approx -\bigl(l_1 \sin\theta_1 + l_2 \sin(\theta_1 + \theta_2)\bigr)\Delta\theta_1 - l_2 \sin(\theta_1 + \theta_2)\Delta\theta_2\]</div>
+<p><strong>例子</strong>：甲机器人（短臂，类似 ALOHA）<span class="arithmatex">\(l_1 = l_2 = 0.25\text{ m}\)</span>，初始姿态 <span class="arithmatex">\((\theta_1, \theta_2) = (30^\circ, 60^\circ)\)</span>；乙机器人（长臂反肘安装，类似另一种构型）<span class="arithmatex">\(l_1 = l_2 = 0.40\text{ m}\)</span>，姿态 <span class="arithmatex">\((\theta_1, \theta_2) = (-30^\circ, -60^\circ)\)</span>。给两台机器人的 1 号关节发<strong>完全相同的动作指令</strong> <span class="arithmatex">\(\Delta\theta_1 = +0.10\text{ rad}\)</span>（<span class="arithmatex">\(\Delta\theta_2 = 0\)</span>）：</p>
+<ul>
+<li>甲机器人：<span class="arithmatex">\(\sin 30^\circ = 0.5,\ \sin 90^\circ = 1 \implies \Delta x_{\text{甲}} \approx -(0.125 + 0.25) \times 0.10 = \mathbf{-0.0375\text{ m}}\)</span>（往<strong>左</strong>走 3.75 厘米）；</li>
+<li>乙机器人：正弦全变负号 <span class="arithmatex">\(\implies \Delta x_{\text{乙}} \approx +(0.20 + 0.40) \times 0.10 = \mathbf{+0.0600\text{ m}}\)</span>（往<strong>右</strong>冲 6.0 厘米）！</li>
+</ul>
+<p>同一句指令 <code>"把杯子往左推"</code>，如果直接拿裸关节角混训，甲的数据教模型输出正数，乙的数据教模型输出负数——梯度当场正负抵消（gradient conflict），难怪第 2 章里 35M 的 RT-1-X 混训后在原本熟门熟路的大数据集上反而掉点（<code>open-x-embodiment-2310.08864.txt</code> L446）！</p>
+<p><strong>一句话</strong>：不同机器人的关节维数、臂长和安装方向各异，直接混训关节动作会让相同的物理意图对应截然相反的标签。</p>
+<h3 id="motion-transfer-2026-12-05">第二步：Motion Transfer 在对齐什么——公开事实与架构机理（2026-12-05）</h3>
+<p>GR 1.5 给出的答案叫 <strong>Motion Transfer（MT，动作迁移）</strong>（1.5 报告 §2.1 L187–L191，§3 L226–L228）：<strong>不再像 GR 1.0 那样每台机器人微调一个独立权重，而是训练单一模型检查点，开箱直控 ALOHA、双臂 Franka 和 Apollo 三种身体</strong>。</p>
+<p>照本书规矩，先把<strong>报告写了什么</strong>和<strong>未公开的内部实现推测</strong>严格分开：</p>
+<ul>
+<li><strong>官方明确写的</strong>（L187–L191, L559–L561）：MT 是一套"新模型架构 + 多本体联合训练配方"，核心作用是<strong>对齐不同本体并提取物理交互的共性</strong>（<code>"aligning the different embodiments and extracting commonalities"</code>），形成关于"怎么运动以及物理交互会产生什么后果"的统一理解。</li>
+<li><strong>工程机理拆解（结合同期跨本体 VLA 文献如 <span class="arithmatex">\(\pi_0\)</span>、GR00T 2 的 X-Adapt 对照，见 <a href="https://wikieden.github.io/reading-gr00t2/lessons/05-x-adapt.html">《读懂 GR00T 2》第 5 章 X-Adapt</a>）</strong>：要让三种身体不打架还能互相借力，网络必须做<strong>"两头分家（或本体条件化）、中间统一"</strong>：
+  1. <strong>输入端带本体身份证</strong>：把各机器人不同维度的本体感觉 <span class="arithmatex">\(q^{(e)} \in \mathbb{R}^{D_e}\)</span> 和相机内参/视角标识，映射到统一的潜空间，告诉主干"我现在穿的是哪具身体"；
+  2. <strong>中间层对齐任务/末端运动语义</strong>：不管是 6 轴夹爪还是 7 轴五指手，"手掌靠近香蕉 → 对准中段 → 合拢施力 → 往上提 15 厘米"在三维空间和视觉变化上是<strong>完全同构</strong>的！如果再配合第 6 章的语言思考（<code>"move left hand to bottle"</code>）或第 5 章的 2D 关键点轨迹做辅助监督，三种机器人的特征就会在主干里严丝合缝聚到一起；
+  3. <strong>输出端各走各的逆运动学解码</strong>：最后一层按本体标识路由到对应的动作空间维度 <span class="arithmatex">\(a^{(e)} \in \mathbb{R}^{K \times D_e}\)</span>，把共享的"往左提 3.75 厘米"分别翻译成甲的 <span class="arithmatex">\(+0.10\text{ rad}\)</span> 和乙的 <span class="arithmatex">\(-0.0625\text{ rad}\)</span>。</li>
+</ul>
+<p><strong>场景代码</strong>（多本体 VLA 最经典的条件路由与共享潜空间对齐骨架）：</p>
+<pre><code class="language-python">class MultiEmbodimentMTDecoder(nn.Module):
+    &quot;&quot;&quot;共享中间运动语义层 + 按本体 ID 路由的进出投影头。&quot;&quot;&quot;
+    def __init__(self, d_latent: int, chunk_len: int, dims_by_robot: dict[str, int]):
+        super().__init__()
+        self.chunk_len = chunk_len
+        self.state_enc = nn.ModuleDict({k: nn.Linear(d, d_latent) for k, d in dims_by_robot.items()})
+        self.shared_motion_trunk = nn.TransformerEncoderLayer(d_model=d_latent, nhead=8, batch_first=True)
+        self.act_dec = nn.ModuleDict({k: nn.Linear(d_latent, chunk_len * d) for k, d in dims_by_robot.items()})
+
+    def forward(self, vlm_tokens, proprio, robot_id: str):
+        s_tok = self.state_encrobot_id.unsqueeze(1)
+        h = self.shared_motion_trunk(torch.cat([vlm_tokens, s_tok], dim=1))[:, -1]  # 共享物理交互表征
+        return self.act_decrobot_id.view(-1, self.chunk_len, -1)               # 各自关节空间动作块
+</code></pre>
+<p><img alt="异构混训梯度冲突与 Motion Transfer 共享运动层对齐" src="../figures/07-mt-alignment.png" />
+<em>图 7-1 · 左：直接混训裸关节角时不同构型梯度互搏；右：MT 在中间层对齐三维交互意图，再按本体身份证解码到各自关节与手爪</em></p>
+<p><strong>一句话</strong>：先在共享潜空间里想明白"手在世界里该怎么动"，再按当前穿的身体翻译成各自的关节角，多本体就从互相拖后腿变成了互相喂招。</p>
+<h3 id="franka-aloha-2026-12-05">第三步：零样本跨本体迁移——只在 Franka 上教的活，ALOHA 没练过就会做（2026-12-05）</h3>
+<p>怎么证明模型真的学会了"跨身体传功"，而不只是在一个网络里硬背了三个互不相干的子网络？</p>
+<p>1.5 报告 §3.2（L542–L556）设计了一组非常硬核的<strong>零样本跨本体基准（Cross-Embodiment Benchmark）</strong>：
+- 挑一批新任务（比如某特定物体的收纳或摆盘），<strong>训练数据只在机器人 A 上采过，机器人 B 上一条示范都没有（0 条！）</strong>；
+- 测试时直接把这个任务指令发给机器人 B，看它能不能一次做成！</p>
+<p>实验结果（图 5 L544–L556, L576–L578）：
+- 单本体训练的模型（无论是 GR 1.0、On-Device 还是单训版 GR 1.5）面对本机身没见过的任务几乎拿不到分；
+- 打开多本体混训 + <strong>MT 配方</strong>后：
+  - <strong>ALOHA <span class="arithmatex">\(\leftrightarrow\)</span> 双臂 Franka 双向零样本互通</strong>：只在 Franka 上采的任务，ALOHA 直接做成了；只在 ALOHA 上采的任务，Franka 也直接做成了（L544–L545）；
+  - <strong>ALOHA <span class="arithmatex">\(\to\)</span> Apollo 人形跨代迁移</strong>：哪怕 Apollo 用的是五指灵巧手、控制难度和形态差距大得多，它依然能零样本完成<strong>只在 ALOHA 平行夹爪数据里出现过</strong>的操作技能（L546–L547），而且报告特意同时贴了进度分和<strong>完整任务成功率</strong>（L576–L578），证明不是光伸手碰一下，而是真把活干完了！</p>
+<h3 id="mt-2026-12-05">第四步：三档数据量的真实规律——谁最受益、MT 的边界在哪？（2026-12-05）</h3>
+<p>报告 §3.2 最诚实、对工程排期最有指导价值的一段话在 L557–L575——团队把三种机器人按自有数据量分成"大户、中户、贫困户"，对比了<strong>"只加外援数据（Naive Co-train）"</strong>和<strong>"外援数据 + MT 对齐"</strong>各自的收益：</p>
+<table>
+<thead>
+<tr>
+<th>机器人（自有数据量）</th>
+<th>只混入其他本体数据（无 MT）</th>
+<th>混入其他本体数据 + <strong>开启 MT</strong></th>
+<th>工程启示（L558–L574）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ALOHA 2（大户：数千小时）</strong></td>
+<td>几乎没提升（甚至略受干扰）</td>
+<td><strong>显著提分</strong></td>
+<td>自家数据够多时，粗暴混入异构数据只会添乱；必须靠 MT 提纯共性才能榨出额外泛化</td>
+</tr>
+<tr>
+<td><strong>双臂 Franka（中户：中等规模）</strong></td>
+<td>有明显提升</td>
+<td><strong>进一步大幅放大提升（甜点区！）</strong></td>
+<td>形态相近（都是双臂平行爪）且自家数据未饱和，MT 对齐红利吃得最满</td>
+</tr>
+<tr>
+<td><strong>Apollo 人形（贫困户：数据最少）</strong></td>
+<td><strong>暴涨（外部数据雪中送炭）</strong></td>
+<td>比无 MT 略高，但 <strong>MT 本身的额外增益变小</strong></td>
+<td>自家太缺数据时光靠外援共享视觉语义就能大涨；但<strong>五指手 vs 二指爪的形态鸿沟太大</strong>，MT 的运动对齐能力触到了物理边界（L571–L574）</td>
+</tr>
+</tbody>
+</table>
+<p>我们可以用一个直观的有效样本折算模型来量化这三档现象：设目标本体自有数据 <span class="arithmatex">\(N_{\text{self}}\)</span>，外部异构数据总量 <span class="arithmatex">\(N_{\text{ext}}\)</span>，跨本体形态对齐系数 <span class="arithmatex">\(\alpha \in [0, 1]\)</span>（无 MT 且构型不同时 <span class="arithmatex">\(\alpha\)</span> 很小甚至为负，开 MT 后 <span class="arithmatex">\(\alpha\)</span> 显著提高，但受两机身物理鸿沟上限 <span class="arithmatex">\(\alpha_{\max}\)</span> 制约），则目标本体感受到的<strong>等效训练样本量</strong>为：</p>
+<div class="arithmatex">\[N_{\text{eff}} = N_{\text{self}} + \alpha \cdot N_{\text{ext}}\]</div>
+<p><strong>例子</strong>（手算等效数据增益倍数 <span class="arithmatex">\(N_{\text{eff}} / N_{\text{self}}\)</span>）：设全库总数据 1200 份，其中大户 ALOHA 自有 <span class="arithmatex">\(1000\)</span>、中户 Franka 自有 <span class="arithmatex">\(160\)</span>、贫困户 Apollo 自有 <span class="arithmatex">\(40\)</span>：</p>
+<ul>
+<li><strong>中户 Franka</strong>（<span class="arithmatex">\(N_{\text{self}} = 160,\ N_{\text{ext}} = 1040\)</span>）：与 ALOHA 同属双臂夹爪，开 MT 后对齐度从 <span class="arithmatex">\(\alpha = 0.10\)</span> 提到 <span class="arithmatex">\(\alpha = 0.35 \implies N_{\text{eff}}\)</span> 从 <span class="arithmatex">\(160 + 104 = 264\)</span> 涨到 <span class="arithmatex">\(160 + 364 = \mathbf{524}\)</span>（等效数据量直接翻了 <strong>3.28 倍</strong>！）；</li>
+<li><strong>贫困户 Apollo</strong>（<span class="arithmatex">\(N_{\text{self}} = 40,\ N_{\text{ext}} = 1160\)</span>）：就算无 MT 靠视觉共享只有 <span class="arithmatex">\(\alpha = 0.12\)</span>，<span class="arithmatex">\(N_{\text{eff}} = 40 + 139.2 = \mathbf{179.2}\)</span>，相对原本可怜的 <span class="arithmatex">\(40\)</span> 份已经暴涨了 <strong>4.48 倍</strong>；而五指手和二指爪物理差距太大，开 MT 后 <span class="arithmatex">\(\alpha\)</span> 只能微升到 <span class="arithmatex">\(0.16\)</span>（<span class="arithmatex">\(N_{\text{eff}} = 225.6\)</span>）——大头红利已经被"有外援数据"吃掉了，MT 额外再挤出的比例自然不如 Franka 显眼！这组简单算术把论文 L558–L574 那段绕口的实验现象解释得清清楚楚。</li>
+</ul>
+<p><img alt="三档自有数据量下的跨本体收益规律" src="../figures/07-mt-scaling-regimes.png" />
+<em>图 7-2 · 自有数据大户靠 MT 防干扰提上限，中户（同为平行爪）吃满 MT 对齐甜点，贫困户（五指人形）受限于物理形态鸿沟</em></p>
+<h3 id="vs">动画演示：共享末端空间意图 vs 裸关节混训跨本体迁移</h3>
+<p><img alt="Motion Transfer 跨本体动画" src="../animations/07-motion-transfer.gif" /></p>
+<p>可交互版：<a href="../animations/07-motion-transfer.html">animations/07-motion-transfer.html</a>（左边短双连杆臂训练了"推方块进绿圈"，右边长反肘臂 0 条示范零样本上场；切换"裸关节直搬"与"MT 共享末端意图 + 本身运动学解码"）</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>左栏是源本体（ALOHA 短臂），已经学会把蓝块推向目标绿圈。</li>
+<li>右栏是目标本体（长臂反肘构型，在此任务上 0 条示范）。选 <code>裸关节混训/直搬</code> 时，同样的关节角增量让右臂往反方向乱挥；选 <code>开启 Motion Transfer</code> 时，中间共享的末端位移意图被右臂自己的运动学头正确解码，零样本推入绿圈。</li>
+</ol>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步 · 运动学符号冲突）：一台单连杆摆臂长 <span class="arithmatex">\(l = 0.5\text{ m}\)</span>，末端高度 <span class="arithmatex">\(z(\theta) = l \sin\theta\)</span>。机器人 A 的平时工作角在 <span class="arithmatex">\(\theta_A = +60^\circ\)</span>（手臂朝右伸），机器人 B 因为底座反装，平时工作角在 <span class="arithmatex">\(\theta_B = +120^\circ\)</span>（手臂朝左伸）。现在任务都是"把末端往上抬高 <span class="arithmatex">\(\Delta z = +0.02\text{ m}\)</span>"，用一阶近似 <span class="arithmatex">\(\Delta z \approx (l \cos\theta)\Delta\theta\)</span> 分别算出 A 和 B 需要的关节角变化 <span class="arithmatex">\(\Delta\theta_A\)</span> 和 <span class="arithmatex">\(\Delta\theta_B\)</span>（弧度），看看它们的正负号有什么关系？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第四步 · 数据配比决策）：你手里有一台刚买回来的新双臂夹爪机器人（自有数据仅 30 小时）和公开的 1000 小时 ALOHA 2 数据；下个月你还要接入一台全新的 20 自由度五指灵巧手。根据 1.5 报告 §3.2 的发现：（a）哪一台新设备更能靠 Motion Transfer 直接零样本借到 ALOHA 2 的操作技能？（b）对于那台五指灵巧手，为什么光靠二指夹爪的跨本体迁移救不了"转魔方 / 拧小灯泡"这类动作？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第二、三步 · GR 1.0 vs GR 1.5 部署运维账）：假设一家工厂同时部署了 ALOHA 质检台、Franka 装配台和 Apollo 搬运工三种机器人。对比第 5 章的 <strong>GR 1.0 跨本体微调</strong>与本章的 <strong>GR 1.5 Motion Transfer 单一模型</strong>，从云端 TPU 显存驻留和后续升级维护的角度看，GR 1.5 省掉了什么麻烦？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>臂长装法各不同，裸混关节正负冲；<br />
+中间对齐交互意，两头各译自家功；<br />
+弗兰卡学阿罗哈会，零样跨身真跑通；<br />
+中户甜点大户纯，五指鸿沟仍需攻。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>GM25–GM27。练习做完后，按答错、卡住的地方补上。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ Gemini Robotics 1.5 报告</td>
+<td>§2.1–2.2（L187–L200）、§3.2（L537–L579）、附录 B.3</td>
+<td>Motion Transfer 的零样本跨本体实验设计、三机身互迁矩阵与三档数据量分析</td>
+</tr>
+<tr>
+<td>Open X-Embodiment</td>
+<td><code>open-x-embodiment-2310.08864.txt</code> §4 L395–L455</td>
+<td>无对齐机制直接合训 22 种机器人的基准结果，和 MT 对照读</td>
+</tr>
+<tr>
+<td>本仓库 <a href="https://wikieden.github.io/reading-gr00t2/lessons/05-x-adapt.html">gr00t2 第 5 章 X-Adapt</a></td>
+<td>全章</td>
+<td>NVIDIA 用视频世界模型 + 本体专属 MLP 进出头做跨本体迁移的平行方案</td>
+</tr>
+<tr>
+<td>本仓库 <a href="https://wikieden.github.io/robot-architecture/lessons/02-kinematics.html">robot-system-architecture 第 2 章 运动学</a></td>
+<td>正运动学与雅可比一节</td>
+<td>关节速度 <span class="arithmatex">\(\dot{q}\)</span> 与末端线速度 <span class="arithmatex">\(v = J(q)\dot{q}\)</span> 的完整推导</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>速度雅可比映射（Velocity Jacobian）</strong>：机器人 <span class="arithmatex">\(e\)</span> 的正运动学为 <span class="arithmatex">\(x = f_e(q^{(e)})\)</span>，无穷小位移满足 <span class="arithmatex">\(\Delta x = J_e(q^{(e)})\,\Delta q^{(e)}\)</span>。当任务损失定义在共享任务空间 <span class="arithmatex">\(\Delta x^*\)</span> 上时，机器人 <span class="arithmatex">\(e\)</span> 的最优关节增量为阻尼最小二乘逆解 <span class="arithmatex">\(\Delta q^{(e)} = J_e^\top(J_e J_e^\top + \lambda I)^{-1}\Delta x^*\)</span>——共享网络学预测 <span class="arithmatex">\(\Delta x^*\)</span>（或高维交互潜变量），各本体的输出头学各自的局部逆映射 <span class="arithmatex">\(J_e^\dagger\)</span>。</li>
+<li><strong>形态同态核（Morphology Kernel）</strong>：当源本体二指开合 <span class="arithmatex">\(g \in [0, 1]\)</span> 与目标本体五指内收手指独立搓动 <span class="arithmatex">\(g' \in \mathbb{R}^{22}\)</span> 之间不存在双射（<span class="arithmatex">\(\dim \mathcal{A}_{\text{hand}} \gg \dim \mathcal{A}_{\text{jaw}}\)</span>）时，夹爪数据只能覆盖五指手的"整掌握持（power/pinch grasp）"低维子流形，手指内操作（in-hand manipulation）的零空间自由度仍需目标手自有数据填充。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\Delta x = J_e(q^{(e)})\,\Delta q^{(e)}\)</span></td>
+<td>本体 <span class="arithmatex">\(e\)</span> 的关节增量通过雅可比矩阵 <span class="arithmatex">\(J_e\)</span> 映射为世界空间末端位移</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\Delta q^{(e)} = J_e^\dagger(q^{(e)})\,\Delta x^*\)</span></td>
+<td>同一个世界空间目标位移 <span class="arithmatex">\(\Delta x^*\)</span> 解算到本体 <span class="arithmatex">\(e\)</span> 各自的关节增量</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(N_{\text{eff}} = N_{\text{self}} + \alpha \cdot N_{\text{ext}}\)</span></td>
+<td>跨本体对齐系数为 <span class="arithmatex">\(\alpha\)</span> 时目标本体的等效训练样本量</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python 标准库。代码在仓库本地 <code>gemini-robotics/solutions/chapter-code/ch07_motion_transfer.py</code>，配套测试 <code>tests/test_ch07.py</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd gemini-robotics/solutions/chapter-code  
+uv run python ch07_motion_transfer.py  
+uv run pytest tests/test_ch07.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步 同关节指令反方向</td>
+<td><span class="arithmatex">\(\Delta x = J(\theta)\Delta\theta\)</span></td>
+<td><code>planar_dx(0.25, 0.25, 30, 60, 0.10)</code> vs 反肘长臂</td>
+<td>甲 <code>-3.75</code> cm（向左）vs 乙 <code>+6.00</code> cm（向右，完全反向！）</td>
+</tr>
+<tr>
+<td>第二步 共享末端意图转各自关节</td>
+<td><span class="arithmatex">\(\Delta\theta = J^\dagger \Delta x^*\)</span></td>
+<td><code>solve_ik_step(..., target_dx=-0.0375)</code></td>
+<td>乙自动算出负向关节增量 <code>-0.0625</code> rad，同样精准向左移 <code>3.75</code> cm</td>
+</tr>
+<tr>
+<td>第四步 三档本体等效数据倍数</td>
+<td><span class="arithmatex">\((N_{\text{self}} + \alpha N_{\text{ext}})/N_{\text{self}}\)</span></td>
+<td><code>effective_data_gain(...)</code></td>
+<td>Franka 开 MT 从 <code>1.65x</code> 跃升至 <code>3.28x</code>；Apollo 无 MT 已涨 <code>4.48x</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def planar_jacobian(l1: float, l2: float, th1_deg: float, th2_deg: float) -&gt; tuple[tuple[float, float], tuple[float, float]]:
+    t1, t2 = math.radians(th1_deg), math.radians(th1_deg + th2_deg)
+    j11, j12 = -(l1 * math.sin(t1) + l2 * math.sin(t2)), -l2 * math.sin(t2)
+    j21, j22 = (l1 * math.cos(t1) + l2 * math.cos(t2)), l2 * math.cos(t2)
+    return (j11, j12), (j21, j22)                     # 2×2 平面二连杆速度雅可比矩阵
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ol>
+<li>把甲、乙两台机器人对"向左移 3.75 cm"的正确关节标签 <code>( +0.10, 0 )</code> 和 <code>( -0.0625, 0 )</code> 硬塞进同一个无本体区分的回归头求平均，网络输出 <code>+0.01875 rad</code>——结果甲只走了 <code>0.7 cm</code>，乙反而往右退了 <code>1.1 cm</code>，<strong>两台机器人都废了</strong>！</li>
+<li>一旦中间层预测的是共享末端位移 <code>(-0.0375, 0.0)</code>，甲乙两台机器人的样本梯度在共享层同向相加（互相加速收敛），只在最后一层 2×2 逆映射分开——这就是"对齐提取共性"在梯度层面的本质。</li>
+<li>当手臂完全伸直（<span class="arithmatex">\(\theta_2 = 0^\circ\)</span>）时，雅可比矩阵行列式 <span class="arithmatex">\(\det J = l_1 l_2 \sin\theta_2 = 0\)</span>（运动学奇异点），求逆会爆炸，所以代码里必须加阻尼项 <span class="arithmatex">\(\lambda I\)</span>（Damped Least Squares）。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>在 <code>solve_ik_step</code> 里把甲学会的一整条圆形轨迹（20 个点）零样本迁移到臂长不同的乙机器人上，打印全程跟踪误差。</li>
+</ul><nav class="pager"><a href="06-thinking-vla.html">← 第 6 章 · 先想再动：Thinking VLA</a><a href="08-er-orchestrator.html">第 8 章 · ER 当 Orchestrator：把 VLA 变成工具 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/reading-gemini-robotics">github.com/wikieden/reading-gemini-robotics</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

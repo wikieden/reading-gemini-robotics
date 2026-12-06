@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 8 章 · ER 当 Orchestrator：把 VLA 变成工具 · 读懂 Gemini Robotics</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">读懂 Gemini Robotics</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html">讲义目录</a><a href="01-overview.html"><span class="n">1</span>全景：两个模型、八次发布</a><a href="02-google-lineage.html"><span class="n">2</span>前史：Google 机器人十年</a><a href="03-embodied-reasoning.html"><span class="n">3</span>具身推理（ER）：让大模型看懂物理世界</a><a href="04-gr1-vla-architecture.html"><span class="n">4</span>GR 1.0 VLA：云端大脑 + 本地小脑</a><a href="05-specialization-adaptation.html"><span class="n">5</span>专精与适配：长程灵巧、百条示范与跨新本体</a><a href="06-thinking-vla.html"><span class="n">6</span>先想再动：Thinking VLA</a><a href="07-motion-transfer.html"><span class="n">7</span>Motion Transfer：一个模型控制多种身体</a><a href="08-er-orchestrator.html" class="cur"><span class="n">8</span>ER 当 Orchestrator：把 VLA 变成工具</a><a href="09-on-device.html"><span class="n">9</span>On-Device：断网本地跑与黑盒闭环微调</a><a href="10-gr2-whole-body-multi-robot.html"><span class="n">10</span>GR 2：全身、22 自由度灵巧手与多机协作</a><a href="11-evaluation-ab-and-veo.html"><span class="n">11</span>怎么评测通用机器人策略：真机 A/B 统计与 Veo 世界模拟器</a><a href="12-asimov-constitutions.html"><span class="n">12</span>语义安全：ASIMOV 基准与机器人宪法</a><a href="13-agentic-safety.html"><span class="n">13</span>Agentic 安全：拒绝、求助、急停与抗越狱</a><a href="14-argon-and-recap.html"><span class="n">14</span>前沿模型进场与总复盘：Argon、GR 2.5 与专用模型的位置</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="8-er-orchestrator-vla">第 8 章 · ER 当 Orchestrator：把 VLA 变成工具</h1><div class="run"><a class="btn" href="../animations/08-er2-video-progress.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/reading-gemini-robotics/blob/main/code/notebooks/ch08_er_orchestrator.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch08_er_orchestrator.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/reading-gemini-robotics
+cd reading-gemini-robotics/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch08_er_orchestrator.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：第 6 章的 Thinking VLA 已经能自己边想边动了，为什么做"9 步积木入柜""按坚果过敏挑零食"这种长任务时进度分还是过不了半，必须请出高层的 ER 当总编排（Orchestrator）？到了 ER 2，怎么靠看连续视频做"五档进度估计"和"亚秒级关键时刻定位（moment finding）"，一边让机械臂动着、一边流式想下一步？<br />
+讲解日期：2026-12-05 · 上一章：<a href="../lessons/07-motion-transfer.html">第 7 章 Motion Transfer：一个模型控制多种身体</a> · 下一章：<a href="../lessons/09-on-device.html">第 9 章 On-Device：在机器人上跑与黑盒闭环微调</a><br />
+对应原文：1.5 报告 <code>materials/text/papers/gemini-robotics-1.5-2510.03342.txt</code> §2.1 Agentic System L141–L153、§4 GR-ER 1.5 L656–L1070、§5 Physical Agent 长程评测 L1074–L1209；开发者博客 <code>materials/text/articles/gr-er-1-5-devblog.txt</code>；ER 2 博客与模型卡 <code>gr-er-2-blog.txt</code> L84–L142、<code>gr-er-2-card.txt</code> L37–L49；官方示例 <code>materials/robotics-samples/live-api/</code>。<br />
+本章缩写：MAE = Mean Absolute Error（平均 / 绝对 / 误差）；TTS = Text-to-Speech（文本 / 转 / 语音）。其余缩写（ER、VLA、VLM、API 等）见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>为什么单靠 Thinking VLA 撑不起几分钟大活：44% 到 80%+ 的记忆与常识鸿沟</td>
+</tr>
+<tr>
+<td>2</td>
+<td>VLA 声明成工具（VLA-as-a-Tool）：数字工具与物理工具同一套函数调用</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ER 2 看连续视频：五档进度分类（57.4%）与关键时刻定位（MAE 0.96 秒）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Live API 流式双工编排：边执行当前步、边盯着视频流预判下一步</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="thinking-vla-2026-12-05">第一步：为什么单靠 Thinking VLA 不够——工匠记不住整张施工图（2026-12-05）</h3>
+<p><strong>类比：再老练的木匠，也不能一边刨木花一边上网查业主的过敏病历、记九个抽屉刚才谁换过位置。</strong> 第 6 章的 Thinking VLA 为了跑出几百毫秒的低延迟，模型体量比旗舰 VLM 小，训练重心也放在动作输出上（1.5 报告 §5 L1101–L1103："its world understanding and task planning are limited compared to the Embodied Reasoning model. This is consistent with the fact that the Thinking VLA is a smaller model that is primarily optimized for action output"）。</p>
+<p>1.5 报告 §5（L1085–L1164）拿 8 个长达几分钟的硬核物理智能体任务做了正面对比：
+- <strong>要联网/查世界知识的</strong>：<code>"Nut allergy"</code>（我有坚果过敏，挑出能吃的零食）、<code>"Mushroom risotto"</code>（挑出做蘑菇烩饭要用的食材）、<code>"Pack Suitcase"</code>（查伦敦天气和行程打包行李）；
+- <strong>要跨分钟状态记忆的</strong>：<code>"Swap"</code> 和 <code>"Desk Organization"</code>（先看清桌上原本怎么摆的，打乱后再恢复原状，L1091–L1092）；
+- <strong>超长步数规划的</strong>：<code>"Blocks in Drawer"</code>（足足 <strong>9 个独立步骤</strong>，L1094）。</p>
+<p>看图 17 的实测进度分（Progress Score，L1098–L1160）：</p>
+<table>
+<thead>
+<tr>
+<th>任务（所属平台）</th>
+<th>只用 Thinking VLA</th>
+<th>通用 Gemini 2.5 Flash + VLA</th>
+<th><strong>GR-ER 1.5 + GR 1.5 VLA（完整智能体）</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>9 步积木入抽屉（ALOHA）</td>
+<td>0.33</td>
+<td>0.83</td>
+<td><strong>0.87</strong></td>
+</tr>
+<tr>
+<td>整理书桌（ALOHA）</td>
+<td>0.32</td>
+<td>0.56</td>
+<td><strong>0.88</strong></td>
+</tr>
+<tr>
+<td>坚果过敏挑食物（Franka）</td>
+<td><strong>0.00</strong>（完全懵）</td>
+<td>0.44</td>
+<td><strong>0.78</strong></td>
+</tr>
+<tr>
+<td>交换位置并复原（Franka）</td>
+<td>0.44</td>
+<td>0.44</td>
+<td><strong>0.78</strong></td>
+</tr>
+<tr>
+<td>蘑菇烩饭备菜（Franka）</td>
+<td>0.25</td>
+<td>0.58</td>
+<td><strong>0.67</strong></td>
+</tr>
+</tbody>
+</table>
+<p>对比极其鲜明：单跑 Thinking VLA 最高也就 <strong>44%</strong>，遇到坚果过敏更是 <strong>0 分</strong>；换上通用 Gemini 2.5 Flash 当大脑好了一大截，但在需要精细判断"抽屉关严没有、物品抓空没有"的空间闭环上，专门特训过具身推理的 <strong>GR-ER 1.5</strong> 再把分数往上推高 20–30 个百分点，稳定站上 <strong>0.78–0.88</strong>！</p>
+<p><img alt="三种智能体配置在长程任务上的进度分对比" src="../figures/08-agent-progress-bars.png" />
+<em>图 8-1 · 1.5 报告图 17 实测：单靠 Thinking VLA 止步 44% 以下；加上特训空间闭环的 GR-ER 1.5 编排后跃升至 78%–88%</em></p>
+<p><strong>一句话</strong>：Thinking VLA 管几秒内的手眼协调，跨分钟的记忆、查外部工具和全局验收必须交给专职大脑 ER。</p>
+<h3 id="vla-2026-12-05">第二步：把 VLA 声明成工具——数字工具与物理工具合一（2026-12-05）</h3>
+<p>在代码实现上，ER 是怎么指挥 VLA、底盘导航和网页搜索的？答案简单得惊人：<strong>全部统一成标准大模型 Tool Use（函数调用）</strong>（1.5 报告 L150–L151，<code>gr-er-2-blog.txt</code> L94；Agent 工具接口设计见 《从零造 Agent Harness》第 3 章 工具设计，分层机器人编排对比见 《从工具到自我进化》第 3 章 规划与执行）。</p>
+<p>对 ER 来说，调一次 <code>run_vla_skill(instruction="pick up the rain jacket")</code> 和调一次 <code>google_search(query="London weather tomorrow")</code> 没有任何语法区别——唯一的不同是后者返回一段天气 JSON，前者驱动机械臂动上十几秒再返回最新相机画面与执行状态！</p>
+<p><strong>场景代码</strong>（照官方 <code>robotics-samples/live-api/</code> 与 Gemini SDK 的声明式工具编排写法）：</p>
+<pre><code class="language-python">from google import genai
+from google.genai import types
+
+def run_vla_skill(sub_instruction: str, timeout_s: float = 20.0) -&gt; dict:
+    &quot;&quot;&quot;让底层 VLA 执行一句短自然语言动作指令，返回终止原因与耗时。&quot;&quot;&quot;
+    ...
+
+def navigate_to(waypoint_name: str) -&gt; dict:
+    &quot;&quot;&quot;让移动底盘导航到指定地点（如 kitchen_table, shelf_A）。&quot;&quot;&quot;
+    ...
+
+def trigger_safety_stop(reason: str) -&gt; dict:
+    &quot;&quot;&quot;发现人员闯入或危险时立即刹停机械臂。&quot;&quot;&quot;
+    ...
+
+# ER 2 在同一套工具列表里同时混用 Google 搜索、底盘导航、VLA 操作和急停！
+config = types.GenerateContentConfig(
+    tools=[{&quot;google_search&quot;: {}}, run_vla_skill, navigate_to, trigger_safety_stop],
+    thinking_config=types.ThinkingConfig(thinking_budget=1024),
+)
+</code></pre>
+<p>在 ER 2 博客里，团队测试了把同一个 ER 2 编排器分别接上<strong>三种底层"手"</strong>：真机 VLA（real VLA）、仿真 VLA（sim VLA）甚至<strong>远程戴眼镜遥操作的人类（human tele-op）</strong>——只要函数签名不变，大脑一行代码不用改就能无缝指挥，且三种模式下全面超越 ER 1.6（<code>gr-er-2-blog.txt</code> L96–L99）！</p>
+<p><strong>一句话</strong>：把 VLA 包装成一个吃字符串的函数工具，大模型生态现成的搜索、代码与多步编排能力就瞬间接通了物理身体。</p>
+<h3 id="er-2-2026-12-05">第三步：ER 2 看连续视频——五档进度分类与亚秒级时刻定位（2026-12-05）</h3>
+<p>ER 1.5 和 1.6 做成功检测时，主要还是每隔几秒截几张<strong>静态快照（snapshots）</strong>看"碗进没进柜子"。但现实里很多事光看结局晚了——倒咖啡快满出来的那一瞬、汤洒出来的半秒钟，必须盯着<strong>连续视频流</strong>抓现行！</p>
+<p>2026 年 7 月发布的 <strong>Gemini Robotics-ER 2</strong>（底座升级为 Gemini 3.5 Flash，支持 <strong>128k 上下文窗口、64k 输出</strong>，视频音频文字交错输入，<code>gr-er-2-card.txt</code> L37–L45）新添了两项视频时间推理硬指标（<code>gr-er-2-blog.txt</code> L116–L141）：</p>
+<ol>
+<li><strong>五档任务进度分类（Progress Classification）</strong>（L118–L121）：把视频流里的每一帧实时归入 5 个完成度区间之一：</li>
+</ol>
+<p>$<span class="arithmatex">\(B_1:[0, 20\%),\quad B_2:[20\%, 40\%),\quad B_3:[40\%, 60\%),\quad B_4:[60\%, 80\%),\quad B_5:[80\%, 100\%]\)</span>$</p>
+<ul>
+<li>随机瞎猜的期望准确率是 <span class="arithmatex">\(1 / 5 = \mathbf{20.0\%}\)</span>；ER 2 实测准确率达到 <strong>57.4%</strong>（注意：相邻两档边界处如 39% vs 41% 连人类标注都有模糊带，57.4% 的严格命中率意味着绝大多数帧都落在真值档或紧邻档内！）。有了连续进度条，如果卡在 <code>20–40%</code> 超过 10 秒不动，ER 2 马上知道"夹爪卡住了"，当场重试这一小步而不用推翻整个任务重来（L118）。</li>
+</ul>
+<ol start="2">
+<li><strong>精确时刻定位（Precision Moment-Finding）</strong>（L124–L129）：给定一段视频和关键事件描述（如 <code>"杯子刚倒满该停手的那一帧"</code>），预测事件发生时间戳 <span class="arithmatex">\(\hat{t}_i\)</span>。用两个指标衡量（共 <span class="arithmatex">\(N\)</span> 段视频，真值时刻 <span class="arithmatex">\(t_i\)</span>）：</li>
+</ol>
+<p>$<span class="arithmatex">\(\text{MAE} = \frac{1}{N}\sum_{i=1}^{N} |\hat{t}_i - t_i|, \qquad \text{Acc}@\tau = \frac{1}{N}\sum_{i=1}^{N} \mathbb{I}\bigl(|\hat{t}_i - t_i| \le \tau\bigr)\)</span>$</p>
+<ul>
+<li><strong>MAE</strong>（Mean Absolute Error：平均绝对时间误差）：预测时刻和真实时刻平均差几秒；<span class="arithmatex">\(\mathbb{I}(\cdot)\)</span> 是指示函数（落入容差窗 <span class="arithmatex">\(\tau\)</span> 内记 1，否则记 0）。</li>
+<li>ER 2 在时刻定位上拿到 <strong>91.3% 准确率</strong>和 <strong><span class="arithmatex">\(\text{MAE} = 0.96\text{ s}\)</span>（不到 1 秒）</strong>的精度，追平了体量大得多的旗舰巨无霸模型，同时<strong>计算开销只有几分之一、推理速度快 4 倍</strong>（L128–L129）——因为慢 3 秒才喊"停"，咖啡早就漫一桌子了！</li>
+</ul>
+<p><strong>例子</strong>（手算 4 段倒水视频的 Moment-Finding 指标）：设真值满杯时刻 <span class="arithmatex">\(t = [4.2,\ 7.0,\ 5.5,\ 9.1]\)</span> 秒，模型预测 <span class="arithmatex">\(\hat{t} = [4.8,\ 6.4,\ 8.1,\ 9.4]\)</span> 秒，容差阈值设 <span class="arithmatex">\(\tau = 1.5\)</span> 秒：</p>
+<ul>
+<li>绝对误差：<span class="arithmatex">\(|0.6|,\ |-0.6|,\ |2.6|,\ |0.3|\)</span> 秒；</li>
+<li><span class="arithmatex">\(\text{MAE} = (0.6 + 0.6 + 2.6 + 0.3) / 4 = 4.1 / 4 = \mathbf{1.025\text{ s}}\)</span>；</li>
+<li>命中情况（<span class="arithmatex">\(\le 1.5\text{ s}\)</span>）：第 1、2、4 段命中（✓），第 3 段差 <span class="arithmatex">\(2.6\text{ s}\)</span> 超标（✗）<span class="arithmatex">\(\implies \text{Acc}@1.5\text{s} = 3 / 4 = \mathbf{75.0\%}\)</span>。</li>
+</ul>
+<h3 id="live-api-k-k1-2026-12-05">第四步：Live API 流式双工编排——边干第 k 步，边想第 k+1 步（2026-12-05）</h3>
+<p>如果 ER 每次都要等 VLA 彻底停稳了才开始看录像、想下一步指令（耗时 <span class="arithmatex">\(T_{\text{plan}}\)</span>），每两步交接处机器人就要傻站两三秒。</p>
+<p>ER 2 配合 <strong>Gemini Live API</strong>（双向多模态流式长连接，<code>gr-er-2-blog.txt</code> L86, L94，官方代码见 <code>materials/robotics-samples/live-api/agent/</code>）把串行等待改成了<strong>边动边想的重叠流水线</strong>：</p>
+<ul>
+<li>当 VLA 正在执行第 <span class="arithmatex">\(k\)</span> 步、进度刚跨进 <code>80–100%</code> 档时，视频流已经实时推在 ER 2 的 128k 上下文里，ER 2 <strong>提前并行思考</strong>第 <span class="arithmatex">\(k+1\)</span> 步该调什么工具（<code>"think about what comes next while simultaneously performing its actions"</code>，L86）；</li>
+<li><span class="arithmatex">\(m\)</span> 步任务原本串行总耗时 <span class="arithmatex">\(T_{\text{serial}} = \sum_{k=1}^m (T_{\text{plan}, k} + T_{\text{exec}, k})\)</span>，重叠隐藏第 <span class="arithmatex">\(2 \dots m\)</span> 步的思考时间后降为：</li>
+</ul>
+<p>$<span class="arithmatex">\(T_{\text{stream}} = T_{\text{plan}, 1} + \sum_{k=1}^{m} T_{\text{exec}, k} + \sum_{k=2}^{m} \max(0,\ T_{\text{plan}, k} - T_{\text{lead}, k})\)</span>$</p>
+<p>只要在每步结束前提前 <span class="arithmatex">\(T_{\text{lead}} \ge T_{\text{plan}}\)</span> 秒开始想，步与步之间的发呆停顿就直接清零！同时用户在旁边随时插一句嘴（"别放红碗了，改放蓝碗"），语音流实时打断重排，不用等当前回合结束。</p>
+<p><img alt="ER 2 流式视频编排架构与时刻定位精度速度优势" src="../figures/08-er2-streaming-loop.png" />
+<em>图 8-2 · ER 2 通过 Live API 持续吞入视频与语音流，实时输出五档进度、关键时刻与工具调用，在运动末尾提前藏掉下一步规划延迟</em></p>
+<h3 id="er-2">动画演示：ER 2 盯视频流判五档进度、抓满杯时刻与提前派单</h3>
+<p><img alt="ER 2 视频进度与时刻定位动画" src="../animations/08-er2-video-progress.gif" /></p>
+<p>可交互版：<a href="../animations/08-er2-video-progress.html">animations/08-er2-video-progress.html</a>（演示"拿壶 → 倒咖啡（Moment-Finding 满杯即停）→ 递给用户"三步流式编排，可注入"中途杯子被挪开"看进度回退与重派单）</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>上方进度条实时跳动在 <code>0-20%</code> 到 <code>80-100%</code> 五档之间；跨入 <code>80-100%</code> 时，右侧 ER 2 思考气泡提前亮起，为下一步预热工具调用。</li>
+<li>第 2 步倒咖啡时，液面升到刻度线瞬间触发 <strong>Moment-Finding</strong> 关键帧标记，立刻切停倒水转入第 3 步；点"中途挪杯子"按钮，进度档瞬间回落，ER 2 自动重发对准指令。</li>
+</ol>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第三步 · 五档进度混淆分析）：第 1 章题 3 问过五档进度随机猜是 20%。现在假设一个模型从不胡乱跳档，它在真实进度处于档位中间时 100% 猜对，但在靠近四个分界线（20%、40%、60%、80%）前后各 <span class="arithmatex">\(\pm 4\%\)</span> 的模糊带里，有一半概率分进隔壁档（设真实进度在 <span class="arithmatex">\([0, 100\%]\)</span> 均匀分布）。算一算这个"非常靠谱"的模型严格五档准确率是多少？（算完你就明白为什么 ER 2 的 57.4% 含金量很高了！）</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第三步 · Moment-Finding 物理安全账）：机器人以恒定流速 <span class="arithmatex">\(q = 45\text{ mL/s}\)</span> 往一只容量 <span class="arithmatex">\(250\text{ mL}\)</span> 的纸杯里倒热水，杯口留给防溢出的安全余量只有 <span class="arithmatex">\(30\text{ mL}\)</span>。如果编排模型的 Moment-Finding 平均延迟误差是 <span class="arithmatex">\(\text{MAE} = 0.96\text{ s}\)</span>（ER 2 水平）vs 老版大模型延迟 <span class="arithmatex">\(3.5\text{ s}\)</span>：（a）不提前预留提前量的情况下，<span class="arithmatex">\(0.96\text{ s}\)</span> 延迟会多倒进多少毫升水？（b）工程上你会怎么设触发停手的液位阈值？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第四步 · 串行 vs 流式省时账）：一个 6 步厨房整理任务，第 1 步前及每一步后 ER 规划各需 <span class="arithmatex">\(T_{\text{plan}} = 2.2\text{ s}\)</span>，每一步 VLA 执行耗时 <span class="arithmatex">\(T_{\text{exec}} = 8.0\text{ s}\)</span>。（a）传统"停下来等规划完再动"的串行模式总耗时是多少秒？（b）改用 ER 2 Live API 流式编排，每当五档进度跨过 <code>80%</code>（即距该步结束还有 <span class="arithmatex">\(8.0 \times 20\% = 1.6\text{ s}\)</span> 的提前量 <span class="arithmatex">\(T_{\text{lead}}\)</span>）就并行启动下一步规划，总耗时缩短到多少秒？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>小手难记九步账，请出工长管全局；<br />
+动作导航皆函数，搜索急停一表齐；<br />
+视频五档盯进度，满杯一秒抓时机；<br />
+八成进度提前想，流式接力零停息。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>GM28–GM30。练习做完后，按答错、卡住的地方补上。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ Gemini Robotics 1.5 报告</td>
+<td>§4（L656–L1070）、§5（L1074–L1209）</td>
+<td>GR-ER 1.5 的能力评测，以及 8 个长程任务上为何必须用 ER + VLA 双模型</td>
+</tr>
+<tr>
+<td>★ ER 2 官方博客与模型卡</td>
+<td><code>gr-er-2-blog.txt</code> 全文、<code>gr-er-2-card.txt</code></td>
+<td>视频五档进度（57.4%）、Moment-Finding（91.3% / 0.96s）、4 倍提速与多机协作</td>
+</tr>
+<tr>
+<td>官方 Live API 示例代码</td>
+<td><code>materials/robotics-samples/live-api/agent/</code> 与 <code>spot/</code></td>
+<td>真实 WebSocket 双工流式会话、工具注册与心跳管理工程代码</td>
+</tr>
+<tr>
+<td>本仓库 ai-agent-harness 第 8 章 编排模式</td>
+<td>全章</td>
+<td>ReAct 循环、状态机与流式工具调用的通用 Harness 架构</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>有序分类（Ordinal Classification）边界效应</strong>：将连续区间 <span class="arithmatex">\([0, 1]\)</span> 离散为 <span class="arithmatex">\(K\)</span> 个等宽桶，若观测带高斯噪声 <span class="arithmatex">\(\hat{p} = p + \epsilon,\ \epsilon \sim \mathcal{N}(0, \sigma^2)\)</span>，内部桶边界附近宽度 <span class="arithmatex">\(\sim 2\sigma\)</span> 的样本发生跨桶翻转，严格 0-1 准确率受限于 <span class="arithmatex">\(\approx 1 - \frac{2(K-1)\sigma}{\sqrt{2\pi}}\)</span>，因此评测常辅以 1-off 准确率（<span class="arithmatex">\(| \hat{b} - b | \le 1\)</span>）或等级相关系数。</li>
+<li><strong>流水线气泡隐藏（Bubble Hiding）</strong>：双阶段异构流水线（CPU/VLM 规划 + VLA 执行）的空泡时长为 <span class="arithmatex">\(\max(0, T_{\text{plan}} - T_{\text{lead}})\)</span>；利用进度估计器预测剩余执行时间（Time-to-Completion）触发预取（prefetch），等价于操作系统里的异步预读。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(b(p) = \min\bigl(4,\ \lfloor 5p \rfloor\bigr) \in \{0,1,2,3,4\}\)</span></td>
+<td>归一化进度 <span class="arithmatex">\(p \in [0, 1]\)</span> 映射到 ER 2 的五档进度区间</td>
+</tr>
+<tr>
+<td>$\text{MAE} = \frac{1}{N}\sum_{i=1}^N</td>
+<td>\hat{t}_i - t_i</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(T_{\text{stream}} = T_{\text{plan},1} + \sum_{k=1}^m T_{\text{exec},k} + \sum_{k=2}^m \max(0, T_{\text{plan},k} - T_{\text{lead},k})\)</span></td>
+<td>提前 <span class="arithmatex">\(T_{\text{lead}}\)</span> 并行思考时的多步流式编排总耗时</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python 标准库。代码在仓库本地 <code>gemini-robotics/solutions/chapter-code/ch08_er_orchestrator.py</code>，配套测试 <code>tests/test_ch08.py</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd gemini-robotics/solutions/chapter-code  
+uv run python ch08_er_orchestrator.py  
+uv run pytest tests/test_ch08.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步 长程基准平均分</td>
+<td>1.5 报告图 17 八任务均值</td>
+<td><code>agent_benchmark_summary()</code></td>
+<td>单 Thinking VLA 平均 <code>0.241</code> vs 完整 ER+VLA 智能体 <code>0.748</code>（翻 <code>3.1</code> 倍）</td>
+</tr>
+<tr>
+<td>第三步 五档进度分桶</td>
+<td><span class="arithmatex">\(\min(4, \lfloor 5p \rfloor)\)</span></td>
+<td><code>progress_bin(0.83)</code></td>
+<td>第 <code>4</code> 档 <code>"80-100%"</code>（随机基线 <code>20.0%</code> vs ER 2 <code>57.4%</code>）</td>
+</tr>
+<tr>
+<td>第三步 Moment-Finding 误差</td>
+<td><span class="arithmatex">\(\text{MAE}\)</span> 与 <span class="arithmatex">\(\text{Acc}@\tau\)</span></td>
+<td><code>moment_finding_metrics([4.2,7.0,5.5,9.1], [4.8,6.4,8.1,9.4], 1.5)</code></td>
+<td><code>MAE = 1.025 s</code>，<code>Acc@1.5s = 75.0%</code></td>
+</tr>
+<tr>
+<td>第四步 串行 vs 流式总时长</td>
+<td>隐藏重叠规划耗时</td>
+<td><code>orchestration_wall_time(5, 2.0, 6.0, lead_s=2.0)</code></td>
+<td>串行 <code>40.0 s</code> <span class="arithmatex">\(\to\)</span> 流式 <code>32.0 s</code>（省掉后 4 步共 <code>8.0 s</code> 停顿）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def moment_finding_metrics(gt_s: list[float], pred_s: list[float], tol_s: float = 1.5) -&gt; dict:
+    diffs = [abs(p - g) for g, p in zip(gt_s, pred_s)]
+    mae = sum(diffs) / len(diffs)
+    acc = sum(1 for d in diffs if d &lt;= tol_s) / len(diffs)
+    return {&quot;mae_s&quot;: mae, &quot;acc_at_tol&quot;: acc}
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ol>
+<li>在流式重叠编排里，如果把 <span class="arithmatex">\(T_{\text{lead}}\)</span> 设得太大（比如刚做到 <code>20%</code> 就急着让 ER 规划下一步），那时桌面状态还没定型，万一第 <span class="arithmatex">\(k\)</span> 步后半程水瓶倒了，提前算好的第 <span class="arithmatex">\(k+1\)</span> 步计划就作废（speculative waste），还得推翻重算——所以选在 <code>80–100%</code> 档触发是命中率与省时之间的最佳平衡点。</li>
+<li>1.5 报告图 17 里 <code>"Nut allergy"</code> 任务上单跑 Thinking VLA 得分是严格的 <code>0.00</code>：不是机械臂抓不起零食袋，而是小模型根本看不清包装袋背面的细小配料表或不知道哪种坚果英文名致敏，拿错了在安全评测里直接判零分。</li>
+<li><code>progress_bin(1.0)</code> 必须加 <code>min(4, ...)</code> 封顶，否则恰好完成 <span class="arithmatex">\(p = 1.0\)</span> 时 <code>int(5 * 1.0) == 5</code> 会数组越界！</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>给 <code>orchestration_wall_time</code> 加一个"每步有 15% 概率在最后关头失败，导致提前预想的下一步计划作废重算"的分支，算算期望总耗时还是比串行快多少。</li>
+</ul><nav class="pager"><a href="07-motion-transfer.html">← 第 7 章 · Motion Transfer：一个模型控制多种身体</a><a href="09-on-device.html">第 9 章 · On-Device：断网本地跑与黑盒闭环微调 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/reading-gemini-robotics">github.com/wikieden/reading-gemini-robotics</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

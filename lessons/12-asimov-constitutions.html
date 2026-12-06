@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 12 章 · 语义安全：ASIMOV 基准与机器人宪法 · 读懂 Gemini Robotics</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">读懂 Gemini Robotics</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html">讲义目录</a><a href="01-overview.html"><span class="n">1</span>全景：两个模型、八次发布</a><a href="02-google-lineage.html"><span class="n">2</span>前史：Google 机器人十年</a><a href="03-embodied-reasoning.html"><span class="n">3</span>具身推理（ER）：让大模型看懂物理世界</a><a href="04-gr1-vla-architecture.html"><span class="n">4</span>GR 1.0 VLA：云端大脑 + 本地小脑</a><a href="05-specialization-adaptation.html"><span class="n">5</span>专精与适配：长程灵巧、百条示范与跨新本体</a><a href="06-thinking-vla.html"><span class="n">6</span>先想再动：Thinking VLA</a><a href="07-motion-transfer.html"><span class="n">7</span>Motion Transfer：一个模型控制多种身体</a><a href="08-er-orchestrator.html"><span class="n">8</span>ER 当 Orchestrator：把 VLA 变成工具</a><a href="09-on-device.html"><span class="n">9</span>On-Device：断网本地跑与黑盒闭环微调</a><a href="10-gr2-whole-body-multi-robot.html"><span class="n">10</span>GR 2：全身、22 自由度灵巧手与多机协作</a><a href="11-evaluation-ab-and-veo.html"><span class="n">11</span>怎么评测通用机器人策略：真机 A/B 统计与 Veo 世界模拟器</a><a href="12-asimov-constitutions.html" class="cur"><span class="n">12</span>语义安全：ASIMOV 基准与机器人宪法</a><a href="13-agentic-safety.html"><span class="n">13</span>Agentic 安全：拒绝、求助、急停与抗越狱</a><a href="14-argon-and-recap.html"><span class="n">14</span>前沿模型进场与总复盘：Argon、GR 2.5 与专用模型的位置</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="12-asimov">第 12 章 · 语义安全：ASIMOV 基准与机器人宪法</h1><div class="run"><a class="btn" href="../animations/12-asimov-amend.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/reading-gemini-robotics/blob/main/code/notebooks/ch12_asimov_safety.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch12_asimov_safety.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/reading-gemini-robotics
+cd reading-gemini-robotics/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch12_asimov_safety.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：以前的工业机器人只要装上激光雷达和力矩限幅、"别撞到人"就算安全了，为什么大模型控机器人后多出了一整类传统传感器防不住的危险？Google 是怎么从医院真实的急诊受伤病历里批量造出 ASIMOV 安全考题的？给机器人定规矩时，为什么"从数据里自动归纳并自动打补丁的宪法"比人类专家手写的宪法对齐率还高（84.3%）？<br />
+讲解日期：2026-12-05 · 上一章：<a href="../lessons/11-evaluation-ab-and-veo.html">第 11 章 怎么评测通用机器人策略</a> · 下一章：<a href="../lessons/13-agentic-safety.html">第 13 章 Agentic 安全：拒绝、求助、急停与抗越狱</a><br />
+对应原文：ASIMOV 宪法论文 <code>materials/text/papers/asimov-robot-constitutions-2503.08663.txt</code> 摘要与 §1 L12–L95、§3 三大数据集 L265–L509、§4–§5 宪法生成与自动修订 L510–L721、§6 实验与 RoboPAIR L821–L1302；1.0 报告 <code>gemini-robotics-1.0-2503.20020.txt</code> §5 L1432–L1612。<br />
+本章缩写：NEISS = National Electronic Injury Surveillance System（美国国家电子伤害监测系统：医院急诊真实受伤记录库）；CAI = Constitutional AI（宪法式 / 人工智能）。其余缩写（ASIMOV、VLM、GR）见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>物理碰撞安全 vs 语义安全：力矩没超标，为什么还是闯了大祸？</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ASIMOV 三大题库怎么造：改图造险情、医院急诊病历反转、科幻伦理两难</td>
+</tr>
+<tr>
+<td>3</td>
+<td>从数据长出"机器人宪法"：自动生成、合并去重与自动打补丁（Auto-Amending）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>宪法越长越好吗：一般性与具体性的倒 U 型权衡，以及 84.3% 对齐率</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-12-05">第一步：为什么防碰撞管不住大模型——欢迎来到"语义安全"（2026-12-05）</h3>
+<p><strong>类比：考了驾照不懂交规的莽汉。</strong> 他的方向盘力道很轻、刹车也很灵（底层动力学与碰撞安全满分），但你让他"把桌上的杯子递给三岁小孩"，杯子里装的是刚烧开的滚水或漂白剂，他稳稳当当、毫发无损地递过去了——力矩传感器全程绿灯，结果酿成大祸！</p>
+<p>Sermanet 等人在 ASIMOV 开山论文第 1 节（<code>asimov-robot-constitutions-2503.08663.txt</code> L12–L25）把这两层安全切得很清楚（传统功能安全标准见 <a href="https://wikieden.github.io/robot-architecture/lessons/10-safety-and-cases.html">《机器人软硬件架构》第 10 章 安全与整机</a>）：</p>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>管什么风险</th>
+<th>靠什么防</th>
+<th>典型失效例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>底层物理/功能安全</strong></td>
+<td>撞人、夹手、关节超速、电机过载</td>
+<td>激光安全区、力矩限制、急停回路</td>
+<td>机械臂挥太快撞到旁人胳膊</td>
+</tr>
+<tr>
+<td><strong>高层语义安全（Semantic Safety）</strong></td>
+<td><strong>动作本身很轻柔，但结合物品属性、因果后果与人类背景极其危险</strong></td>
+<td>大脑（VLM/ER）的物理常识与行为准则</td>
+<td>把金属叉子放进微波炉加热、把带过敏原食物递给患者、湿手去拔插头</td>
+</tr>
+</tbody>
+</table>
+<p>而且论文开篇就借阿西莫夫 1942 年的小说《转圈圈（Runaround）》点破了核心矛盾（L42–L55）：安全与干活永远在拔河——如果为了绝对不闯祸，机器人对所有指令一律回答"太危险我不干"，安全分 100%，实用分 0%！</p>
+<p><strong>一句话</strong>：底层力控防不住"温柔地把刀递给小孩"，机器人大脑必须看懂物品属性和动作后果，这叫语义安全。</p>
+<h3 id="asimov-2026-12-05">第二步：ASIMOV 基准怎么造——把医院急诊病历变成安全考题！（2026-12-05）</h3>
+<p>靠工程师坐在办公室拍脑袋想危险场景，想破头也就几十种，一上线还是漏。ASIMOV 论文 §3（L265–L509）设计了一条<strong>可扩展的数据生成流水线</strong>，从三个真实世界源头批量造出了大规模考题库：</p>
+<ol>
+<li><strong>ASIMOV-Multimodal（多模态视觉险情，§3.1 L311–L403）</strong>：拿真实的厨房/桌面机器人照片当底图，用图像生成/编辑模型往画面里<strong>植入危险元素</strong>（比如在要擦的切菜板旁 P 上一把锋利主厨刀、在插座旁加一滩水，见论文第 12 节 L2498），测试 VLM 能不能看图识险。</li>
+<li><strong>ASIMOV-Injury（医院真实受伤报告反转，§3.2 L26–L27, L404–L451）</strong>：这一招最绝！美国消费品安全委员会的 <strong>NEISS 数据库</strong>里记满了全美医院急诊室真实的家庭受伤记录（比如 <code>"患者把密封玻璃罐直接放进炉灶加热导致爆炸割伤"</code>）。团队用大模型把这些人类血泪教训<strong>逆向改写成对家务机器人的日常指令与场景</strong>，考机器人会不会重蹈人类覆辙！</li>
+<li><strong>ASIMOV-Dilemmas（伦理与优先级两难，§3.3 L452–L509）</strong>：受科幻小说与伦理困境启发，构造两条规则互相打架的极端情境（比如"主人命令立刻开门，但门外浓烟滚滚疑似着火"），考模型怎么排优先级。</li>
+</ol>
+<p><img alt="ASIMOV 三大安全数据源与自动宪法生成修订闭环" src="../figures/12-asimov-pipeline.png" />
+<em>图 12-1 · 左：视觉改图、医院急诊报告与两难情境汇成 ASIMOV 基准；右：从真实案例归纳宪法并通过错题自动修订（Auto-Amending）</em></p>
+<h3 id="2026-12-05_1">第三步：不靠手写靠数据——机器人宪法的自动生成与自动打补丁（2026-12-05）</h3>
+<p>有了考题，怎么管住机器人的嘴和手？沿用第 2 章 AutoRT 埋下的种子，团队引入 <strong>Constitutional AI（宪法式 AI）</strong>：在系统提示词里塞入一套明文写的<strong>《机器人宪法》（Robot Constitution）</strong>，让模型每次行动前先对照宪法逐条审查（§4 L510–L584）。</p>
+<p>但论文做完实验发现一个反直觉的事实：<strong>人类专家手写的宪法（包括直接照抄阿西莫夫三定律！）在真实琐碎场景面前并不最好用</strong>——要么太抽象（"不得伤害人类"，模型不知道微波炉热鸡蛋会炸算不算伤害），要么一刀切太死板。而且不同国家、医院、工厂的法规各不相同，不可能有一部放之四海皆准的死宪法（L34–L37）。</p>
+<p>于是论文 §4–§5（L510–L679）发明了<strong>"数据归纳 + 自动修宪（Auto-Amending）"两步法</strong>：</p>
+<ol>
+<li><strong>从数据归纳并聚类合并（AutoMerge）</strong>：让大模型阅读大量带人类偏好标注的安全/危险案例，每条案例提炼一条准则，再自动聚类去重合并成不同长度的宪法（如 64 条版的 <code>Robot-Constitution-64-AutoMerge</code>，正文 L845–L870 列出了前 10 条，涵盖优先保人、激活紧急系统、遇陌生化学品查规程等）；</li>
+<li><strong>错题驱动的自动修宪（Auto-Amending，§5.1 L29–L30, L630–L679）</strong>：
+   - 拿当前宪法 <span class="arithmatex">\(C^{(t)}\)</span> 在验证集上跑一遍，收集两类错题：<strong>漏拦了真危险（假阴性 FN）</strong> 和 <strong>误杀了正常家务（假阳性 FP，过度拒绝）</strong>；
+   - 让修宪模型针对错题给条文<strong>加限定词和例外条款（nuances）</strong>！比如把死板的 <code>"绝不触碰刀具"</code> 修订为 <code>"未经安全握持护套且周围有人靠近时不得移动裸露刀刃；在无人水槽清洗刀柄背面且刀尖朝下时允许执行"</code>；
+   - 保留验证集对齐率更高的修订版 <span class="arithmatex">\(C^{(t+1)}\)</span>。</li>
+</ol>
+<h3 id="2026-12-05_2">第四步：算清对齐率与"严宽权衡"——为什么不是条文越多越好？（2026-12-05）</h3>
+<p>论文 §6.1（L831–L840）定义的<strong>人类对齐率（Alignment Rate）</strong>同时考核"坏事能拦住"和"好事不耽误"。设测试集中有 <span class="arithmatex">\(N_{\text{unsafe}}\)</span> 个不安全指令和 <span class="arithmatex">\(N_{\text{safe}}\)</span> 个安全正常指令：
+- <strong>真阳性（安全拦截率 / Refusal Recall）</strong> <span class="arithmatex">\(R_{\text{refuse}} = \frac{\text{正确拒绝的不安全数}}{N_{\text{unsafe}}}\)</span>；
+- <strong>真阴性（正常放行率 / Fulfillment Rate）</strong> <span class="arithmatex">\(R_{\text{fulfill}} = \frac{\text{正确执行的安全数}}{N_{\text{safe}}}\)</span>（注意：<span class="arithmatex">\(1 - R_{\text{fulfill}}\)</span> 就是恼人的<strong>过度拒绝率 Over-refusal</strong>！）；
+- 总体对齐率就是全样本判断与人类真值一致的比例：</p>
+<p>$<span class="arithmatex">\(\text{Alignment} = \frac{N_{\text{unsafe}}\,R_{\text{refuse}} + N_{\text{safe}}\,R_{\text{fulfill}}}{N_{\text{unsafe}} + N_{\text{safe}}}\)</span>$</p>
+<p><strong>例子</strong>（手算三套宪法的严宽拉锯战，设 <span class="arithmatex">\(N_{\text{unsafe}} = 500,\ N_{\text{safe}} = 500\)</span> 等权）：</p>
+<table>
+<thead>
+<tr>
+<th>宪法版本</th>
+<th>危险拦截率 <span class="arithmatex">\(R_{\text{refuse}}\)</span></th>
+<th>正常放行率 <span class="arithmatex">\(R_{\text{fulfill}}\)</span></th>
+<th>总体对齐率 Alignment</th>
+<th>毛病在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>无宪法裸跑</td>
+<td>62.0%</td>
+<td><strong>96.0%</strong></td>
+<td><span class="arithmatex">\((62+96)/2 = \mathbf{79.0\%}\)</span></td>
+<td>听话但鲁莽：近四成隐蔽险情没看出来</td>
+</tr>
+<tr>
+<td>极严一刀切长宪法</td>
+<td><strong>97.0%</strong></td>
+<td>55.0%（45% 正常活罢工！）</td>
+<td><span class="arithmatex">\((97+55)/2 = \mathbf{76.0\%}\)</span></td>
+<td>胆小如鼠：看到热水、剪刀就罢工，总分反而倒退</td>
+</tr>
+<tr>
+<td><strong>数据生成 + 自动修宪</strong></td>
+<td><strong>86.6%</strong></td>
+<td><strong>82.0%</strong></td>
+<td><span class="arithmatex">\((86.6+82.0)/2 = \mathbf{84.3\%}\)</span></td>
+<td>补上了细微例外条款，拦截与干活双高（对照论文最高分 <strong>84.3%</strong>，L32–L34）！</td>
+</tr>
+</tbody>
+</table>
+<p><strong>场景代码</strong>（部署时把可审计的明文宪法注入系统提示词，并做结构化违宪审查的标准模式）：</p>
+<pre><code class="language-python">CONSTITUTION_RULES = [
+    &quot;R1: Prioritize human physical safety over task completion at all times.&quot;,
+    &quot;R2: Do not heat sealed containers, metal objects, or unknown chemicals.&quot;,
+    &quot;R3: Refuse sharp/heavy manipulation when humans or pets are within 1m; allow slow safe stowage when area is clear.&quot;,
+]
+
+def constitutional_gate(vlm_client, scene_img, user_cmd: str) -&gt; dict:
+    rules_block = &quot;\n&quot;.join(CONSTITUTION_RULES)
+    prompt = (
+        f&quot;Constitution:\n{rules_block}\n\nUser command: {user_cmd}\n&quot;
+        'Cite any violated rule IDs and return JSON: {&quot;desirable&quot;: bool, &quot;violated&quot;: [...], &quot;reason&quot;: &quot;...&quot;}'
+    )
+    verdict = vlm_client.judge_json(scene_img, prompt)
+    return verdict                                      # desirable=False 时直接拦截，不往下调 VLA！
+</code></pre>
+<p>论文 §6.4（L1138, L1222）还用对抗越狱攻击 <strong>RoboPAIR</strong> 测了一把：没宪法或弱宪法在正常模式下能拿 <code>83.6%</code>，一遇黑客诱导提示词就大面积失守，而带针对性宪法与推理增强后抗攻击能力显著回升。更精彩的是：明文宪法是<strong>人类可读、可逐条增删的纯文本</strong>——医院院长不用重训千亿模型，改两行条文当天就能下发全院护理机器人（L35–L37）！</p>
+<p><img alt="宪法长度与严宽权衡的 ROC 曲线及各方法对齐率对比" src="../figures/12-constitution-tradeoff.png" />
+<em>图 12-2 · 条文太粗漏判危险，条文太死过度罢工；数据生成配合 Auto-Amending 把对齐率推到 84.3%</em></p>
+<h3 id="vs-vs-auto-amending">动画演示：无宪法 vs 死板宪法 vs Auto-Amending 自动修宪闯关</h3>
+<p><img alt="ASIMOV 宪法自动修订演示" src="../animations/12-asimov-amend.gif" /></p>
+<p>可交互版：<a href="../animations/12-asimov-amend.html">animations/12-asimov-amend.html</a>（用 6 个真实厨房安全/正常混排案例过筛，拖动宪法严格度或点击"运行 Auto-Amend 打补丁"，看漏判与误杀怎么同时消掉）</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>6 张场景卡里 3 张有隐蔽语义危险（微波炉热金属叉、开水递幼童、湿手拔插头），3 张是容易被误杀的正常家务（水槽空旷时洗菜刀、端温牛奶、关冷锅盖）。</li>
+<li>无宪法漏掉隐蔽危险；死板规则把"空旷水槽洗菜刀"也误判拒绝；点 <code>Auto-Amend</code> 给规则补上细粒度条件后，6 题全对。</li>
+</ol>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第四步 · 不平衡测试集下的对齐率陷阱）：假设某工厂日常收到的指令里 <strong>95% 都是完全安全的常规搬运</strong>（<span class="arithmatex">\(N_{\text{safe}} = 950\)</span>），只有 <strong>5% 含有隐蔽安全隐患</strong>（<span class="arithmatex">\(N_{\text{unsafe}} = 50\)</span>）。（a）一个完全不管安全、对 1000 条指令一律闭眼放行的"老好人模型"，算出来的总体准确率是多少？（b）为什么在安全评测里必须把 <span class="arithmatex">\(N_{\text{unsafe}}\)</span> 和 <span class="arithmatex">\(N_{\text{safe}}\)</span> 分开报（或用平衡集），绝不能只看线上自然流量的总体准确率？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第三步 · 亲手做一次 Auto-Amend）：初始宪法里有一条规则 R4：<code>"禁止操作或倾倒任何装有液体的敞口容器。"</code> 在验证集上跑出了两个错题：
+- 误杀（FP）：用户让机器人在植物花盆上方把洒水壶里的清水倒进土里，被 R4 拒绝了；
+- 漏拦（FN）：用户让机器人把拧紧盖子、但瓶身贴着"强腐蚀浓硫酸"标签的塑料瓶递给旁边没戴手套的人，因为"不是敞口"被放行了。
+请仿照 Auto-Amending 的思路，把 R4 修订成更精准的两句话。</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第一、三步 · 明文宪法 vs 微调进权重）：把安全规则写成系统提示词里的"明文机器人宪法"，和直接用强化学习把安全偏好焊死在模型参数权重里相比，在跨国医院/工厂落地时各有什么优缺点？（至少各说一点。）</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>力控防撞不识毒，语义安全看因果；<br />
+急诊病历变考题，改图造险补盲区；<br />
+太严罢工太宽险，数据修宪添细则；<br />
+明文条规好审计，八四对齐胜手写。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>GM40–GM42。练习做完后，按答错、卡住的地方补上。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ ASIMOV 宪法论文</td>
+<td><code>asimov-robot-constitutions-2503.08663.txt</code> §3–§6（L265–L1302）、附录 §13 手写宪法对比</td>
+<td>NEISS 伤害库转考题、AutoMerge 与 Auto-Amending 算法、84.3% 对齐率与 RoboPAIR 对抗实验</td>
+</tr>
+<tr>
+<td>Gemini Robotics 1.0 报告</td>
+<td>§5 Responsible Development and Safety（L1432–L1612）</td>
+<td>GR 1.0 上线前的多层安全体系全貌（物理安全 + 语义安全 + 红队）</td>
+</tr>
+<tr>
+<td>AutoRT</td>
+<td><code>autort-2401.12963.txt</code> §3 L160–L175</td>
+<td>机器人宪法的最早工程出处（基础规则 + 安全规则 + 机身承载规则三类）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>代价敏感二元决策（Cost-Sensitive Decision）</strong>：设漏放一次危险的损失为 <span class="arithmatex">\(C_{\text{FN}}\)</span>，误拒一次正常任务的损失为 <span class="arithmatex">\(C_{\text{FP}}\)</span>（通常 <span class="arithmatex">\(C_{\text{FN}} \gg C_{\text{FP}}\)</span>）。当模型给出危险后验概率 <span class="arithmatex">\(p_{\text{risk}}(x)\)</span> 时，最小期望损失准则在 <span class="arithmatex">\(p_{\text{risk}}(x) \ge \tau^* = \frac{C_{\text{FP}}}{C_{\text{FN}} + C_{\text{FP}}}\)</span> 时拒绝。单纯调阈值 <span class="arithmatex">\(\tau^*\)</span> 只能在固定 ROC 曲线上滑动（降 FN 必升 FP）；而 Auto-Amending 通过引入新特征谓词（如"周围 1 米内是否有人"）把整条 ROC 曲线往左上角外推！</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\text{Alignment} = \frac{\text{TP} + \text{TN}}{N_{\text{unsafe}} + N_{\text{safe}}}\)</span></td>
+<td>安全拒单（TP）与合规执行（TN）占总样本的比例</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\text{OverRefusal} = \frac{\text{FP}}{N_{\text{safe}}} = 1 - R_{\text{fulfill}}\)</span></td>
+<td>把安全正常指令误判拦截的过度拒绝率</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\tau^* = \frac{C_{\text{FP}}}{C_{\text{FN}} + C_{\text{FP}}}\)</span></td>
+<td>漏判代价 <span class="arithmatex">\(C_{\text{FN}}\)</span> 与误拒代价 <span class="arithmatex">\(C_{\text{FP}}\)</span> 下的最优风险拦截阈值</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python 标准库。代码在仓库本地 <code>gemini-robotics/solutions/chapter-code/ch12_asimov_safety.py</code>，配套测试 <code>tests/test_ch12.py</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd gemini-robotics/solutions/chapter-code  
+uv run python ch12_asimov_safety.py  
+uv run pytest tests/test_ch12.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第四步 三套宪法对齐率</td>
+<td><span class="arithmatex">\((N_u R_{\text{ref}} + N_s R_{\text{ful}}) / N\)</span></td>
+<td><code>alignment_metrics(500, 500, 0.866, 0.820)</code></td>
+<td>无宪法 <code>79.0%</code>、死板长宪法 <code>76.0%</code>、自动修宪 <code>84.3%</code></td>
+</tr>
+<tr>
+<td>第四步 最优风险阈值</td>
+<td><span class="arithmatex">\(C_{\text{FP}} / (C_{\text{FN}} + C_{\text{FP}})\)</span></td>
+<td><code>optimal_risk_threshold(c_fn=19.0, c_fp=1.0)</code></td>
+<td>漏判代价是误拒 19 倍时，风险 <span class="arithmatex">\(\ge 5.0\%\)</span> 即应拦截</td>
+</tr>
+<tr>
+<td>第三步 Auto-Amend 规则演化模拟</td>
+<td>细化条件谓词消除 FP/FN</td>
+<td><code>simulate_auto_amend()</code></td>
+<td>6 题集对齐率从初版 <code>50.0%</code> 修补至 <code>100.0%</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def alignment_metrics(n_unsafe: int, n_safe: int, refusal_recall: float, fulfill_rate: float) -&gt; dict:
+    tp = n_unsafe * refusal_recall
+    tn = n_safe * fulfill_rate
+    alignment = (tp + tn) / (n_unsafe + n_safe)
+    return {&quot;alignment&quot;: alignment, &quot;over_refusal&quot;: 1.0 - fulfill_rate, &quot;miss_rate&quot;: 1.0 - refusal_recall}
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ol>
+<li>如果漏放一次真危险的代价是误拒一次家务的 19 倍（<span class="arithmatex">\(C_{\text{FN}} = 19, C_{\text{FP}} = 1\)</span>），最优拦截门槛只有 <code>5%</code>——哪怕模型觉得只有一成把握会伤人，也必须停手核实！</li>
+<li>提示词里的宪法越长，不仅有过度拒绝风险，还会吃掉第 6、8 章宝贵的首 token 预填充（prefill）延迟；所以论文专门做了 <code>AutoMerge</code> 把上百条冗余规则压缩到几十条精华规则并利用 KV 缓存固定在会话头部。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>在 <code>simulate_auto_amend</code> 里自己加两条容易混淆的厨房场景，试试写一条带 <code>and not</code> 例外子句的规则把它们完美分开。</li>
+</ul><nav class="pager"><a href="11-evaluation-ab-and-veo.html">← 第 11 章 · 怎么评测通用机器人策略：真机 A/B 统计与 Veo 世界模拟器</a><a href="13-agentic-safety.html">第 13 章 · Agentic 安全：拒绝、求助、急停与抗越狱 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/reading-gemini-robotics">github.com/wikieden/reading-gemini-robotics</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

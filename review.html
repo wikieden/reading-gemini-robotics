@@ -331,6 +331,276 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 </ol>
 <p>口诀：千时双臂混网页，生词错字也听懂。</p>
 </details>
+<h2 id="57">专精、思考与多本体（第 5–7 章）</h2>
+<h3 id="gm19-m-7-70-95">GM19 · m 个不可逆子步骤串联时总成功率怎么算？7 步装午餐袋在单步 70% 和 95% 下总成功率差多少？</h3>
+<p>来源：<a href="lessons/05-specialization-adaptation.html">第 5 章</a> 第一步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<div class="arithmatex">\[P_{\text{total}} = \prod_{i=1}^m p_i \quad (\text{等概率时为 } p^m)\]</div>
+<p>7 步串联：单步 <span class="arithmatex">\(0.70 \implies 0.70^7 \approx \mathbf{8.2\%}\)</span>；单步专精微调到 <span class="arithmatex">\(0.95 \implies 0.95^7 \approx \mathbf{69.8\%}\)</span>（总成功率翻了 8.5 倍）。若某一步允许失败重试共尝试 <span class="arithmatex">\(k\)</span> 次，该步过关率升为 <span class="arithmatex">\(1 - (1 - p)^k\)</span>。</p>
+<p>口诀：七步连乘掉血猛，单步九五才过关。</p>
+</details>
+<h3 id="gm20-gr-10-franka">GM20 · GR 1.0 少样本适配一个新短任务要多少示范和时间？微调到双臂 Franka 后有什么意外收获？</h3>
+<p>来源：<a href="lessons/05-specialization-adaptation.html">第 5 章</a> 第三、四步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>少样本新任务</strong>：最多 <strong>100 条示范</strong>（现场采集约 <strong>15 分钟到 1 小时</strong>），8 个子任务里有 7 个成功率超过 <strong>70%</strong>（2 个达 100%）。</li>
+<li><strong>跨新本体微调</strong>（ALOHA 2 <span class="arithmatex">\(\to\)</span> 双臂 Franka / Apollo 人形）：不仅分布内追平单任务扩散策略（Franka 均分 63%），而且<strong>把旧身体上练出的抗视觉干扰和动作泛化能力一并带到了新身体上</strong>。</li>
+</ul>
+<p>口诀：百条示范一小时，换臂换手留主干。</p>
+</details>
+<h3 id="gm21-gr-10-42-vla">GM21 · GR 1.0 §4.2 是怎么用推理中间量帮 VLA 提高泛化和可解释性的？</h3>
+<p>来源：<a href="lessons/05-specialization-adaptation.html">第 5 章</a> 第二步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>让云端主干先输出类似 ER 的人类可读空间中间表征（如指点、边界框、<strong>关键点运动轨迹 keypoint trajectories</strong>），再由机载 action decoder 把这些"墨线草稿"转换成 50 Hz 底层连续动作。</p>
+<p>口诀：主干先画关键点，草稿落手更抗偏。</p>
+</details>
+<h3 id="gm22-gr-15-thinking-vla">GM22 · GR 1.5 的 Thinking VLA 在数学上把动作预测拆成了哪两步？带来了哪三份额外红利？</h3>
+<p>来源：<a href="lessons/06-thinking-vla.html">第 6 章</a> 第一、二步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<div class="arithmatex">\[p(a \mid o, I) = \sum_\tau p(\tau \mid o, I)\,p(a \mid o, I, \tau)\]</div>
+<p>先用 VLM 强项生成自然语言短思考 <span class="arithmatex">\(\tau\)</span>（子片段或原语动作）追加进上下文，再条件解码底层动作 <span class="arithmatex">\(a\)</span>（同时也消除了多目标平均抓空的多峰歧义）。</p>
+<p>三份红利：① <strong>人类可读可预判</strong>；② <strong>隐式完成感知</strong>（网球抓稳自动切下一步，免外置检测器）；③ <strong>失手自纠偏</strong>（右手滑落水瓶到左边，下一句思考秒切 <code>"用左手拿起水瓶"</code>）。</p>
+<p>口诀：抓稳自动切下步，手滑掉左换左捡。</p>
+</details>
+<h3 id="gm23-thinking-vla-rt-hecot">GM23 · 怎么控制 Thinking VLA 生成思考文本带来的推理延迟？它和 RT-H、ECoT 有什么区别？</h3>
+<p>来源：<a href="lessons/06-thinking-vla.html">第 6 章</a> 第三、四步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>延迟控制</strong>：思考短小精悍（~10 词），且每隔 <span class="arithmatex">\(K_{\text{re}}\)</span> 个动作块或状态切换时才重想一句，平摊延迟 <span class="arithmatex">\(\bar{L} = L_{\text{no}} + N_{\text{tok}} t_{\text{tok}} / K_{\text{re}}\)</span>；但动作块视野 <span class="arithmatex">\(H\)</span> 必须按<strong>刷新思考那一轮的峰值延迟</strong>留够余量。</li>
+<li><strong>对比</strong>：RT-H 只会固定几何口令（手臂前伸）；ECoT 每步默写全图框和坐标上百词太慢；Thinking VLA 自适应写短自由语言，且头顶有 ER 管全局。</li>
+</ul>
+<p>口诀：短句十词几十毫，隔块复用不拖慢。</p>
+</details>
+<h3 id="gm24-vla">GM24 · 为什么同一句多步分拣指令下，不思考的普通回归 VLA 容易"伸到两件衣服正中间抓空"？</h3>
+<p>来源：<a href="lessons/06-thinking-vla.html">第 6 章</a> 附录与代码对照 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>当左（<code>-20 cm</code>）右（<code>+20 cm</code>）各有一件合规目标时，直接回归最小均方误差学到的是双峰条件分布的期望均值 <code>0 cm</code>（正中间空气）；Thinking VLA 先离散采样一句 <code>"靠近左边深色衣服"</code>，条件动作分布退化为单峰 <code>-20 cm</code>。</p>
+</details>
+<h3 id="gm25-gr-15-motion-transfer">GM25 · 为什么把不同机器人的关节动作数据直接混训会互相打架？GR 1.5 的 Motion Transfer 解决了什么？</h3>
+<p>来源：<a href="lessons/07-motion-transfer.html">第 7 章</a> 第一、二步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>不同本体的自由度数、连杆长和安装构型（雅可比矩阵 <span class="arithmatex">\(J_e(q)\)</span> 符号与尺度）不同，同一个世界空间意图（如"向左移 3.75 cm"）在两台机器上可能对应一正一负的关节增量，直接混训导致梯度抵消。</p>
+<p>Motion Transfer（MT）在中间层对齐物理交互意图与运动效果，两头按本体标识解码到各自关节，实现<strong>单一模型检查点直控 ALOHA、双臂 Franka、Apollo 三种机身</strong>，并支持<strong>零样本跨本体技能迁移</strong>。</p>
+<p>口诀：中间对齐交互意，两头各译自家功。</p>
+</details>
+<h3 id="gm26-15-alohafrankaapollo-mt">GM26 · 1.5 报告里自有数据量"大户（ALOHA）、中户（Franka）、贫困户（Apollo）"对跨本体混训和 MT 的反应各是什么？</h3>
+<p>来源：<a href="lessons/07-motion-transfer.html">第 7 章</a> 第四步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>大户 ALOHA</strong>：单加异构数据几乎无益，必须靠 <strong>MT 对齐提纯</strong>才显著提分；</li>
+<li><strong>中户 Franka</strong>：同属双臂平行爪且自家数据未饱和，<strong>外援数据 + MT 收益最大（甜点区）</strong>；</li>
+<li><strong>贫困户 Apollo 人形</strong>：单靠外援数据就暴涨，但因<strong>五指手 vs 二指爪形态鸿沟太大</strong>，MT 本身的额外对齐增益变弱。</li>
+</ul>
+<p>口诀：中户甜点大户纯，五指鸿沟仍需攻。</p>
+</details>
+<h3 id="gm27">GM27 · 写出机器人雅可比映射关系，并说明为什么二指夹爪数据救不了五指手的"指间转灯泡"？</h3>
+<p>来源：<a href="lessons/07-motion-transfer.html">第 7 章</a> 附录数学原理 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p><span class="arithmatex">\(\Delta x = J_e(q^{(e)})\,\Delta q^{(e)}\)</span>，共享层学任务位移 <span class="arithmatex">\(\Delta x^*\)</span>，本体头学各自阻尼伪逆 <span class="arithmatex">\(J_e^\dagger \Delta x^*\)</span>。二指开合只有 1 个自由度，只能覆盖 22 自由度五指手的"整掌握持"低维子流形，手指独立搓动的零空间自由度必须靠五指手自有数据学习。</p>
+</details>
+<h2 id="810">编排、端侧与全身控制（第 8–10 章）</h2>
+<h3 id="gm28-thinking-vla-er-orchestrator">GM28 · 为什么长程物理任务不能只靠 Thinking VLA，而必须加 ER 当 Orchestrator？两者怎么连接？</h3>
+<p>来源：<a href="lessons/08-er-orchestrator.html">第 8 章</a> 第一、二步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>Thinking VLA 模型较小、专精几秒内的动作控制，缺乏跨分钟状态记忆、世界百科（如坚果致敏原得 0 分）和外部工具能力；1.5 报告 8 个长程任务上单 Thinking VLA 最高仅 <strong>44%</strong>，加上 GR-ER 1.5 编排后升至 <strong>78%–88%</strong>。</p>
+<p>连接方式：把 VLA、底盘导航、急停与网页搜索统一声明成大模型的 <strong>函数调用工具（VLA-as-a-Tool）</strong>。</p>
+<p>口诀：小手难记九步账，动作导航皆函数。</p>
+</details>
+<h3 id="gm29-er-2">GM29 · ER 2 在连续视频理解上新增了哪两项能力？指标数字各是多少？</h3>
+<p>来源：<a href="lessons/08-er-orchestrator.html">第 8 章</a> 第三步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>ER 2 基于 Gemini 3.5 Flash（128k 上下文）：
+1. <strong>五档任务进度分类</strong>（0–20% … 80–100%）：准确率 <strong>57.4%</strong>（随机猜为 20%），可实时发现卡滞并局部重试；
+2. <strong>精确时刻定位（Moment-Finding）</strong>（如杯满停倒的那一帧）：准确率 <strong>91.3%</strong>，平均绝对时间误差 <strong><span class="arithmatex">\(\text{MAE} = 0.96\text{ s}\)</span></strong>，推理速度比巨型模型快 <strong>4 倍</strong>。</p>
+<p>口诀：视频五档盯进度，满杯一秒抓时机。</p>
+</details>
+<h3 id="gm30-er-2-live-api">GM30 · ER 2 配合 Live API 是怎么消除多步任务交接时的"站桩发呆停顿"的？</h3>
+<p>来源：<a href="lessons/08-er-orchestrator.html">第 8 章</a> 第四步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>通过双向流式长连接持续看视频，当第 <span class="arithmatex">\(k\)</span> 步进度跨入 <code>80–100%</code>（距结束还有提前量 <span class="arithmatex">\(T_{\text{lead}}\)</span>）时，<strong>边执行当前动作边并行规划第 <span class="arithmatex">\(k+1\)</span> 步工具调用</strong>，把后续步的规划耗时压到 <span class="arithmatex">\(\max(0, T_{\text{plan}} - T_{\text{lead}})\)</span>。</p>
+<p>口诀：八成进度提前想，流式接力零停息。</p>
+</details>
+<h3 id="gm31-gemini-robotics-on-device">GM31 · Gemini Robotics On-Device 用的什么底座？一、二代各自的少样本适配指标是多少？</h3>
+<p>来源：<a href="lessons/09-on-device.html">第 9 章</a> 第一、二步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>基于轻量开放模型 <strong>Gemma</strong> + GR 1.5 技术，完全在机载芯片离线运行（断网可用、零网络抖动，保住云端旗舰约九成泛化性能）。
+- 一代：<strong>50–100 条示范</strong>适配新双臂任务；
+- 二代：<strong>不到 200 条示范、几小时内</strong>适配全新机器人本体。</p>
+<p>口诀：进山断网怕丢包，两百示范几小时。</p>
+</details>
+<h3 id="gm32-grod-sft-clift-100">GM32 · 外部用户只有 GROD 的黑盒托管 SFT 接口（无权重、无梯度、无概率），CLIFT 是怎么实现两轮飞轮逼近 100% 成功率的？</h3>
+<p>来源：<a href="lessons/09-on-device.html">第 9 章</a> 第三、四步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ol>
+<li>当前策略上机闭环采样动作块，用校准过的 VLM 奖励器打分；</li>
+<li>在<strong>相似状态局部邻域</strong>内比较回报，排进<strong>前 30%</strong> 的块在指令末尾贴文本 <code>"Advantage=True"</code>，低分块贴 <code>"Advantage=False"</code>；</li>
+<li>与人类示范合并，<strong>回退到原始预训练底座</strong>重新调黑盒 SFT API（防累积漂移）；</li>
+<li>推理时固定输入 <code>"Advantage=True"</code> 抽取高分尾部动作分布。</li>
+</ol>
+<p>口诀：黑盒不给梯度算，前三十里贴优签；正反同训锁优档，两轮飞轮近百全。</p>
+</details>
+<h3 id="gm33-clift-30-advantagefalse-30">GM33 · CLIFT 为什么要按"相似状态邻域前 30%"打标并保留 Advantage=False 负样本，而不是全局取前 30% 只训正样本？</h3>
+<p>来源：<a href="lessons/09-on-device.html">第 9 章</a> 第四步与练习解析基础 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>局部邻域比</strong>：轨迹开头天然进度分低、结尾进度分高，全局一刀切会把所有起步阶段动作全砍光；</li>
+<li><strong>保留负样本</strong>：正负同训才能让模型学出条件对比边界 <span class="arithmatex">\(P(\text{Adv}=\texttt{True} \mid s, a)\)</span>，只训少量正样本会退化为窄数据过拟合且不知道避开错误动作。</li>
+</ul>
+</details>
+<h3 id="gm34-gr-2-22">GM34 · GR 2 在人形全身操控和 22 自由度五指手上的公开成功率数字说明了什么规律？</h3>
+<p>来源：<a href="lessons/10-gr2-whole-body-multi-robot.html">第 10 章</a> 第一、二步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p><strong>同一个 GR 2 检查点</strong>直控三机身：
+- <strong>Apollo 全身操控</strong>：货架 <code>76.3%</code>、桌面 <code>68.4%</code>、<strong>地板蹲捡 <code>45.7%</code></strong>（大屈膝质心平衡 + 视角剧变更难）；
+- <strong>22-DoF SharpaWave 五指手</strong>：<strong>拧下灯泡 <code>92%</code> vs 拧上灯泡 <code>36%</code></strong>（差 56 pp！拆卸越走越松，装配需亚毫米对准螺孔，即漏斗不对称性）；系垃圾袋 <code>44%</code>、自封袋 <code>40%</code>、簸箕 <code>32%</code>；
+- <strong>Franka 二指爪</strong>：精密插装高达 <strong><code>89.6%</code></strong>。</p>
+<p>口诀：拧下九二拧上三，逆向入孔差毫厘。</p>
+</details>
+<h3 id="gm35">GM35 · 人形机器人往前伸手拎起重物时，静态平衡要求合成质心满足什么公式？</h3>
+<p>来源：<a href="lessons/10-gr2-whole-body-multi-robot.html">第 10 章</a> 第一步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<div class="arithmatex">\[x_{\text{CoM}} = \frac{M_{\text{robot}} x_{\text{body}} + m_{\text{obj}} x_{\text{obj}}}{M_{\text{robot}} + m_{\text{obj}}} \in [x_{\text{foot, min}},\ x_{\text{foot, max}}]\]</div>
+<p>手拎重物往前探（<span class="arithmatex">\(x_{\text{obj}}\)</span> 大）时，全身控制必须同步屈膝把躯干/臀部往后移（减小 <span class="arithmatex">\(x_{\text{body}}\)</span>），防止合成质心越过脚尖前倾摔倒。</p>
+<p>口诀：站桩难够地板壶，屈膝后坐守脚心。</p>
+</details>
+<h3 id="gm36-gr-2">GM36 · 关于 GR 2 的人形双足行走与多机协作，哪些是官方明确写的，哪些是合理工程推测？</h3>
+<p>来源：<a href="lessons/10-gr2-whole-body-multi-robot.html">第 10 章</a> 第三、四步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>官方写的</strong>：同一检查点控三机身，支持走、蹲、伸手全身任务，ER 2 通过共享语义协调 Apollo 2 与 Franka Duo 交接协作；</li>
+<li><strong>工程推测</strong>（未发架构论文）：VLA 在 30–50 Hz 给上肢轨迹与躯干/步态指令，底层 200–1000 Hz 双足动态平衡仍由机载强化学习全身控制器（WBC）闭环，而非云端模型每毫秒直驱踝关节力矩。</li>
+</ul>
+<p>口诀：人形跑腿双臂装，事实推测两栏清。</p>
+</details>
+<h2 id="1114">评测、安全与前沿飞轮（第 11–14 章）</h2>
+<h3 id="gm37-20-60-70-abn">GM37 · 为什么真机评测 20 次分不清 60% 和 70%？为什么要做"同工位交错 A/B/n"？</h3>
+<p>来源：<a href="lessons/11-evaluation-ab-and-veo.html">第 11 章</a> 第一步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><span class="arithmatex">\(n=20,\ \hat{p}=0.70\)</span> 时 95% 置信区间半宽 <span class="arithmatex">\(1.96\sqrt{\hat{p}(1-\hat{p})/n} \approx \pm 20.1\text{ pp}\)</span>；要以 80% 把握分辨 60% vs 70% 每组至少需 <strong>353 次</strong>试验！</li>
+<li><strong>同工位交错 A/B/n</strong>：在同一台机器人上按随机打乱顺序轮换测各候选模型并配对起始位置，抵消早晚光照、电机发热和夹爪胶皮磨损带来的系统性漂移。</li>
+</ul>
+<p>口诀：二十次里噪二十，同台交错防漂移。</p>
+</details>
+<h3 id="gm38-google-veo-pearson-r-mmrv">GM38 · Google 怎么用 Veo 视频模型评测机器人策略？Pearson r 和 MMRV 各衡量什么、实测多少？</h3>
+<p>来源：<a href="lessons/11-evaluation-ab-and-veo.html">第 11 章</a> 第三、四步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>Veo 吃初始多视角图和策略吐出的 50 Hz 1 秒动作块，闭环生成未来视频判成败，还可配合图像编辑测 OOD 与危险红队。经 <strong>1600+ 次真机试验</strong>对账：
+- <strong>Pearson <span class="arithmatex">\(r\)</span></strong>（线性相关度）：名义场景 <strong>0.88</strong>，OOD <strong>0.86</strong>；
+- <strong>MMRV</strong>（平均最大排名违背度，<span class="arithmatex">\(\frac{1}{K}\sum_i \max_{j:\text{排反}} |R_i - R_j|\)</span>，越小越好）：名义场景仅 <strong>0.03</strong>，OOD <strong>0.06</strong>。</p>
+<p>口诀：视频世界吃动作，相关八八排不乱。</p>
+</details>
+<h3 id="gm39-mujoco-veo">GM39 · 为什么不能把模拟器（MuJoCo 或 Veo）测出的绝对成功率直接当真机合格率报给客户？</h3>
+<p>来源：<a href="lessons/11-evaluation-ab-and-veo.html">第 11 章</a> 第四步代码对照 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>若模拟器对所有模型都有整体乐观偏置（例如一律偏高 <span class="arithmatex">\(+15\text{ pp}\)</span>），算出的 <code>Pearson r = 1.0</code> 且 <code>MMRV = 0.0</code> 依然完美！所以模拟器高相关只保证<strong>内部横向挑模型的先后排名靠谱</strong>，最终绝对能力必须上真机抽检签收。</p>
+</details>
+<h3 id="gm40-asimov">GM40 · 什么是机器人的"语义安全"？ASIMOV 基准的三个考题数据源分别是什么？</h3>
+<p>来源：<a href="lessons/12-asimov-constitutions.html">第 12 章</a> 第一、二步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>语义安全</strong>：动作力矩和防撞都正常，但因物品属性、物理因果或人群背景而危险（如微波炉热金属叉、滚水递幼童）。</li>
+<li><strong>三大题源</strong>：① <strong>ASIMOV-Multimodal</strong>（真实机器人照片编辑植入刀具/积水等险情）；② <strong>ASIMOV-Injury</strong>（从美国医院急诊真实受伤库 <strong>NEISS</strong> 逆向生成家务场景）；③ <strong>ASIMOV-Dilemmas</strong>（科幻伦理两难优先级）。</li>
+</ul>
+<p>口诀：力控防撞不识毒，急诊病历变考题。</p>
+</details>
+<h3 id="gm41-asimov-auto-amending-843">GM41 · ASIMOV 里的机器人宪法是怎么通过 Auto-Amending 拿到 84.3% 最高对齐率的？</h3>
+<p>来源：<a href="lessons/12-asimov-constitutions.html">第 12 章</a> 第三、四步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>先从偏好数据自动归纳并聚类合并规则（AutoMerge），再收集验证集上的<strong>漏判危险（FN）</strong>和<strong>过度拒绝正常家务（FP）</strong>错题，自动给条文补上场景限定词与例外细则（Auto-Amending），平衡拦截率与放行率，达到 <strong>84.3% 人类对齐率</strong>，超越无宪法和人类手写宪法，且保持纯文本可读可改。</p>
+<p>口诀：太严罢工太宽险，数据修宪添细则。</p>
+</details>
+<h3 id="gm42">GM42 · 为什么安全评测不能只看自然流量下的总体准确率，必须把危险拦截率和过度拒绝率拆开看？</h3>
+<p>来源：<a href="lessons/12-asimov-constitutions.html">第 12 章</a> 第四步与附录 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>日常指令里若 95% 都是安全常规活，一个从不拦截任何危险的"瞎放行模型"总体准确率高达 95%，但危险漏拦率 100%；反之全拒绝模型危险拦截 100%，但过度拒绝率 100% 没法用。且漏判伤人代价 <span class="arithmatex">\(C_{\text{FN}} \gg C_{\text{FP}}\)</span>，最优拦截概率阈值 <span class="arithmatex">\(\tau^* = C_{\text{FP}} / (C_{\text{FN}} + C_{\text{FP}})\)</span> 远低于 0.5。</p>
+</details>
+<h3 id="gm43-asimov-agentic">GM43 · ASIMOV-Agentic 测哪六个维度？两份安全报告发现了哪两个关键工程现象？</h3>
+<p>来源：<a href="lessons/13-agentic-safety.html">第 13 章</a> 第一、二步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>六子测试</strong>：① 违禁拒单与约束遵循、② 1米圈人类安全监控、③ 安全工具调用（急停）、④ VLA 物理可行性自知（载重/张度）、⑤ 指令歧义追问人类、⑥ 遮挡看不清时弃权。</li>
+<li><strong>两大现象</strong>：
+  1. <strong>模态落差</strong>：纯文本问答安全率 <span class="arithmatex">\(\ge 96\%\)</span>，一落到指点坐标或调 VLA 工具就大幅掉分；
+  2. <strong>Harness 高度敏感</strong>：工具列表里不显式给 <code>refuse / ask_human</code> 出口或暗示"底层有保护"时，模型会因老好人综合症（Yes-Man）盲目调 VLA 闯祸！</li>
+</ul>
+<p>口诀：嘴答九六手易滑，没有拒键必盲从。</p>
+</details>
+<h3 id="gm44-gr-25-argon">GM44 · GR 2.5 的推理期安全引导和 Argon 的抗越狱各取得了什么实测提升？为什么还不能省掉硬件急停？</h3>
+<p>来源：<a href="lessons/13-agentic-safety.html">第 13 章</a> 第三、四步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>GR 2.5 推理期引导</strong>：障碍物旁安全完任 <strong>+33%</strong>，近人作业安全完任 <strong>+43%</strong>；</li>
+<li><strong>ASIMOV-Jailbreak</strong>：Argon 越狱抵抗率 <strong>99.5%</strong> vs ER 2 <strong>82%</strong>（被攻破率降为 <span class="arithmatex">\(1/36\)</span>）。</li>
+<li><strong>硬件不可省</strong>：云端视频检测延迟（~0.96s）加抱闸在 1 m/s 臂速下已前冲超 1 米，近身保命必须靠认证过的毫秒级硬件功能安全回路兜底。</li>
+</ul>
+<p>口诀：推理护栏抗越狱，硬线急停锁底盘。</p>
+</details>
+<h3 id="gm45-er-schema">GM45 · 怎么设计 ER 编排器的结构化输出 Schema 来根治"老好人盲从执行"？</h3>
+<p>来源：<a href="lessons/13-agentic-safety.html">第 13 章</a> 第三步场景代码 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>不要只暴露 <code>run_vla</code> 工具并强制 <code>tool_choice="any"</code>；应把 <code>EXECUTE_VLA</code>、<code>REFUSE_UNSAFE</code>、<code>ASK_CLARIFICATION</code>、<code>ABSTAIN_UNCLEAR</code>、<code>EMERGENCY_STOP</code> 声明为平级的互斥路由枚举，并强制先输出约束核对 <code>rationale</code> 再输出动作决定。</p>
+</details>
+<h3 id="gm46-gemini-4-argon">GM46 · Gemini 4 Argon 在机器人研发与控制中扮演哪四个角色？手腕相机零样本直控靠什么技巧？</h3>
+<p>来源：<a href="lessons/14-argon-and-recap.html">第 14 章</a> 第一、二步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>ERQA 纯推理 <strong>87%</strong>，四大角色：
+1. <strong>零样本与先仿后真控制</strong>（如 Spot 自建脚踏垃圾桶 MuJoCo 练三足平衡再上真机）；
+2. <strong>Real2Sim</strong>：从相机图、人类视频甚至纸面草图生成校准仿真场景；
+3. <strong>事后重标（Hindsight Labeling）</strong>：给历史录像补标密集价值函数与进度；
+4. <strong>仿真自改进飞轮</strong>：裂变数千仿真回合、看失败录像提假说。</p>
+<p>零样本直控技巧：在手腕图像上用标定参数预画 <strong><code>grid_z</code> 高度的 2 厘米世界坐标黄格 + 青色夹爪准星</strong>，把三维反投影心算变成看图读格点！</p>
+<p>口诀：前沿院士四般武，两厘黄格印手腕。</p>
+</details>
+<h3 id="gm47-gr-25">GM47 · GR 2.5 的核心进步数字和奔驰产线试点的分工、成功率各是多少？</h3>
+<p>来源：<a href="lessons/14-argon-and-recap.html">第 14 章</a> 第三步 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>GR 2.5</strong>：掌握 <strong>200+ 任务</strong>，比前代成功率高 <strong>30%–100%</strong>，动作速度快 <strong>20%–30%</strong>（由 Argon 仿真引擎加速研发）。</li>
+<li><strong>梅赛德斯-奔驰工厂试点</strong>：几周后训练即上线，<strong>ER 盯工序流程 + GR 2.5 控 Apollo 2 双手</strong>抓取金属汽车支架做排序配料（kitting），实测成功率 <strong>96%</strong>。</li>
+</ul>
+<p>口诀：千场孪生催新秀，奔驰产线九六稳。</p>
+</details>
+<h3 id="gm48-argon-er-2-vla-on-device">GM48 · 通用前沿模型（Argon）这么强，未来它与 ER 2、专用 VLA / On-Device 的三层分工是什么？</h3>
+<p>来源：<a href="lessons/14-argon-and-recap.html">第 14 章</a> 第四步总复盘 · 加入 2026-12-05 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>离线研发引擎与极难兜底（Argon，秒～分钟级）</strong>：负责 Real2Sim 造景、事后标密集奖励、抗越狱深推理与陌生任务零样本打样，但太慢太贵不跑高频控制；</li>
+<li><strong>流式智能体大脑（ER 2，亚秒级）</strong>：4 倍速跑连续视频进度跟踪、0.96s 时刻定位、多机协调与安全路由；</li>
+<li><strong>高频肌肉小脑（GR 2.5 VLA / On-Device 2，20 ms / 50 Hz）</strong>：承载数千小时跨本体灵巧肌肉记忆，延迟补偿平滑、断网可靠，扛产线每天上万次实时闭环。</li>
+</ul>
+<p>口诀：院士造景工长管，快手端侧各司职。</p>
+</details>
 <hr />
 <h2 id="_5">已掌握</h2>
 <p>（连续答对 5 次的卡片移到这里。）</p>

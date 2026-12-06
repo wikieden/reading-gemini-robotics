@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 9 章 · On-Device：断网本地跑与黑盒闭环微调 · 读懂 Gemini Robotics</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">读懂 Gemini Robotics</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html">讲义目录</a><a href="01-overview.html"><span class="n">1</span>全景：两个模型、八次发布</a><a href="02-google-lineage.html"><span class="n">2</span>前史：Google 机器人十年</a><a href="03-embodied-reasoning.html"><span class="n">3</span>具身推理（ER）：让大模型看懂物理世界</a><a href="04-gr1-vla-architecture.html"><span class="n">4</span>GR 1.0 VLA：云端大脑 + 本地小脑</a><a href="05-specialization-adaptation.html"><span class="n">5</span>专精与适配：长程灵巧、百条示范与跨新本体</a><a href="06-thinking-vla.html"><span class="n">6</span>先想再动：Thinking VLA</a><a href="07-motion-transfer.html"><span class="n">7</span>Motion Transfer：一个模型控制多种身体</a><a href="08-er-orchestrator.html"><span class="n">8</span>ER 当 Orchestrator：把 VLA 变成工具</a><a href="09-on-device.html" class="cur"><span class="n">9</span>On-Device：断网本地跑与黑盒闭环微调</a><a href="10-gr2-whole-body-multi-robot.html"><span class="n">10</span>GR 2：全身、22 自由度灵巧手与多机协作</a><a href="11-evaluation-ab-and-veo.html"><span class="n">11</span>怎么评测通用机器人策略：真机 A/B 统计与 Veo 世界模拟器</a><a href="12-asimov-constitutions.html"><span class="n">12</span>语义安全：ASIMOV 基准与机器人宪法</a><a href="13-agentic-safety.html"><span class="n">13</span>Agentic 安全：拒绝、求助、急停与抗越狱</a><a href="14-argon-and-recap.html"><span class="n">14</span>前沿模型进场与总复盘：Argon、GR 2.5 与专用模型的位置</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="9-on-device">第 9 章 · On-Device：断网本地跑与黑盒闭环微调</h1><div class="run"><a class="btn" href="../animations/09-clift-flywheel.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/reading-gemini-robotics/blob/main/code/notebooks/ch09_on_device.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch09_on_device.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/reading-gemini-robotics
+cd reading-gemini-robotics/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch09_on_device.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：云端 VLA 再强，要是机器人进了没有 Wi-Fi 的地下室、或者网络突然卡了半秒怎么办？Gemini Robotics On-Device 怎么靠 Gemma 小底座塞进机载芯片，做到断网照跑、几小时不到 200 条示范适配全新机器人？更绝的是，外部用户拿不到它的模型权重和梯度、只有一个托管微调接口，CLIFT 是怎么"隔着黑盒"给它做强化学习式自我进化的？<br />
+讲解日期：2026-12-05 · 上一章：<a href="../lessons/08-er-orchestrator.html">第 8 章 ER 当 Orchestrator：把 VLA 变成工具</a> · 下一章：<a href="../lessons/10-gr2-whole-body-multi-robot.html">第 10 章 GR 2：全身、灵巧手与多机协作</a><br />
+对应原文：On-Device 博客 <code>materials/text/articles/gr-on-device-blog.txt</code> L14–L82；On-Device 2 模型卡 <code>materials/text/reports/gr-on-device-2-model-card.txt</code> L20–L60 与 <code>gr-2-blog.txt</code> L30, L72–L78；外部生态论文 CLIFT <code>materials/text/papers/clift-on-device-humanoid-2607.29172.txt</code> 摘要 L28–L36、§1–§3 L95–L296、§4 Unitree G1 实验 L330–L360。<br />
+本章缩写：GROD = Gemini Robotics On-Device（Gemini 机器人端侧模型，CLIFT 论文缩写）；CLIFT = Closed-Loop Iterative Fine-Tuning（闭环 / 迭代 / 微调）；VRAM = Video Random Access Memory（显存）。其余缩写（VLA、SFT、SDK、OOD 等）见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>云端 vs 机载的硬账：断网可用、零网络抖动，用 Gemma 换掉云端大主干</td>
+</tr>
+<tr>
+<td>2</td>
+<td>On-Device 1 → 2：从 50–100 条学新活，到几小时、&lt;200 条示范上全新身体</td>
+</tr>
+<tr>
+<td>3</td>
+<td>黑盒难题：不给权重、不给梯度、不给概率，托管 SFT 接口怎么突破模仿上限？</td>
+</tr>
+<tr>
+<td>4</td>
+<td>CLIFT 飞轮揭秘：把奖励排名写成一句 <code>"Advantage=True"</code> 喂回黑盒，两轮逼近满分</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="on-device-2026-12-05">第一步：为什么要专门造一个 On-Device 小手——消除网络单点故障（2026-12-05）</h3>
+<p><strong>类比：随身离线词典 vs 在线大模型翻译。</strong> 出国进深山老林没信号时，手机里几百兆的离线词典虽然文采不如云端千亿大模型，但随叫随到、绝对不会转圈卡死。</p>
+<p>第 4 章的云边劈分架构把端到端平均延迟压到了 <span class="arithmatex">\(250\text{ ms}\)</span>，但工业与家庭真机部署还有两道绕不开的坎（<code>gr-on-device-blog.txt</code> L20）：
+1. <strong>断网与弱网环境</strong>：仓库角落、电梯间、户外观测点经常断网或丢包；云端平均延迟 <span class="arithmatex">\(250\text{ ms}\)</span> 不代表第 99 分位尾部延迟（P99 latency）也是 <span class="arithmatex">\(250\text{ ms}\)</span>——一旦 Wi-Fi 重传飙到 <span class="arithmatex">\(1.5\text{ s}\)</span>，再长的动作块也会断粮（端侧算力与延迟下限详见 <a href="https://wikieden.github.io/robot-edge-inference/lessons/01-robot-constraints.html">《机器人端侧推理》第 1 章 端侧约束</a> 与 <a href="https://wikieden.github.io/robot-edge-inference/lessons/03-lower-bounds.html">第 3 章 延迟与显存下限</a>）。
+2. <strong>数据隐私与驻场合规</strong>：医院、车企核心车间不允许摄像头实时画面出内网。</p>
+<p>为此，Google 在 2025 年 6 月推出 <strong>Gemini Robotics On-Device</strong>（简称 GROD），2026 年 7 月升级到 <strong>On-Device 2</strong>（<code>gr-on-device-2-model-card.txt</code> L21–L42）：</p>
+<ul>
+<li><strong>底座换血</strong>：不再用云端 TPU 才装得下的 Gemini 主干，而是建在 Google 的开放轻量模型 <strong>Gemma</strong> 之上，并吸收了 GR 1.5 的训练技术（模型卡 L40–L41）；</li>
+<li><strong>显存账算得过来</strong>：一个 2B–4B 量级的视觉语言底座做 FP16（2 字节/参数）或 INT4（0.5 字节/参数）量化后，模型权重显存仅需：</li>
+</ul>
+<p>$<span class="arithmatex">\(M_{\text{weights}} = N_{\text{params}} \times b_{\text{bytes}}\)</span>$</p>
+<p><strong>例子</strong>：以 3B 参数为例，FP16 仅占 <span class="arithmatex">\(3 \times 2 = \mathbf{6\text{ GB}}\)</span>，INT4 权重量化仅占 <span class="arithmatex">\(3 \times 0.5 = \mathbf{1.5\text{ GB}}\)</span>——一台机载 Jetson Thor / Orin 或背包里的一张消费级显卡就能整块吞下，推理延迟稳定在几十毫秒且<strong>标准差几乎为零</strong>！
+- <strong>性能保留率惊人</strong>（<code>gr-on-device-blog.txt</code> L40–L48）：在 9 个视觉、语义、动作泛化任务上，旗舰云端 GR 得分在 <code>0.60–0.75</code>，On-Device 紧咬在 <strong><code>0.52–0.74</code></strong>，把上一代最佳本地模型（<code>0.11–0.36</code>）甩开两倍以上！</p>
+<p><img alt="云端 VLA 与 On-Device 的能力—连接依赖权衡" src="../figures/09-ondevice-tradeoff.png" />
+<em>图 9-1 · 云端 VLA 拿最高开放世界上限，On-Device（Gemma 底座）在完全断网下保住九成以上灵巧与泛化实力</em></p>
+<p><strong>一句话</strong>：On-Device 用 Gemma 轻量底座换掉了对云端网络的依赖，损失一成泛化上限，换来断网可用和零网络抖动。</p>
+<h3 id="on-device-1-2-200-2026-12-05">第二步：On-Device 1 → 2——几小时、&lt; 200 条示范搬上全新身体（2026-12-05）</h3>
+<p>On-Device 还是<strong>整个 Gemini Robotics 家族里第一个开放给测试者做微调（fine-tuning）和 MuJoCo 物理仿真评测的 VLA</strong>（<code>gr-on-device-blog.txt</code> L22, L54）：</p>
+<ul>
+<li><strong>一代（2025-06）</strong>：配套发布 Gemini Robotics SDK，给 <strong>50–100 条示范</strong>就能快速适配新桌面双臂任务，也验证了微调到双臂 Franka 和 Apollo 人形；</li>
+<li><strong>二代（2026-07）</strong>：把跨本体适配速度又往前推了一大步——面对一台<strong>完全没见过的新机器人身体</strong>，只需要<strong>不到 200 条示范（<code>&lt; 200 demonstrations</code>）、在短短几个小时内</strong>就能完成适配上机（<code>gr-2-blog.txt</code> L30, L74）！</li>
+</ul>
+<h3 id="api-2026-12-05">第三步：黑盒 API 的天花板——只抄人类示范，为什么干不好高动态接触活？（2026-12-05）</h3>
+<p>这里藏着一个特别现实的工业痛点：即便申请到了 Trusted Tester，外部团队拿到的也不是开源 <code>.safetensors</code> 权重文件，而是一个<strong>受控托管的微调接口（Managed SFT API）</strong>——你只能上传 <code>(图像, 本体感觉, 文本指令) -&gt; 示范动作块</code> 数据包让官方后台微调，<strong>拿不到模型权重、拿不到梯度、连动作的对数似然概率 <span class="arithmatex">\(\log \pi(a \mid s)\)</span> 和内部 loss 都不暴露</strong>（CLIFT 论文 <code>clift-on-device-humanoid-2607.29172.txt</code> L28–L35）！</p>
+<p>当研究者把 GROD 通过这个托管 SFT 接口适配到一台真实的 <strong>Unitree G1 人形机器人</strong>（双臂 + 三指灵巧手，L146, L334, L358）去做高敏捷、强接触任务（如从碗架抽盘子叠放）时，发现了一个尴尬局面（L29–L31）：
+- 纯 SFT 出来的 GROD 虽然已经明显强于同示范训练的顶尖开源权重 VLA（如 <span class="arithmatex">\(\pi_{0.5}\)</span>，L29, L330），但离产线级稳定还有差距——一旦机器人自己跑偏了半厘米（协变量偏移 covariate shift），人类示范里没教过怎么救，成功率就卡住了；
+- 想上 PPO 或 GRPO 做真机强化学习（见 <a href="https://wikieden.github.io/robot-motion-rl/lessons/06-grpo-credit.html">《机器人运控与强化学习》第 6 章 GRPO 对照</a>）？<strong>门儿都没有——黑盒 API 根本算不了策略梯度 <span class="arithmatex">\(\nabla_\theta \log \pi_\theta(a \mid s)\)</span>！</strong></p>
+<p>不拆开黑盒（<code>"without opening the model box"</code>，L34–L35），怎么让策略从自己的真机成败经验里越练越强？</p>
+<h3 id="clift-2026-12-05">第四步：CLIFT 飞轮——把好坏标签伪装成一句文本指令喂回黑盒！（2026-12-05）</h3>
+<p>2026 年 7 月的 <strong>CLIFT</strong>（Closed-Loop Iterative Fine-Tuning，闭环迭代微调，<code>clift-on-device-humanoid-2607.29172.txt</code>）想出了一个四两拨千斤的妙招（与本仓库 《从工具到自我进化》第 9 章 真机自练 的优势条件化思想一脉相承）：</p>
+<p><strong>类比：不能改厨师的大脑神经元，但可以在菜单备注栏写"按金牌大厨水准做"还是"按学徒失手水准做"。</strong> 既然黑盒 SFT 接口唯一允许你自由改写的就是那句<strong>自然语言指令字符串</strong>，那就把动作块的"好坏评价"直接写成文字贴在指令末尾！</p>
+<p>每一轮飞轮（flywheel cycle <span class="arithmatex">\(k\)</span>）分四拍转起来（图 1 L46–L85，§3 L97–L100, L230–L295）：</p>
+<ol>
+<li><strong>上机自己跑（Rollout）</strong>：让当前策略 <span class="arithmatex">\(\pi_k\)</span> 在 Unitree G1 真机上闭环跑一批回合，收集自己产出的动作块轨迹；</li>
+<li><strong>VLM 密集打分 + 局部邻域算优势（Advantage）</strong>（L230, L280–L286）：训练一个校准过的 VLM 奖励模型 <span class="arithmatex">\(R_\theta\)</span> 给每一步打密集进度分；对每个动作块，只在<strong>状态相近的邻居集合 <span class="arithmatex">\(\mathcal{N}(s)\)</span></strong> 里比高低——如果它的回报排进局部邻居的<strong>前 <span class="arithmatex">\(q = 30\%\)</span></strong>（即大于第 <span class="arithmatex">\(70\)</span> 百分位数 <span class="arithmatex">\(Q_{0.70}\)</span>），就判为正优势，否则判为负优势：</li>
+</ol>
+<p>$<span class="arithmatex">\(\text{Adv}(s, a) = \begin{cases} \texttt{True}, &amp; \text{若 } G(s, a) \ge Q_{1 - q}\bigl(\{G(s', a') : s' \in \mathcal{N}(s)\}\bigr)\ \ (q = 0.30) \\ \texttt{False}, &amp; \text{其他} \end{cases}\)</span>$</p>
+<ol start="3">
+<li><strong>改写提示词喂回托管 SFT 接口</strong>（L50–L85）：
+   - 人类原始示范 + 排进前 30% 的好动作块：指令改成 <strong><code>"&lt;Task Prompt&gt;, Advantage=True"</code></strong>；
+   - 表现糟糕的坏动作块（也没有白扔！）：指令改成 <strong><code>"&lt;Task Prompt&gt;, Advantage=False"</code></strong>（让模型对比学会"什么叫错动作"，从而把对错边界拉开）；
+   - 把新旧数据合在一起，从预训练底座重新调一次黑盒 SFT API（防止多轮累积分布漂移，L289–L294）！</li>
+<li><strong>上机推理时锁定好标签</strong>：部署时永远给模型喂 <strong><code>"Stack the plate from the rack, Advantage=True"</code></strong>（L50–L51），等于按下了"只输出前 30% 顶尖发挥"的开关！</li>
+</ol>
+<p><strong>例子</strong>（手算一轮局部前 30% 筛选与纯度提升）：设在"抽盘子卡住"这个局部状态附近，当前策略跑出了 10 个动作块，得分分别是 <code>[12, 35, 40, 48, 52, 58, 63, 78, 85, 92]</code>（平均分只有 <span class="arithmatex">\(56.3\)</span> 分）：
+- 前 <span class="arithmatex">\(30\%\)</span> 就是最高的 3 个块：<code>[78, 85, 92]</code>（阈值 <span class="arithmatex">\(\ge 78\)</span>），全部打上 <code>"Advantage=True"</code>，这组正样本的平均分高达 <strong>85.0 分</strong>！
+- 其余 7 个低分块打上 <code>"Advantage=False"</code> 当反面教材。
+- 在 Unitree G1 的三个高难接触任务上，仅仅转了 <strong>2 轮飞轮（two flywheel cycles）</strong>，CLIFT 就把 GROD 的成功率推到了<strong>接近 100%</strong>，甚至涌现出了人类示范里从没教过的灵巧补救动作（L34, L161–L163）！</p>
+<p><strong>场景代码</strong>（CLIFT 把真机轨迹转成黑盒 SFT API 训练样本的核心几行）：</p>
+<pre><code class="language-python">def build_clift_sft_records(rollout_chunks: list[dict], top_ratio: float = 0.30) -&gt; list[dict]:
+    &quot;&quot;&quot;按回报分位数给闭环轨迹块贴上 Advantage=True/False 文本后缀，喂给黑盒 SFT API。&quot;&quot;&quot;
+    scores = sorted(c[&quot;return&quot;] for c in rollout_chunks)
+    cutoff_idx = max(0, min(len(scores) - 1, int(len(scores) * (1.0 - top_ratio))))
+    threshold = scores[cutoff_idx]                      # 前 30% 的分数线
+    sft_dataset = []
+    for c in rollout_chunks:
+        adv_flag = &quot;True&quot; if c[&quot;return&quot;] &gt;= threshold else &quot;False&quot;
+        sft_dataset.append({
+            &quot;image&quot;: c[&quot;image&quot;],
+            &quot;proprio&quot;: c[&quot;proprio&quot;],
+            &quot;prompt&quot;: f'{c[&quot;task&quot;]}, Advantage={adv_flag}',  # 唯一改动：往文本提示词里塞标签！
+            &quot;action_chunk&quot;: c[&quot;action_chunk&quot;],
+        })
+    return sft_dataset
+</code></pre>
+<p><img alt="CLIFT 黑盒闭环迭代微调飞轮示意图" src="../figures/09-clift-flywheel.png" />
+<em>图 9-2 · 不碰权重与梯度：CLIFT 用局部前 30% 回报筛选给轨迹块贴上 <code>Advantage=True/False</code> 文本标签，借托管 SFT 接口两轮飞轮逼近 100% 成功率</em></p>
+<h3 id="clift">动画演示：CLIFT 两轮飞轮如何隔着黑盒把分布推向高分端</h3>
+<p><img alt="CLIFT 闭环迭代飞轮动画" src="../animations/09-clift-flywheel.gif" /></p>
+<p>可交互版：<a href="../animations/09-clift-flywheel.html">animations/09-clift-flywheel.html</a>（一轮轮点过"纯人类 SFT → 第 1 轮飞轮 → 第 2 轮飞轮"，可调筛选比例 <span class="arithmatex">\(q \in [10\%, 60\%]\)</span>，看轨迹回报分布怎么向右浓缩并跨过成功线）</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>第 0 轮（纯人类 SFT）：真机闭环跑出来的 20 个动作块得分有高有低，一半掉在及格线（70 分）以下。</li>
+<li>标绿的是排进前 <span class="arithmatex">\(q = 30\%\)</span>、被打上 <code>Advantage=True</code> 的优等生块；标红的是打上 <code>Advantage=False</code> 的反面块。</li>
+<li>进入第 1、第 2 轮飞轮并条件化输入 <code>Advantage=True</code> 后，采样分布紧贴着上一轮的前 30% 高分区右移，两轮后几乎全员过线。</li>
+</ol>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步 · 机载显存与带宽账）：一台人形机器人的机载边缘芯片总共享内存是 <span class="arithmatex">\(16\text{ GB}\)</span>，其中操作系统、相机驱动、局部地图与安全监控常驻占掉 <span class="arithmatex">\(6\text{ GB}\)</span>，推理时的视觉特征缓存与激活值占 <span class="arithmatex">\(2.5\text{ GB}\)</span>。（a）留给 On-Device VLA 权重的显存预算最多剩多少 GB？（b）如果底座是 <span class="arithmatex">\(4\text{B}\)</span>（40 亿）参数，用 FP16（2 字节/参数）装得下吗？换成 INT4（0.5 字节/参数，外加 10% 缩放因子开销）占多少 GB？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第四步 · CLIFT 的反面教材为什么不能全删掉）：在 CLIFT 里，为什么不干脆把后 70% 的差动作块全部扔进垃圾桶、只拿前 30% 的好动作块（不加任何 <code>Advantage=...</code> 标签）去调 SFT 接口？（提示：想一想贝叶斯公式 <span class="arithmatex">\(\pi(a \mid s, \text{Adv}=\texttt{True}) \propto \pi(a \mid s)\,P(\text{Adv}=\texttt{True} \mid s, a)\)</span>，如果训练时从来没见过 <code>Adv=False</code>，模型怎么知道哪些动作是错的、不能出？）</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第四步 · 局部邻域比较 vs 全局一刀切）：CLIFT 判断一个动作块算不算"前 30%"，为什么非要限制在<strong>相似状态集合 <span class="arithmatex">\(\mathcal{N}(s)\)</span></strong> 内部比，而不能把整条轨迹从头到尾所有动作块的分数混在一起排前 30%？（想想一条轨迹刚开始伸手时进度分低、快放好盘子时进度分高，全局一刀切会把哪一段动作全砍光？）</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>进山断网怕丢包，Gemma 上机零抖摇；<br />
+两百示范几小时，新身新活本地调；<br />
+黑盒不给梯度算，前三十里贴优签；<br />
+正反同训锁优档，两轮飞轮近百全。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>GM31–GM33。练习做完后，按答错、卡住的地方补上。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ CLIFT 论文</td>
+<td><code>clift-on-device-humanoid-2607.29172.txt</code> §1–§4（L28–L360）</td>
+<td>托管黑盒 SFT API 下怎么做优势条件化飞轮、局部前 30% 分位数优势、Unitree G1 真机对比</td>
+</tr>
+<tr>
+<td>★ On-Device 博客与二代模型卡</td>
+<td><code>gr-on-device-blog.txt</code>、<code>gr-on-device-2-card.txt</code>、<code>gr-2-blog.txt</code> L72–L78</td>
+<td>Gemma 底座定位、50–100 条学任务、&lt;200 条几小时跨本体、数据去重与安全过滤</td>
+</tr>
+<tr>
+<td>本仓库 <a href="https://wikieden.github.io/robot-edge-inference/lessons/04-quantization.html">ai-infra-edge 第 4 章 量化</a></td>
+<td>全章</td>
+<td>VLA 上机时视觉塔、主干与动作解码头各自能压到 INT4 还是必须保 FP16</td>
+</tr>
+<tr>
+<td>本仓库 self-improving-robots 第 9 章 真机自练</td>
+<td>全章</td>
+<td>优势条件化行为克隆（如 <span class="arithmatex">\(\pi_{0.6}^*\)</span> Recap）与在线 RL 的系统对比</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>回报/优势条件化监督学习（Reward/Advantage-Conditioned SFT）</strong>：设混合经验池分布为 <span class="arithmatex">\(\mu(a \mid s)\)</span>，二元优势事件 <span class="arithmatex">\(E \in \{0, 1\}\)</span> 满足 <span class="arithmatex">\(P(E=1 \mid s, a) = \mathbb{I}(A(s, a) \ge \eta_s)\)</span>。用交叉熵拟合条件分布 <span class="arithmatex">\(\pi_\phi(a \mid s, E)\)</span>，最优解恰为加权投影 <span class="arithmatex">\(\pi^*(a \mid s, E=1) = \frac{\mathbb{I}(A(s, a) \ge \eta_s)\,\mu(a \mid s)}{P_\mu(E=1 \mid s)}\)</span>——无需计算任何策略梯度或重要性采样比，单靠监督学习交叉熵就完成了对分布上分位尾部的截断提纯（等价于隐式 KL 约束策略改进）。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(M_{\text{weights}} = N_{\text{params}} \cdot b_{\text{bytes}}\)</span></td>
+<td>模型参数占用的显存字节数（FP16 取 2，INT8 取 1，INT4 取 0.5）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\text{Adv}(s,a) = \mathbb{I}\bigl(G(s,a) \ge Q_{1-q}(\mathcal{N}(s))\bigr)\)</span></td>
+<td>局部状态邻域内排进前 <span class="arithmatex">\(q\)</span>（CLIFT 取 <span class="arithmatex">\(q = 0.30\)</span>）判为正优势</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\pi_{k+1}(a \mid s) = \pi_{\text{SFT}}(a \mid s, \texttt{Adv=True})\)</span></td>
+<td>推理时固定输入正优势标签，抽取高回报尾部动作分布</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python 标准库。代码在仓库本地 <code>gemini-robotics/solutions/chapter-code/ch09_on_device.py</code>，配套测试 <code>tests/test_ch09.py</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd gemini-robotics/solutions/chapter-code  
+uv run python ch09_on_device.py  
+uv run pytest tests/test_ch09.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步 机载权重显存账</td>
+<td><span class="arithmatex">\(N_{\text{params}} \cdot b_{\text{bytes}}\)</span></td>
+<td><code>model_memory_gb(3.0, "int4")</code> / <code>("fp16")</code></td>
+<td>FP16 <code>6.0</code> GB，INT4 <code>1.5</code> GB</td>
+</tr>
+<tr>
+<td>第四步 前 30% 优势打标</td>
+<td><span class="arithmatex">\(G \ge Q_{0.70}\)</span></td>
+<td><code>label_advantage_chunks([12..92], top_ratio=0.30)</code></td>
+<td>阈值 <code>78</code>，筛出 <code>[78, 85, 92]</code>，正样本均分从 <code>56.3</code> 升至 <code>85.0</code></td>
+</tr>
+<tr>
+<td>第四步 两轮飞轮分布推进</td>
+<td>迭代截断重采样模拟</td>
+<td><code>simulate_clift_flywheel(cycles=2, pass_score=70.0)</code></td>
+<td>成功率从第 0 轮 <code>30.0%</code> <span class="arithmatex">\(\to\)</span> 第 1 轮 <code>73.7%</code> <span class="arithmatex">\(\to\)</span> 第 2 轮 <code>96.4%</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def label_advantage_chunks(returns: list[float], top_ratio: float = 0.30) -&gt; dict:
+    ordered = sorted(returns)
+    cutoff = ordered[max(0, min(len(ordered) - 1, int(len(ordered) * (1.0 - top_ratio))))]
+    pos = [r for r in returns if r &gt;= cutoff]
+    neg = [r for r in returns if r &lt; cutoff]
+    return {&quot;cutoff&quot;: cutoff, &quot;pos_mean&quot;: sum(pos) / len(pos), &quot;all_mean&quot;: sum(returns) / len(returns), &quot;n_pos&quot;: len(pos), &quot;n_neg&quot;: len(neg)}
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ol>
+<li>每一轮飞轮训练时，CLIFT <strong>不是接着上一轮微调后的检查点继续微调</strong>，而是把所有轮带标签的数据攒在一起，<strong>回退到原始预训练 GROD 底座重新微调一遍</strong>（论文 L289–L294）！如果一轮套一轮连续微调同一个检查点，两三轮后预训练底座的通用视觉泛化就会过拟合坍塌（compounding drift）。</li>
+<li><span class="arithmatex">\(q = 0.30\)</span> 不能贪心设成 <span class="arithmatex">\(q = 0.01\)</span>（百里挑一）：虽然前 1% 分数最高，但 100 条轨迹只剩 1 条正样本，SFT 会把那 1 条里的偶然噪声死记硬背下来，换个位置就泛化失败。</li>
+<li>论文图 1 里还有一类 <code>"Skipped Chunks"</code>（不加 <code>Advantage=</code> 后缀，只写原指令 <code>"&lt;Task Prompt&gt;"</code>）：那些处于中间平庸区、好坏难辨的片段不强打正负标签，只用来维持基础动作先验，防止边界噪声污染正样本。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>在 <code>simulate_clift_flywheel</code> 里试试把 <code>top_ratio</code> 改成 <code>0.70</code>（太松）和 <code>0.25</code>（适中），对比两轮后的平均得分提升速度。</li>
+</ul><nav class="pager"><a href="08-er-orchestrator.html">← 第 8 章 · ER 当 Orchestrator：把 VLA 变成工具</a><a href="10-gr2-whole-body-multi-robot.html">第 10 章 · GR 2：全身、22 自由度灵巧手与多机协作 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/reading-gemini-robotics">github.com/wikieden/reading-gemini-robotics</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

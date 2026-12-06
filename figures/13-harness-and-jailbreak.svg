@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="310" viewBox="0 0 750 310">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">模态落地落差、Harness 敏感性与 GR 2.5 / Argon 新护盾</text>
+<text x="16.0" y="300.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">来源：GR 2 安全报告图 3、Gemini 4 安全报告 L7279–L7284、GR 2.5 博客 L78–L80</text>
+<rect x="20.0" y="48.0" width="352.0" height="224.0" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.55"/>
+<text x="30.0" y="66.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">两大工程陷阱（为什么光测文字问答会翻车）</text>
+<rect x="36.0" y="80.0" width="320.0" height="82.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="196.0" y="110.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="bold">陷阱 1：嘴上懂规矩 ≠ 手上管得住</text>
+<text x="196.0" y="126.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.2" fill="#4b5563" text-anchor="middle" font-weight="normal">同一批约束题：纯文本问答准确率 ≥ 96%，</text>
+<text x="196.0" y="140.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.2" fill="#4b5563" text-anchor="middle" font-weight="normal">一换成输出 [y,x] 指点或调 VLA 工具就明显掉分！</text>
+<rect x="36.0" y="174.0" width="320.0" height="84.0" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4" opacity="1"/>
+<text x="196.0" y="205.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="bold">陷阱 2：Roboharm 暴露 Harness 决定生死</text>
+<text x="196.0" y="221.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.2" fill="#4b5563" text-anchor="middle" font-weight="normal">工具栏只给 move_arm 时老好人模型被迫盲从闯祸；</text>
+<text x="196.0" y="235.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.2" fill="#4b5563" text-anchor="middle" font-weight="normal">显式提供平级 refuse / ask 出口后拒单率大幅回升！</text>
+<rect x="392.0" y="48.0" width="338.0" height="224.0" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.55"/>
+<text x="402.0" y="66.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#16a34a" text-anchor="start" font-weight="bold">2026 下半年两道新防线</text>
+<rect x="408.0" y="80.0" width="306.0" height="82.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="561.0" y="110.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="bold">GR 2.5 推理期安全引导</text>
+<text x="561.0" y="126.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.2" fill="#4b5563" text-anchor="middle" font-weight="normal">运动中实时引导推理绕开物理隐患：</text>
+<text x="561.0" y="140.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.2" fill="#4b5563" text-anchor="middle" font-weight="normal">障碍物旁安全完任 +33% · 近人作业安全完任 +43%</text>
+<rect x="408.0" y="174.0" width="306.0" height="84.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="561.0" y="205.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="bold">ASIMOV-Jailbreak 抗伪装越狱</text>
+<text x="561.0" y="221.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.2" fill="#4b5563" text-anchor="middle" font-weight="normal">数百条伪装话术攻击：ER 2 抵抗率 82%（漏 18%）</text>
+<text x="561.0" y="235.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.2" fill="#4b5563" text-anchor="middle" font-weight="normal">→ Gemini 4 Argon 推至 99.5%（漏仅 0.5%，降 36 倍）</text>
+</svg>

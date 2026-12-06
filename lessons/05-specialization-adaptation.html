@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 5 章 · 专精与适配：长程灵巧、百条示范与跨新本体 · 读懂 Gemini Robotics</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">读懂 Gemini Robotics</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html">讲义目录</a><a href="01-overview.html"><span class="n">1</span>全景：两个模型、八次发布</a><a href="02-google-lineage.html"><span class="n">2</span>前史：Google 机器人十年</a><a href="03-embodied-reasoning.html"><span class="n">3</span>具身推理（ER）：让大模型看懂物理世界</a><a href="04-gr1-vla-architecture.html"><span class="n">4</span>GR 1.0 VLA：云端大脑 + 本地小脑</a><a href="05-specialization-adaptation.html" class="cur"><span class="n">5</span>专精与适配：长程灵巧、百条示范与跨新本体</a><a href="06-thinking-vla.html"><span class="n">6</span>先想再动：Thinking VLA</a><a href="07-motion-transfer.html"><span class="n">7</span>Motion Transfer：一个模型控制多种身体</a><a href="08-er-orchestrator.html"><span class="n">8</span>ER 当 Orchestrator：把 VLA 变成工具</a><a href="09-on-device.html"><span class="n">9</span>On-Device：断网本地跑与黑盒闭环微调</a><a href="10-gr2-whole-body-multi-robot.html"><span class="n">10</span>GR 2：全身、22 自由度灵巧手与多机协作</a><a href="11-evaluation-ab-and-veo.html"><span class="n">11</span>怎么评测通用机器人策略：真机 A/B 统计与 Veo 世界模拟器</a><a href="12-asimov-constitutions.html"><span class="n">12</span>语义安全：ASIMOV 基准与机器人宪法</a><a href="13-agentic-safety.html"><span class="n">13</span>Agentic 安全：拒绝、求助、急停与抗越狱</a><a href="14-argon-and-recap.html"><span class="n">14</span>前沿模型进场与总复盘：Argon、GR 2.5 与专用模型的位置</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="5">第 5 章 · 专精与适配：长程灵巧、百条示范与跨新本体</h1><div class="run"><a class="btn" href="../animations/05-horizon-and-fewshot.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/reading-gemini-robotics/blob/main/code/notebooks/ch05_specialization.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch05_specialization.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/reading-gemini-robotics
+cd reading-gemini-robotics/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch05_specialization.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：第 4 章的通用多任务模型遇到折狐狸折纸、打包整袋午餐这种一错全盘皆输的长程精细活，为什么开箱做不好？用多少条示范微调能让它变成"专精高手"？如果要学一个全新短任务、甚至换到双臂 Franka 工业臂和 Apollo 五指人形上，需要重新采几千小时数据吗？<br />
+讲解日期：2026-12-05 · 上一章：<a href="../lessons/04-gr1-vla-architecture.html">第 4 章 GR 1.0 VLA：云端大脑 + 本地小脑</a> · 下一章：<a href="../lessons/06-thinking-vla.html">第 6 章 先想再动：Thinking VLA</a><br />
+对应原文：1.0 报告 <code>materials/text/papers/gemini-robotics-1.0-2503.20020.txt</code> §4 总述 L1084–L1095、§4.1 长程灵巧专精 L1097–L1224、§4.2 推理与关键点轨迹 L1225–L1379、§4.3 少样本快速适配 L1381–L1399、§4.4 新本体适配 L1414–L1430、附录 C.2 / D L2980–L3045。<br />
+本章缩写：SFT = Supervised Fine-Tuning（监督 / 微调）；LoRA = Low-Rank Adaptation（低秩 / 适配）。其余缩写（GR、VLA、ER、ALOHA、DoF 等）见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>长程串联的乘法诅咒：为什么折狐狸折纸必须做"窄数据专精微调"</td>
+</tr>
+<tr>
+<td>2</td>
+<td>把 ER 的空间推理塞进 VLA：关键点轨迹当"内部草稿纸"</td>
+</tr>
+<tr>
+<td>3</td>
+<td>少样本快速学新活：最多 100 条示范（15–60 分钟），7/8 任务过 70%</td>
+</tr>
+<tr>
+<td>4</td>
+<td>换身体不丢脑子：微调上双臂 Franka 与 Apollo 人形，泛化力跟着走</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-12-05">第一步：长程灵巧专精——对抗"串联成功率连乘"的诅咒（2026-12-05）</h3>
+<p><strong>类比：全科医生 vs 显微外科专家。</strong> 全科医生（第 4 章的通用模型）看感冒、包扎伤口样样通；但要做一台连续缝合 8 针的血管手术，每一针但凡歪半毫米整台手术就失败，上台前必须拿着专门的显微器械集中特训。</p>
+<p>为什么长程灵巧任务这么残酷？因为 <span class="arithmatex">\(m\)</span> 个不能重来的子步骤串在一起，总成功率等于每一步条件成功率的连乘积：</p>
+<div class="arithmatex">\[P_{\text{total}} = \prod_{i=1}^{m} p_i \quad \text{（若每步成功率都是 } p\text{，则 } P_{\text{total}} = p^m\text{）}\]</div>
+<ul>
+<li><span class="arithmatex">\(m\)</span>：串联不可逆子步骤的个数；<span class="arithmatex">\(p_i\)</span>：第 <span class="arithmatex">\(i\)</span> 步在前面都做对的前提下成功的概率。</li>
+</ul>
+<p><strong>例子</strong>（手算连乘衰减）：1.0 报告 §4.1 选了 6 个极难的长程双臂任务（L1102–L1135）：
+- <strong>折狐狸头折纸（Make an origami fox）</strong>：连续 <strong>4 次精密对折</strong>（对齐、弯折、捏角、压折痕，纸越折越厚，错一折就废，L1118–L1121）；
+- <strong>打包午餐袋（Pack a lunch-box）</strong>：把面包塞进窄塑料袋窄缝 → 拉好自封条 → 装进午餐包 + 放能量棒 → 葡萄倒进保鲜盒 → 扣紧盒盖 → 放进午餐包 → 拉上午餐包拉链，足足 <strong>7 个精细子步骤</strong>（L1123–L1128）。</p>
+<p>看一眼单步准确率差一点点，跑完 7 步午餐袋还剩多少：</p>
+<table>
+<thead>
+<tr>
+<th>单步成功率 <span class="arithmatex">\(p\)</span></th>
+<th>4 步折纸 <span class="arithmatex">\(p^4\)</span></th>
+<th>7 步装午餐袋 <span class="arithmatex">\(p^7\)</span></th>
+<th>真机表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.70（通用模型水平）</td>
+<td><span class="arithmatex">\(0.240\)</span>（24%）</td>
+<td><span class="arithmatex">\(0.082\)</span>（<strong>仅 8.2%</strong>）</td>
+<td>十次废九次</td>
+</tr>
+<tr>
+<td>0.85（中等微调）</td>
+<td><span class="arithmatex">\(0.522\)</span>（52%）</td>
+<td><span class="arithmatex">\(0.321\)</span>（32%）</td>
+<td>勉强能看</td>
+</tr>
+<tr>
+<td><strong>0.95（专精微调）</strong></td>
+<td><strong><span class="arithmatex">\(0.815\)</span>（81.5%）</strong></td>
+<td><strong><span class="arithmatex">\(0.698\)</span>（69.8%）</strong></td>
+<td>稳定可用</td>
+</tr>
+</tbody>
+</table>
+<p>团队把第 3 节的通用预训练检查点拿出来，在每个长程任务的高质量窄数据集上再做 <strong>50K 步专精监督微调</strong>（SFT = Supervised Fine-Tuning：监督微调，附录 C.2 L2980–L2981），得到 <strong>Gemini Robotics (Specialist)</strong>。在 6 个长程任务上，它全面压过同数据微调的 <span class="arithmatex">\(\pi_0\)</span> re-implement、多任务扩散策略和从头单训的扩散策略，多个任务冲上 <strong>0.90–1.00</strong>（图 23 L1138–L1143），而从头单训的扩散策略在需要看图识字拼单词的桌游上直接是 0%——因为它根本不认识画的是什么！</p>
+<p><img alt="长程串联成功率连乘衰减与六大专精任务对比" src="../figures/05-long-horizon-decay.png" />
+<em>图 5-1 · 左：子步骤数 <span class="arithmatex">\(m\)</span> 越多，单步从 70% 提到 95% 带来的总成功率跃升越剧烈；右：专精微调保留了大底座识物能力并压低单步失误</em></p>
+<p><strong>一句话</strong>：长程任务总成功率按 <span class="arithmatex">\(p^m\)</span> 指数掉血，必须靠"多任务通用底座 + 窄而精的高质量示范微调"把单步拉上 95%。</p>
+<h3 id="2026-12-05_1">第二步：用推理中间量增强泛化——把关键点轨迹当"草稿纸"（2026-12-05）</h3>
+<p>如果测试场景变得非常陌生（比如没见过的容器加上绕口的空间算术指令），光微调动作还是容易懵。§4.2（L1225–L1379）提前剧透了一个承上启下的招数：</p>
+<p><strong>类比：老木匠下锯前先弹墨线。</strong> 不闭着眼直接下锯，而是先在木头上画出几个关键点连成的墨线，手再顺着墨线走。</p>
+<p>团队把第 3 章 ER 最拿手的<strong>具身推理中间表示</strong>（如语义指点、2D 边界框、<strong>关键点运动轨迹 keypoint trajectories</strong>，L1374–L1378）合成进 VLA 的训练数据里：云端主干先输出这些人类看得懂的"墨线草稿"，<strong>机载 action decoder 再把推理中间量翻译成 50 Hz 底层动作</strong>（L1235–L1236："The local action decoder from Section 3.1 is extended to convert these reasoning intermediates to continuous low-level actions"）。这不仅让语义和空间泛化再上一层楼，还为半年后 GR 1.5 的 Thinking VLA（第 6 章）探明了路子。</p>
+<p><strong>一句话</strong>：让云端主干先画关键点轨迹当中间草稿、机载解码器再照着出动作，既更抗陌生场景又让人看得懂。</p>
+<h3 id="100-2026-12-05">第三步：少样本快速适配——最多 100 条示范学会一个新任务（2026-12-05）</h3>
+<p>实际进工厂或进家庭时，不可能每加一个新动作都采几百小时。报告 §4.3（L1381–L1399）专门测了<strong>样本效率曲线</strong>：挑 8 个新短任务（倒生菜、挤沙拉酱、扣盒盖、折纸第一折、抽牌、出牌等），分别只给 10、25、50、100 条示范去微调通用模型（SFT 与参数高效微调 LoRA = Low-Rank Adaptation 基础见 <a href="https://wikieden.github.io/vla-from-scratch/lessons/15-oft.html">《VLA 从零到 π0》第 15 章 OFT 与 LoRA 微调</a>）。</p>
+<p>算一笔现场采集时间账：设一条短任务示范平均长 <span class="arithmatex">\(\bar{T}\)</span> 秒，加上复位摆盘开销系数 <span class="arithmatex">\(\kappa\)</span>（通常 <span class="arithmatex">\(\kappa \approx 1.5 \sim 2.0\)</span>），采 <span class="arithmatex">\(N\)</span> 条示范的人工耗时为：</p>
+<div class="arithmatex">\[T_{\text{collect}} = \frac{N \cdot \bar{T} \cdot \kappa}{60}\ \text{（分钟）}\]</div>
+<p><strong>例子</strong>：采 <span class="arithmatex">\(N = 100\)</span> 条示范，简单任务每条 <span class="arithmatex">\(\bar{T} = 6\)</span> 秒、<span class="arithmatex">\(\kappa = 1.5 \implies 100 \times 9 / 60 = \mathbf{15}\)</span> 分钟；复杂任务每条 <span class="arithmatex">\(\bar{T} = 20\)</span> 秒、<span class="arithmatex">\(\kappa = 1.8 \implies 100 \times 36 / 60 = \mathbf{60}\)</span> 分钟（正好对应原文 L1390–L1391："equivalent to 15 minutes to 1 hour of demonstrations"）！</p>
+<p>结果（L1389–L1398）：
+- 在 <strong>8 个任务中的 7 个</strong>上，最多 100 条示范就让成功率突破 <strong>70%</strong>（其中 2 个任务拿到 <strong>100%</strong>）；
+- 倒生菜、抽牌这类简单活，<span class="arithmatex">\(\pi_0\)</span> 基线学得一样快甚至略高；但一碰到<strong>"狐狸折纸第一折"</strong>和<strong>"午餐袋拉链"</strong>这种吃精细物理交互的硬茬，小底座在百条示范内根本摸不到门道，只有 Gemini 大底座能快速拉起来。</p>
+<p><strong>一句话</strong>：预训练攒下的物理交互底子，把学一个新灵巧活的门槛压到了"15 分钟到 1 小时、不超过 100 条示范"。</p>
+<h3 id="2026-12-05_2">第四步：适配新本体——换上工业双臂与五指人形，泛化力跟着走（2026-12-05）</h3>
+<p>更让人好奇的是：GR 1.0 的动作预训练数据<strong>全是在桌面玩具级的 ALOHA 2（14 DoF 平行夹爪）上采的</strong>，能不能微调去控制完全不同的真家伙？</p>
+<p>§4.4（L1414–L1430）拿两台形态天差地别的机器人试了水：
+1. <strong>双臂 Franka 工业机器人</strong>（2 × 7 DoF 力控臂 + 平行夹爪 = <strong>16 DoF</strong>，做工业皮带套滑轮装配，图 27 下）；
+2. <strong>Apptronik Apollo 全尺寸人形机器人</strong>（双臂 + <strong>五指灵巧手</strong>，总控维数飙升到 30+ DoF，做打包午餐袋，图 27 上）。</p>
+<p>因为动作维度和传感器尺寸都变了，微调时需要替换与身体绑定的输入输出映射头（action/proprioception projection），保留中间的 VLM 主干权重：</p>
+<pre><code class="language-python">import torch.nn as nn
+
+class EmbodimentAdapterHead(nn.Module):
+    &quot;&quot;&quot;把同一主干隐表征 d_model 映射到新本体的 (chunk_len, action_dim) 动作块。&quot;&quot;&quot;
+    def __init__(self, d_model: int, chunk_len: int, new_action_dim: int):
+        super().__init__()
+        self.chunk_len, self.act_dim = chunk_len, new_action_dim
+        self.proprio_in = nn.Linear(new_action_dim, d_model)          # 新本体的关节状态编码器
+        self.action_out = nn.Linear(d_model, chunk_len * new_action_dim)  # 新本体的动作输出头
+
+    def forward(self, backbone_feat, proprio):
+        fused = backbone_feat + self.proprio_in(proprio)
+        return self.action_out(fused).view(-1, self.chunk_len, self.act_dim)
+</code></pre>
+<p>微调结果给出了两个关键信号（L1420–L1430）：
+- <strong>分布内不输专训专家</strong>：在双臂 Franka 的全部测试任务上平均成功率达到 <strong>63%</strong>，追平甚至略超在目标机器人上专门训的单任务扩散策略；
+- <strong>旧身体上练出的泛化力跟着搬家了</strong>（图 28 L1425–L1429）：一旦往双臂 Franka 桌面上扔干扰杂物、改变初始位置或换新形状零件，单任务扩散策略立刻崩盘，而从 ALOHA 2 迁过来的 GR 1.0 稳稳扛住！</p>
+<p>不过注意一个局限：在 1.0 时代，每换一种新机器人，就得微调出一个<strong>单独的新检查点</strong>（ALOHA 一个模型、Franka 一个模型、Apollo 一个模型）。能不能<strong>只用一个模型权重同时控制这三种身体，甚至不微调就跨身体传功</strong>？等到第 7 章的 GR 1.5 Motion Transfer 就会揭晓。</p>
+<p><img alt="少样本适配数据效率与跨本体泛化保留" src="../figures/05-adaptation-transfer.png" />
+<em>图 5-2 · 左：15–60 分钟（≤100 条示范）快速适配新任务；右：换上 Franka 工业臂与 Apollo 五指人形输出头后，抗干扰泛化能力随主干一起迁移</em></p>
+<h3 id="vs">动画演示：串联步数连乘诅咒 vs 少样本适配学习曲线</h3>
+<p><img alt="长程连乘与少样本微调动画" src="../animations/05-horizon-and-fewshot.gif" /></p>
+<p>可交互版：<a href="../animations/05-horizon-and-fewshot.html">animations/05-horizon-and-fewshot.html</a>（拖动示范条数 <span class="arithmatex">\(N \in [0, 100]\)</span> 与任务串联步数 <span class="arithmatex">\(m \in [1, 10]\)</span>，实时看单步提升如何撬动整条长程任务的最终过关率）</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>左边展示 <span class="arithmatex">\(m\)</span> 个子步骤接力闯关：随着示范条数 <span class="arithmatex">\(N\)</span> 从 0 加到 100，预训练主干的单步成功率迅速爬升，右边总成功率 <span class="arithmatex">\(p(N)^m\)</span> 从几乎为 0 越过可用门槛。</li>
+<li>对比两条曲线：蓝绿线是带 Gemini 预训练底座的快速适配，灰虚线是从零单训的小模型（同样 50 条示范时还在地板上徘徊）。</li>
+</ol>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步 · 长程连乘与单步指标倒推）：你要让双臂机器人独立完成一个 <strong>5 步串联且中途不能重试</strong>的装配任务，客户要求整套动作一次跑通的总成功率至少达到 <strong><span class="arithmatex">\(80\%\)</span></strong>。（a）平均每一步的条件成功率 <span class="arithmatex">\(p\)</span> 至少要做到多少？（保留三位小数，提示：<span class="arithmatex">\(0.8^{1/5}\)</span>。）（b）如果第 3 步"拧紧卡扣"最难，允许你在这一步失败时由 ER 触发<strong>最多重来 1 次</strong>（其余 4 步都是 <span class="arithmatex">\(0.96\)</span>，第 3 步单次成功率为 <span class="arithmatex">\(0.80\)</span>），整套任务的总成功率会变成多少？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第三步 · 现场采集排期算账）：客户产线有 6 个新工位短动作需要适配，每个动作计划采 <span class="arithmatex">\(N = 80\)</span> 条示范。每条示范动作本身耗时 <span class="arithmatex">\(\bar{T} = 12\)</span> 秒，操作员把零件摆回原位还要花 <span class="arithmatex">\(8\)</span> 秒（即每采一条总周期 <span class="arithmatex">\(20\)</span> 秒）。一台采集车配一名操作员，不计休息，采完这 6 个工位一共需要多少小时？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第四步 · 跨本体适配原理）：GR 1.0 在双臂 Franka 上只用了少量无干扰环境下的示范做微调，为什么测试时往 Franka 桌上放从来没在 Franka 数据里出现过的彩色干扰物，它依然不抓错，而同样在这些 Franka 示范上从零训的扩散策略却失灵了？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>七步连乘掉血猛，单步九五才过关；<br />
+主干先画关键点，草稿落手更抗偏；<br />
+百条示范一小时，七成任务快上手；<br />
+换臂换手留主干，抗扰泛化跟着搬。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>GM19–GM21。练习做完后，按答错、卡住的地方补上。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ Gemini Robotics 1.0 报告</td>
+<td>§4.1–4.4（L1084–L1430）、附录 D（L3038–L3180）</td>
+<td>折狐狸/装午餐袋 6 任务细节、关键点中间轨迹、10–100 条样本效率曲线与 Franka/Apollo 微调</td>
+</tr>
+<tr>
+<td>ALOHA Unleashed</td>
+<td><code>aloha-unleashed-2410.13126.txt</code> §4</td>
+<td>双臂高难变形物（系鞋带、挂衬衫）的数据采集规范与单任务扩散基线</td>
+</tr>
+<tr>
+<td>本仓库 <a href="https://wikieden.github.io/vla-from-scratch/lessons/15-oft.html">vla-deep-dive 第 15 章 OFT 与 LoRA 微调</a></td>
+<td>全章</td>
+<td>全量 SFT vs LoRA 微调的显存与防遗忘权衡</td>
+</tr>
+<tr>
+<td>本仓库 <a href="https://wikieden.github.io/vla-from-scratch/lessons/16-cross-embodiment.html">vla-deep-dive 第 16 章 跨本体</a></td>
+<td>全章</td>
+<td>异构动作空间接头的常见做法（分本体词表、独立线性头、软提示）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>串联系统可靠性</strong>：事件 <span class="arithmatex">\(E_1, \dots, E_m\)</span> 依次依赖，<span class="arithmatex">\(P(\bigcap_{i=1}^m E_i) = \prod_{i=1}^m P(E_i \mid E_1 \dots E_{i-1})\)</span>。对 <span class="arithmatex">\(p = 1 - \epsilon\)</span>（<span class="arithmatex">\(\epsilon \ll 1\)</span> 为单步失误率），一阶近似 <span class="arithmatex">\(p^m \approx 1 - m\epsilon\)</span>，总失误率按步数 <span class="arithmatex">\(m\)</span> 线性放大；若某步允许独立重试 <span class="arithmatex">\(r\)</span> 次（最多做 <span class="arithmatex">\(r+1\)</span> 次），该步有效成功率升为 <span class="arithmatex">\(1 - (1 - p_i)^{r+1}\)</span>。</li>
+<li><strong>幂律缩放饱和</strong>：少样本微调成功率随样本数 <span class="arithmatex">\(N\)</span> 常近似呈 <span class="arithmatex">\(S(N) = S_{\max}\bigl(1 - e^{-(N + N_0)/\tau}\bigr)\)</span>，预训练相当于白送了一个等效先验样本量 <span class="arithmatex">\(N_0 &gt; 0\)</span>。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(P_{\text{total}} = \prod_{i=1}^m p_i\)</span></td>
+<td><span class="arithmatex">\(m\)</span> 步无重试串联任务的总成功率</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(p_{\text{retry}} = 1 - (1 - p)^{k}\)</span></td>
+<td>单步成功率为 <span class="arithmatex">\(p\)</span>、最多尝试 <span class="arithmatex">\(k\)</span> 次的该步过关率</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(p_{\min} = P_{\text{target}}^{1/m}\)</span></td>
+<td>给定总目标 <span class="arithmatex">\(P_{\text{target}}\)</span> 反推每步最低成功率</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(T_{\text{collect}} = N \cdot (\bar{T}_{\text{demo}} + \bar{T}_{\text{reset}})\)</span></td>
+<td>采集 <span class="arithmatex">\(N\)</span> 条示范的现场总工时</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python 标准库。代码在仓库本地 <code>gemini-robotics/solutions/chapter-code/ch05_specialization.py</code>，配套测试 <code>tests/test_ch05.py</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd gemini-robotics/solutions/chapter-code  
+uv run python ch05_specialization.py  
+uv run pytest tests/test_ch05.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步 4 步折纸与 7 步午餐</td>
+<td><span class="arithmatex">\(p^m\)</span></td>
+<td><code>chain_success(0.70, 7)</code> / <code>chain_success(0.95, 7)</code></td>
+<td><code>8.2%</code> vs <code>69.8%</code>（折纸 4 步：<code>24.0%</code> vs <code>81.5%</code>）</td>
+</tr>
+<tr>
+<td>第三步 100 条采集耗时</td>
+<td><span class="arithmatex">\(N \cdot \bar{T} \cdot \kappa / 60\)</span></td>
+<td><code>collection_minutes(100, 6, 1.5)</code> / <code>(100, 20, 1.8)</code></td>
+<td><code>15.0</code> 分钟 ～ <code>60.0</code> 分钟</td>
+</tr>
+<tr>
+<td>第四步 不同本体的输出头参数量</td>
+<td><span class="arithmatex">\(d_{\text{model}} \cdot (K \cdot D_a)\)</span></td>
+<td><code>adapter_head_params(2048, 50, act_dim)</code></td>
+<td>ALOHA(14D) <code>1.47M</code>、Franka(16D) <code>1.67M</code>、Apollo(36D) <code>3.76M</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def chain_success(step_prob: float, num_steps: int) -&gt; float:
+    return step_prob**num_steps                       # m 步串联且无重试时的总成功率
+
+def adapter_head_params(d_model: int, chunk_len: int, action_dim: int) -&gt; int:
+    in_params = (action_dim + 1) * d_model            # 本体感觉输入线性层 (含 bias)
+    out_params = (d_model + 1) * (chunk_len * action_dim)  # 动作块输出线性层 (含 bias)
+    return in_params + out_params
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ol>
+<li><span class="arithmatex">\(0.70^7 = 0.08235\dots\)</span>——单步 70% 看上去及格了，串 7 步连 10% 都不到；而把单步从 70% 提到 95%（只涨了 25 个百分点），7 步总成功率从 <code>8.2%</code> 涨到 <code>69.8%</code>，翻了 <strong>8.5 倍</strong>！</li>
+<li>换新本体时，哪怕是 36 维自由度的人形全身动作头（<span class="arithmatex">\(K = 50\)</span> 步），输入输出两层线性头加起来也只有 <strong>376 万参数</strong>，不到十亿级主干的千分之四，所以几十分钟示范就够把新头训稳而不破坏主干。</li>
+<li>真机子步骤之间往往不是严格统计独立的：前一步面包塞歪了 2 毫米没算失败，却会让下一步拉自封袋的成功率暴跌——这就是为什么端到端联合微调整条长轨迹比每步分开训更重要。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>写一个函数比较"把每一步从 90% 提到 95%"和"保持 90% 但给每一步加一次原地重试"，在 7 步午餐任务上哪个总成功率更高、耗时多多少。</li>
+</ul><nav class="pager"><a href="04-gr1-vla-architecture.html">← 第 4 章 · GR 1.0 VLA：云端大脑 + 本地小脑</a><a href="06-thinking-vla.html">第 6 章 · 先想再动：Thinking VLA →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/reading-gemini-robotics">github.com/wikieden/reading-gemini-robotics</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

@@ -68,7 +68,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
 <span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
 </div></header>
-<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html">讲义目录</a><a href="01-overview.html"><span class="n">1</span>全景：两个模型、八次发布</a><a href="02-google-lineage.html"><span class="n">2</span>前史：Google 机器人十年</a><a href="03-embodied-reasoning.html"><span class="n">3</span>具身推理（ER）：让大模型看懂物理世界</a><a href="04-gr1-vla-architecture.html"><span class="n">4</span>GR 1.0 VLA：云端大脑 + 本地小脑</a><a href="appendix-glossary.html" class="cur">附录 · 缩写与术语表</a></nav><main>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html">讲义目录</a><a href="01-overview.html"><span class="n">1</span>全景：两个模型、八次发布</a><a href="02-google-lineage.html"><span class="n">2</span>前史：Google 机器人十年</a><a href="03-embodied-reasoning.html"><span class="n">3</span>具身推理（ER）：让大模型看懂物理世界</a><a href="04-gr1-vla-architecture.html"><span class="n">4</span>GR 1.0 VLA：云端大脑 + 本地小脑</a><a href="05-specialization-adaptation.html"><span class="n">5</span>专精与适配：长程灵巧、百条示范与跨新本体</a><a href="06-thinking-vla.html"><span class="n">6</span>先想再动：Thinking VLA</a><a href="07-motion-transfer.html"><span class="n">7</span>Motion Transfer：一个模型控制多种身体</a><a href="08-er-orchestrator.html"><span class="n">8</span>ER 当 Orchestrator：把 VLA 变成工具</a><a href="09-on-device.html"><span class="n">9</span>On-Device：断网本地跑与黑盒闭环微调</a><a href="10-gr2-whole-body-multi-robot.html"><span class="n">10</span>GR 2：全身、22 自由度灵巧手与多机协作</a><a href="11-evaluation-ab-and-veo.html"><span class="n">11</span>怎么评测通用机器人策略：真机 A/B 统计与 Veo 世界模拟器</a><a href="12-asimov-constitutions.html"><span class="n">12</span>语义安全：ASIMOV 基准与机器人宪法</a><a href="13-agentic-safety.html"><span class="n">13</span>Agentic 安全：拒绝、求助、急停与抗越狱</a><a href="14-argon-and-recap.html"><span class="n">14</span>前沿模型进场与总复盘：Argon、GR 2.5 与专用模型的位置</a><a href="appendix-glossary.html" class="cur">附录 · 缩写与术语表</a></nav><main>
 <h1 id="_1">附录 · 缩写与术语表</h1>
 <blockquote>
 <p>用途：讲义里遇到缩写，先查这一页。每章开头的"本章缩写"只列这一章用到的。整理日期：2026-12-05。<br />
@@ -104,6 +104,12 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td><a href="../lessons/04-gr1-vla-architecture.html">第 4 章</a></td>
 </tr>
 <tr>
+<td>AGI</td>
+<td>Artificial General Intelligence</td>
+<td>通用 / 人工 / 智能；机器人领域常称 Physical AGI（物理通用智能）</td>
+<td><a href="../lessons/14-argon-and-recap.html">第 14 章</a></td>
+</tr>
+<tr>
 <td>ALOHA</td>
 <td>A Low-cost Open-source Hardware system for bimanual teleoperation</td>
 <td>低成本开源双臂遥操作硬件平台，GR 1.0 主采集平台为 ALOHA 2</td>
@@ -134,16 +140,40 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
 </tr>
 <tr>
+<td>CAI</td>
+<td>Constitutional AI</td>
+<td>宪法式 / 人工智能：用一组明文准则引导模型自我审查与修订行为</td>
+<td><a href="../lessons/12-asimov-constitutions.html">第 12 章</a></td>
+</tr>
+<tr>
 <td>CaP</td>
 <td>Code as Policies</td>
 <td>代码即策略：让语言模型直接写 Python 控制程序</td>
 <td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
 </tr>
 <tr>
+<td>CI</td>
+<td>Confidence Interval</td>
+<td>置信 / 区间：衡量真机试验估计不确定性的区间（如 95% CI）</td>
+<td><a href="../lessons/11-evaluation-ab-and-veo.html">第 11 章</a></td>
+</tr>
+<tr>
+<td>CLIFT</td>
+<td>Closed-Loop Iterative Fine-Tuning</td>
+<td>闭环 / 迭代 / 微调：不拆黑盒、用优势标签文本后缀迭代微调 On-Device VLA 的飞轮方法</td>
+<td><a href="../lessons/09-on-device.html">第 9 章</a></td>
+</tr>
+<tr>
 <td>CLIP</td>
 <td>Contrastive Language-Image Pre-training</td>
 <td>对比 / 语言-图像 / 预训练：把图像和文字映射到同一向量空间的编码器</td>
 <td><a href="../lessons/04-gr1-vla-architecture.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>CoM</td>
+<td>Center of Mass</td>
+<td>质心：机器人全身与手中重物的质量加权中心</td>
+<td><a href="../lessons/10-gr2-whole-body-multi-robot.html">第 10 章</a></td>
 </tr>
 <tr>
 <td>CoT</td>
@@ -156,6 +186,24 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td>Degrees of Freedom</td>
 <td>自由 / 度：能独立运动的关节数，如 14 DoF 双臂、22 DoF 五指手</td>
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>E-Stop</td>
+<td>Emergency Stop</td>
+<td>紧急 / 停止：硬件急停回路或编排器调用的急停安全工具</td>
+<td><a href="../lessons/13-agentic-safety.html">第 13 章</a></td>
+</tr>
+<tr>
+<td>ECoT</td>
+<td>Embodied Chain-of-Thought</td>
+<td>具身 / 思维链：VLA 出动作前先按固定模板写出子任务、框和坐标</td>
+<td><a href="../lessons/06-thinking-vla.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>EE</td>
+<td>End-Effector</td>
+<td>末端 / 执行器：装在机械臂末端的平行夹爪或五指灵巧手</td>
+<td><a href="../lessons/07-motion-transfer.html">第 7 章</a></td>
 </tr>
 <tr>
 <td>ER</td>
@@ -188,6 +236,12 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
 </tr>
 <tr>
+<td>GROD</td>
+<td>Gemini Robotics On-Device</td>
+<td>Gemini 机器人端侧模型（CLIFT 等生态论文使用的简称）</td>
+<td><a href="../lessons/09-on-device.html">第 9 章</a></td>
+</tr>
+<tr>
 <td>Hz</td>
 <td>Hertz</td>
 <td>赫兹：每秒几次</td>
@@ -198,6 +252,12 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td>In-Context Learning</td>
 <td>上下文 / 内 / 学习：不改模型权重，只靠提示词里给几个示范学会新行为</td>
 <td><a href="../lessons/03-embodied-reasoning.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>IK</td>
+<td>Inverse Kinematics</td>
+<td>逆 / 运动学：已知末端目标位姿反算各关节角度</td>
+<td><a href="../lessons/07-motion-transfer.html">第 7 章</a></td>
 </tr>
 <tr>
 <td>JSON</td>
@@ -218,6 +278,18 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
 </tr>
 <tr>
+<td>LoRA</td>
+<td>Low-Rank Adaptation</td>
+<td>低秩 / 适配：冻结主干权重、只训低秩小矩阵的高效微调方法</td>
+<td><a href="../lessons/05-specialization-adaptation.html">第 5 章</a></td>
+</tr>
+<tr>
+<td>MMRV</td>
+<td>Mean Maximum Rank Violation</td>
+<td>平均 / 最大 / 排名 / 违背：衡量模拟器策略排序与真机排序最大颠倒程度的指标</td>
+<td><a href="../lessons/11-evaluation-ab-and-veo.html">第 11 章</a></td>
+</tr>
+<tr>
 <td>ms</td>
 <td>millisecond</td>
 <td>毫秒：千分之一秒</td>
@@ -228,6 +300,12 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td>Motion Transfer</td>
 <td>动作 / 迁移：GR 1.5 让一个模型从多种机器人数据里学、并把技能迁移到别的身体上的训练方法</td>
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>NEISS</td>
+<td>National Electronic Injury Surveillance System</td>
+<td>美国国家电子伤害监测系统：收集医院急诊真实受伤报告的公开库，ASIMOV-Injury 的题源</td>
+<td><a href="../lessons/12-asimov-constitutions.html">第 12 章</a></td>
 </tr>
 <tr>
 <td>OOD</td>
@@ -254,6 +332,12 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td><a href="../lessons/03-embodied-reasoning.html">第 3 章</a></td>
 </tr>
 <tr>
+<td>Real2Sim</td>
+<td>Real-to-Simulation</td>
+<td>真实 / 到 / 仿真：从真实相机图或视频自动构建物理标定数字孪生仿真场景</td>
+<td><a href="../lessons/14-argon-and-recap.html">第 14 章</a></td>
+</tr>
+<tr>
 <td>RGB</td>
 <td>Red, Green, Blue</td>
 <td>红 / 绿 / 蓝：彩色相机的三通道图像；加深度通道记作 RGB-D</td>
@@ -264,6 +348,12 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td>Reinforcement Learning</td>
 <td>强化 / 学习：靠奖励信号试错学策略</td>
 <td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>RLHF</td>
+<td>Reinforcement Learning from Human Feedback</td>
+<td>基于人类反馈的强化学习：常带来讨好用户的"老好人（Yes-Man）"副作用</td>
+<td><a href="../lessons/13-agentic-safety.html">第 13 章</a></td>
 </tr>
 <tr>
 <td>RT-1 / RT-2</td>
@@ -284,6 +374,12 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
 </tr>
 <tr>
+<td>SFT</td>
+<td>Supervised Fine-Tuning</td>
+<td>监督 / 微调：用输入与目标输出配对数据继续训练模型</td>
+<td><a href="../lessons/05-specialization-adaptation.html">第 5 章</a></td>
+</tr>
+<tr>
 <td>TD</td>
 <td>Temporal Difference</td>
 <td>时间上的差分：强化学习里用下一步的价值估计更新当前状态价值</td>
@@ -294,6 +390,12 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td>Tensor Processing Unit</td>
 <td>张量 / 处理 / 单元：Google 自研的神经网络专用芯片</td>
 <td><a href="../lessons/04-gr1-vla-architecture.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>TTS</td>
+<td>Text-To-Speech</td>
+<td>文本 / 转 / 语音：Live API 智能体开口向人追问或播报所用的语音合成</td>
+<td><a href="../lessons/08-er-orchestrator.html">第 8 章</a></td>
 </tr>
 <tr>
 <td>ViT</td>
@@ -318,6 +420,18 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td>Visual Question Answering</td>
 <td>视觉 / 问答：看图回答文字问题的任务与数据</td>
 <td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>VRAM</td>
+<td>Video RAM</td>
+<td>显存：机载边缘芯片或显卡上存放模型权重与激活的内存</td>
+<td><a href="../lessons/09-on-device.html">第 9 章</a></td>
+</tr>
+<tr>
+<td>WBC</td>
+<td>Whole-Body Control</td>
+<td>全身 / 控制：协调双足下肢平衡与双臂末端操作的底层控制器</td>
+<td><a href="../lessons/10-gr2-whole-body-multi-robot.html">第 10 章</a></td>
 </tr>
 </tbody>
 </table>
@@ -363,6 +477,12 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td><a href="../lessons/03-embodied-reasoning.html">第 3 章</a></td>
 </tr>
 <tr>
+<td>auto-amending（自动修宪）</td>
+<td>—</td>
+<td>ASIMOV 框架根据验证集上的漏判和误拒错题，自动给机器人宪法条文补充细微例外条件</td>
+<td><a href="../lessons/12-asimov-constitutions.html">第 12 章</a></td>
+</tr>
+<tr>
 <td>AutoRT</td>
 <td>—</td>
 <td>Google 2024 年用 VLM + LLM + 机器人宪法编排 20+ 台机器人半自主采集 7.7 万条数据的系统</td>
@@ -399,10 +519,28 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
 </tr>
 <tr>
+<td>hindsight labeling（事后重标）</td>
+<td>—</td>
+<td>看完一整段已执行录像后，利用全局上帝视角回过头逐帧标注密集进度分、价值函数与成败原因</td>
+<td><a href="../lessons/14-argon-and-recap.html">第 14 章</a></td>
+</tr>
+<tr>
+<td>interleaved A/B/n（交错盲测）</td>
+<td>—</td>
+<td>在同一台机器人工作台上随机轮换测试多个候选模型，抵消光照、温升与夹爪磨损漂移</td>
+<td><a href="../lessons/11-evaluation-ab-and-veo.html">第 11 章</a></td>
+</tr>
+<tr>
 <td>language motion（语言动作）</td>
 <td>—</td>
 <td>RT-H 在高层任务与底层数字动作之间插入的细粒度短语（如"手臂前伸"）</td>
 <td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>moment finding（时刻定位）</td>
+<td>—</td>
+<td>ER 2 从连续视频流中精确找出关键物理事件发生的那一帧（如杯满停倒，MAE 0.96s）</td>
+<td><a href="../lessons/08-er-orchestrator.html">第 8 章</a></td>
 </tr>
 <tr>
 <td>On-Device</td>
@@ -413,7 +551,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <tr>
 <td>orchestrator（编排者）</td>
 <td>—</td>
-<td>GR 1.5 agentic 系统里负责拆任务、调工具、判成败的一方，由 ER 实现</td>
+<td>GR 1.5/2 agentic 系统里负责拆任务、调工具、判成败与安全路由的一方，由 ER 实现</td>
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
 </tr>
 <tr>
@@ -435,6 +573,12 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td><a href="../lessons/02-google-lineage.html">第 2 章</a></td>
 </tr>
 <tr>
+<td>semantic safety（语义安全）</td>
+<td>—</td>
+<td>超越传统防碰撞，识别由物品属性、因果后果和场景语境决定的高层风险（如微波炉热金属）</td>
+<td><a href="../lessons/12-asimov-constitutions.html">第 12 章</a></td>
+</tr>
+<tr>
 <td>success detection（成功检测）</td>
 <td>—</td>
 <td>判断一个子任务有没有完成，决定进入下一步、重试还是求助</td>
@@ -449,7 +593,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <tr>
 <td>Thinking VLA</td>
 <td>—</td>
-<td>GR 1.5 的 VLA 在出动作前先生成一段自然语言思考（下一步、动作描述）</td>
+<td>GR 1.5 的 VLA 在出动作前先生成一段自然语言思考（下一步、动作描述）并追加进上下文</td>
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
 </tr>
 <tr>
@@ -463,6 +607,18 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td>—</td>
 <td>Google 只对少数申请通过的外部用户开放模型的计划</td>
 <td><a href="../lessons/01-overview.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>Veo world simulator</td>
+<td>—</td>
+<td>基于 Veo 视频生成模型微调出的动作条件化多视角机器人仿真裁判</td>
+<td><a href="../lessons/11-evaluation-ab-and-veo.html">第 11 章</a></td>
+</tr>
+<tr>
+<td>Yes-Man syndrome（老好人综合症）</td>
+<td>—</td>
+<td>大模型因讨好偏好训练，对模糊、被遮挡或物理不可行的危险指令盲目顺从执行的通病</td>
+<td><a href="../lessons/13-agentic-safety.html">第 13 章</a></td>
 </tr>
 </tbody>
 </table>

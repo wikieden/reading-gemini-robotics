@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 14 章 · 前沿模型进场与总复盘：Argon、GR 2.5 与专用模型的位置 · 读懂 Gemini Robotics</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">读懂 Gemini Robotics</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html">讲义目录</a><a href="01-overview.html"><span class="n">1</span>全景：两个模型、八次发布</a><a href="02-google-lineage.html"><span class="n">2</span>前史：Google 机器人十年</a><a href="03-embodied-reasoning.html"><span class="n">3</span>具身推理（ER）：让大模型看懂物理世界</a><a href="04-gr1-vla-architecture.html"><span class="n">4</span>GR 1.0 VLA：云端大脑 + 本地小脑</a><a href="05-specialization-adaptation.html"><span class="n">5</span>专精与适配：长程灵巧、百条示范与跨新本体</a><a href="06-thinking-vla.html"><span class="n">6</span>先想再动：Thinking VLA</a><a href="07-motion-transfer.html"><span class="n">7</span>Motion Transfer：一个模型控制多种身体</a><a href="08-er-orchestrator.html"><span class="n">8</span>ER 当 Orchestrator：把 VLA 变成工具</a><a href="09-on-device.html"><span class="n">9</span>On-Device：断网本地跑与黑盒闭环微调</a><a href="10-gr2-whole-body-multi-robot.html"><span class="n">10</span>GR 2：全身、22 自由度灵巧手与多机协作</a><a href="11-evaluation-ab-and-veo.html"><span class="n">11</span>怎么评测通用机器人策略：真机 A/B 统计与 Veo 世界模拟器</a><a href="12-asimov-constitutions.html"><span class="n">12</span>语义安全：ASIMOV 基准与机器人宪法</a><a href="13-agentic-safety.html"><span class="n">13</span>Agentic 安全：拒绝、求助、急停与抗越狱</a><a href="14-argon-and-recap.html" class="cur"><span class="n">14</span>前沿模型进场与总复盘：Argon、GR 2.5 与专用模型的位置</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="14-argongr-25">第 14 章 · 前沿模型进场与总复盘：Argon、GR 2.5 与专用模型的位置</h1><div class="run"><a class="btn" href="../animations/14-argon-grid-flywheel.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/reading-gemini-robotics/blob/main/code/notebooks/ch14_argon_recap.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch14_argon_recap.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/reading-gemini-robotics
+cd reading-gemini-robotics/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch14_argon_recap.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：到了 2026 年底，Google 自家的通用旗舰大模型 Gemini 4 Argon 没有专门按机器人动作格式微调，凭纯推理就在 ERQA 考了 87%，还能零样本控制机械臂、自己写仿真练手、给录像打标签——那专门训的 Gemini Robotics（ER / VLA / On-Device）还有存在的必要吗？Argon 是怎么反过来当"加速器"，帮 GR 2.5 一口气冲上 200+ 任务、开进奔驰汽车真实产线做到 96% 成功率的？回头看这十四章，整座大厦是怎么一块砖一块砖垒起来的？<br />
+讲解日期：2026-12-05 · 上一章：<a href="../lessons/13-agentic-safety.html">第 13 章 Agentic 安全：拒绝、求助、急停与抗越狱</a> · 下一章：无（全书完）<br />
+对应原文：Argon 开发者博客 <code>materials/text/articles/argon-robotics-devblog.txt</code> 全文（L35–L260）；GR 2.5 官方博客 <code>gr-2-5-blog.txt</code> 全文（L20–L97）；自改进论文 Self-Improving EFM <code>materials/text/papers/self-improving-efm-2509.15155.txt</code> §1–§3。<br />
+本章缩写：AGI = Artificial General Intelligence（通用 / 人工 / 智能）；Real2Sim = Real-to-Simulation（真实 / 到 / 仿真：从真实画面重建数字孪生仿真环境）。其余缩写（GR、ER、VLA、ERQA、DoF、ASIMOV）见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Gemini 4 Argon 进场的四个身份：零样本控制、Real2Sim 造景、事后重标、自改进教练</td>
+</tr>
+<tr>
+<td>2</td>
+<td>零样本控制的秘密武器：为什么在手腕画面画上"2 厘米坐标网格 + 准星"就能直控机械臂？</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Argon 助推 GR 2.5 进奔驰产线：200+ 任务、快 20%–30%、汽车配料 96% 成功率</td>
+</tr>
+<tr>
+<td>4</td>
+<td>全书总复盘：通用前沿模型 vs 专用机器人模型，未来的分工到底怎么划？</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="gemini-4-argon-2026-12-05">第一步：通用前沿模型进场——Gemini 4 Argon 的四个新角色（2026-12-05）</h3>
+<p><strong>类比：请来了一位懂物理、会写引擎、还会当教练的院士。</strong> 院士不用每天亲自站在流水线上拧一万颗螺丝，但他能在遇到陌生难题时现场示范怎么拆招、能把真实车间一键画成电脑游戏让徒弟们日夜苦练、还能看慢动作回放指出徒弟哪一指头使错了劲。</p>
+<p>2026 年 10 月发布的 <strong>Gemini 4 Argon</strong> 就是这样一位"通用前沿模型院士"：不靠专门的机器人动作词表微调，单凭原生多模态纯推理就在第 3 章讲过的 <strong>ERQA 基准上砍下 87%</strong>（对比一年半前 Gemini 2.0 Pro + CoT 的 54.8%，跃升了 <strong>32.2 个百分点</strong>！<code>argon-robotics-devblog.txt</code> L37）。</p>
+<p>开发者博客把 Argon 在机器人全生命周期里的本事拆成<strong>四大角色</strong>（L41–L50）：</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>具体干什么（均附公开提示词范例）</th>
+<th>解决了什么卡点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>① 零样本与先练后干控制</strong>（Robot Control，L43, L53–L96）</td>
+<td>控制四足 Spot（12 腿 + 6 臂 DoF）丢易拉罐进脚踏垃圾桶：<strong>先自己建一个带铰链踏板的 MuJoCo 数字孪生练熟"三足站立踩踏板"平衡</strong>，再上真机并用双智能体（<code>foot-verifier</code> + <code>hand-verifier</code>）核验对准（L55–L66）</td>
+<td>没采过示范的陌生复合技能也能安全试通</td>
+</tr>
+<tr>
+<td><strong>② 一键真转仿（Real2Sim，L45）</strong></td>
+<td>输入一张机器人相机图、一段人类第一视角视频，<strong>甚至一张手绘纸面草图</strong>，直接写出物理校准过的 MuJoCo 仿真场景代码</td>
+<td>打破第 11 章传统仿真"美术建模贵、调参慢"的第一堵墙</td>
+</tr>
+<tr>
+<td><strong>③ 事后密集重标（Hindsight Labeling，L47）</strong></td>
+<td>看完一段历史录像（不管成功还是失败），事后逐帧标注精细灵巧度描述、<strong>密集价值函数（dense value function）</strong>与进度曲线</td>
+<td>把真机哑巴录像变成第 9 章 CLIFT / RL 最急需的密集奖励金矿</td>
+</tr>
+<tr>
+<td><strong>④ 仿真自改进飞轮（Research &amp; Self-Improvement，L49, <code>gr-2-5-blog.txt</code> L88–L95）</strong></td>
+<td>从一个真实镜头裂变出数千次不同摆放的仿真练习，看失败视频自动提出改进假说并验证</td>
+<td>直接当研发引擎催生出了一个月后的 <strong>GR 2.5</strong>！</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Gemini 4 Argon 驱动机器人研发与自改进的四个闭环角色" src="../figures/14-argon-four-roles.png" />
+<em>图 14-1 · Argon 不仅能零样本上机救场，更通过 Real2Sim 造景、事后密集标注与失败归因，把专用 VLA 的数据飞轮转快一个数量级</em></p>
+<h3 id="2-2026-12-05">第二步：零样本直控的视觉脚手架——2 厘米投影网格与夹爪准星（2026-12-05）</h3>
+<p>你一定会好奇：Argon 不是 VLA，没背过这台机械臂的关节标定表，为什么看一眼手腕相机就能把倒下的马克杯扶正、再把揉皱的餐巾纸塞进杯子里（<code>argon-robotics-devblog.txt</code> L71–L96）？</p>
+<p>看博客贴出的真实提示词（L81–L95），秘密全在<strong>视觉坐标脚手架（Visual Coordinate Harness）</strong>——工程师没有让大模型对着一张光秃秃的 RGB 照片凭空猜"往前伸 0.137 米"，而是用相机标定参数，<strong>提前在手腕相机画面 <code>wrist_cam.png</code> 上画好了带物理尺度的刻度网</strong>：</p>
+<ol>
+<li>在桌面高度平面 <span class="arithmatex">\(z = z_{\text{grid}}\)</span> 上，每隔 <strong>2 厘米</strong>把世界坐标 <span class="arithmatex">\((X, Y)\)</span> 投影到图像上并印上<strong>黄色厘米数字</strong>（L91）；</li>
+<li>用<strong>青色十字准星 <code>+</code> 和方括号 <code>[ + ]</code></strong> 画出当前二指夹爪的三维捏合中心与张开连线（L92–L93）。</li>
+</ol>
+<p>算一下这招为什么立竿见影：
+- 没画网格时，大模型得在肚子里心算第 3 章的针孔反投影 <span class="arithmatex">\(X = (p_x - c_x)Z / f_x\)</span> 和手眼旋转矩阵——稍微估错相机倾角就差出 5 厘米，抓马克杯必倒；
+- 画上 <strong>2 厘米标定网格</strong>后，三维几何反解被几行确定性的 OpenCV 代码提前做完了！大模型只需要用它最擅长的视觉阅读力看清："杯柄压在黄色数字 <code>(24, -6)</code> 和 <code>(26, -6)</code> 正中间 <span class="arithmatex">\(\implies\)</span> 直接发指令 <code>move_to(x=25cm, y=-6cm)</code>"！读图格点误差不到半格（<strong>&lt; 1 厘米</strong>），零样本控制当场跑通！</p>
+<p><strong>场景代码</strong>（照 Argon 博客 L88–L94 思想，往手腕相机图上投射 2 cm 世界坐标网格的核心几行）：</p>
+<pre><code class="language-python">def project_world_grid_points(
+    x_cm_range: range, y_cm_range: range, z_table_m: float, cam_extrinsic, fx: float, fy: float, cx: float, cy: float
+) -&gt; list[tuple[int, int, float, float]]:
+    &quot;&quot;&quot;将桌面 z_table_m 上的 2cm 世界坐标网格投影成图像像素点 (u, v)，供 VLM 直接看图报厘米数。&quot;&quot;&quot;
+    overlays = []
+    for x_cm in x_cm_range:
+        for y_cm in y_cm_range:
+            xc, yc, zc = cam_extrinsic.world_to_cam(x_cm / 100.0, y_cm / 100.0, z_table_m)
+            if zc &gt; 0.05:
+                u, v = round(fx * xc / zc + cx), round(fy * yc / zc + cy)
+                overlays.append((u, v, x_cm, y_cm))    # 在 (u, v) 处画黄点与 &quot;(x_cm, y_cm)&quot; 文字
+    return overlays
+</code></pre>
+<p><strong>一句话</strong>：别逼通用大模型心算相机矩阵——把世界坐标网格直接画在图上，几何题秒变看图识字题。</p>
+<h3 id="gr-25-2026-12-05">第三步：GR 2.5 与奔驰产线实测——研发飞轮结出的工业果实（2026-12-05）</h3>
+<p>有了 Argon 在后台批量生成数千场数字孪生仿真练习、诊断失败录像（<code>gr-2-5-blog.txt</code> L88–L95），仅仅相隔一个月（2026 年 11 月 10 日），专职动手的 <strong>Gemini Robotics 2.5</strong> 交出了一份极具说服力的工业成绩单（L20–L73）：</p>
+<ol>
+<li><strong>任务面与速度跃升</strong>（L38–L48）：开箱掌握 <strong>200 多种灵巧任务</strong>；相比上一代基线，成功率提升 <strong>30%–100%</strong>（如夹子装糕点 <span class="arithmatex">\(5\% \to 100\%\)</span>，合工具箱盖 <span class="arithmatex">\(0\% \to 93\%\)</span>），动作执行速度还快了 <strong>20%–30%</strong>！</li>
+<li><strong>真刀真枪进梅赛德斯-奔驰（Mercedes-Benz）汽车总装厂</strong>（L24, L58–L72）：
+   - <strong>分工依然是双模型黄金搭档</strong>（L60）：<strong>Gemini Robotics ER</strong> 盯全局工序流程，<strong>Gemini Robotics 2.5</strong> 控制 Apptronik Apollo 2 人形机器人的双手双臂；
+   - <strong>干什么活</strong>：伸手进零件料箱（supply bins），抓起反光杂乱的金属汽车支架（metal automotive brackets），精准摆进排序料盒（sequencing containers），漏抓或摆歪当场自纠；
+   - <strong>结果</strong>：仅用<strong>几周时间（just a few weeks）</strong>做后训练，迁移到真实奔驰产线几乎零掉点，跑出 <strong>96% 成功率</strong>（L60, L64）！</li>
+</ol>
+<p>算一笔产线节拍账：动作快 25%（耗时乘 <span class="arithmatex">\(0.80\)</span>）且单件成功率达 <span class="arithmatex">\(96\%\)</span>（仅 <span class="arithmatex">\(4\%\)</span> 需补抓一次），每百件金属支架的有效产出节拍比慢速低成功率基线高出一倍不止，真正迈过了工业试点的门槛。</p>
+<h3 id="2026-12-05">第四步：全书总复盘——通用前沿模型进场后，专用机器人模型还剩什么位置？（2026-12-05）</h3>
+<p>合上书之前，回答本专题最核心的那个战略问题：<strong>既然 Gemini 4 Argon 这么聪明，再过两年，专用的 Gemini Robotics VLA 和 On-Device 会被通用大模型彻底吞掉吗？</strong></p>
+<p>把物理定律、算力成本与这 18 个月八次发布的演进摆在桌面上，答案不是"谁取代谁"，而是<strong>三层分工越发清晰</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>模型层</th>
+<th>代表作</th>
+<th>时间尺度与部署位置</th>
+<th>为什么不可替代（物理与经济护城河）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>研发引擎与慢统帅（System 3 / 离线 + 极难兜底）</strong></td>
+<td><strong>Gemini 4 Argon</strong></td>
+<td>秒级～分钟级（云端巨型集群）</td>
+<td>推理最深（ERQA 87%，抗越狱 99.5%），擅长 <strong>Real2Sim 造环境、事后标奖励、零样本啃陌生硬骨头</strong>；但单次推理太贵太慢，不可能每秒调 50 次去控手指搓灯泡</td>
+</tr>
+<tr>
+<td><strong>实时智能体大脑（System 2 / 流式编排）</strong></td>
+<td><strong>Gemini Robotics-ER 2</strong></td>
+<td>亚秒级（云端 Flash 级轻量底座 + Live API）</td>
+<td>专为连续视频流优化：<strong>4 倍速度</strong>跑 Moment-Finding（0.96s）、五档进度跟踪、多机交接与四路安全路由</td>
+</tr>
+<tr>
+<td><strong>高频肌肉小脑（System 1 / 动作生成）</strong></td>
+<td><strong>GR 2.5 VLA / On-Device 2</strong></td>
+<td><strong>20 ms（50 Hz，云边劈分或纯机载 Gemma）</strong></td>
+<td>手握数千小时双臂/全身/五指触觉与运动迁移（MT）先验，<strong>断网不瘫痪、毫秒级延迟补偿平滑</strong>，在奔驰产线上扛每天上万次的高频闭环</td>
+</tr>
+</tbody>
+</table>
+<p>回头看整本书 14 章，其实就是沿着三条铁律一步步生长出来的同一棵树：
+- <strong>第 1–4 章（立骨架）</strong>：总结前十年得失（第 2 章），立下 <strong>ER 看世界（第 3 章）+ 云端主干与本地解码器分块跑 50 Hz（第 1、4 章）</strong> 的基本盘；
+- <strong>第 5–10 章（长本事、扩身体）</strong>：从专精微调（第 5 章）走到 <strong>Thinking VLA 先想再动（第 6 章）</strong>、<strong>Motion Transfer 一模型控多身（第 7 章）</strong>、<strong>ER 2 视频流编排（第 8 章）</strong>、<strong>On-Device 断网飞轮（第 9 章）</strong>，直至 <strong>GR 2 全身与 22 维五指手及多机协作（第 10 章）</strong>；
+- <strong>第 11–14 章（建标尺、筑护栏、转飞轮）</strong>：用 <strong>A/B 统计与 Veo 模拟器（第 11 章）</strong> 量准每一步进退，用 <strong>ASIMOV 宪法与 Agentic 四路路由（第 12、13 章）</strong> 锁住物理风险，最后请进 <strong>Argon 当研发倍增器（第 14 章）</strong>，把机器人送进真实工厂。</p>
+<p><img alt="全书 14 章三层智能架构与研发飞轮总复盘图" src="../figures/14-full-stack-recap.png" />
+<em>图 14-2 · 《读懂 Gemini Robotics》全书总图：Argon 转研发飞轮（离线/零样本），ER 2 管流式编排与安全路由（亚秒级），GR 2.5 / On-Device 跑 50 Hz 跨本体灵巧闭环</em></p>
+<h3 id="2-cm-argon-vla">动画演示：2 cm 视觉网格零样本控制 + Argon 离线造景助推 VLA 数据飞轮</h3>
+<p><img alt="Argon 视觉网格与研发飞轮动画" src="../animations/14-argon-grid-flywheel.gif" /></p>
+<p>可交互版：<a href="../animations/14-argon-grid-flywheel.html">animations/14-argon-grid-flywheel.html</a>（左半开关"2 cm 投影坐标网格与准星"看零样本定位误差对比；右半演示 Argon Real2Sim 裂变仿真 + 事后重标如何把 VLA 产线成功率一步步推上 96%）</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>左半边是手腕俯视画面：关掉网格时纯凭像素盲估世界厘米数偏差大；打开黄色 2 cm 标定网格与青色夹爪准星后，直接读取杯柄所在格点，一抓即中。</li>
+<li>右半边演示闭环研发飞轮：1 段真实产线画面 <span class="arithmatex">\(\xrightarrow{\text{Argon Real2Sim}}\)</span> 1000 个仿真变体练习 <span class="arithmatex">\(\xrightarrow{\text{Argon 事后打标}}\)</span> 蒸馏回专用 GR 2.5 VLA <span class="arithmatex">\(\to\)</span> 奔驰产线 96% 高速运行。</li>
+</ol>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第二步 · 视觉网格高度平面误差）：Argon 零样本控制时，手腕相机画面上的黄色 2 厘米坐标网格是投影在<strong>桌面高度 <span class="arithmatex">\(z_{\text{grid}} = 0\text{ cm}\)</span></strong> 上的。如果相机不是正垂直往下拍，而是斜着 <span class="arithmatex">\(45^\circ\)</span> 往下拍，现在你要抓一个高出桌面 <strong><span class="arithmatex">\(h = 10\text{ cm}\)</span></strong> 的立式马克杯上沿——杯口在照片里压着的那个黄色网格读数，比杯口真实的水平位置偏远了还是偏近了？偏了多少厘米？（画个 <span class="arithmatex">\(45^\circ\)</span> 直角三角形一秒就算出来！）</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第三步 · 产线节拍与返工账）：在汽车支架配料工位上，老基线模型捡放一个零件耗时 <span class="arithmatex">\(T_0 = 10.0\text{ s}\)</span>，一次成功率 <span class="arithmatex">\(p_0 = 60\%\)</span>（失败后由 ER 检测并原地补抓，每次补抓同样耗时 <span class="arithmatex">\(10.0\text{ s}\)</span>、成功率仍是 <span class="arithmatex">\(60\%\)</span>）；升级为 GR 2.5 后，动作快了 <span class="arithmatex">\(20\%\)</span>（单次耗时 <span class="arithmatex">\(T_1 = 8.0\text{ s}\)</span>），一次成功率 <span class="arithmatex">\(p_1 = 96\%\)</span>。（a）利用几何分布期望尝试次数 <span class="arithmatex">\(1/p\)</span>，算出老基线和 GR 2.5 平均完成一件合格配料的期望耗时各是多少秒？（b）一班 8 小时下来，GR 2.5 比老基线多配出多少件支架？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第四步 · 全书综合架构设计）：假设今天让你带队设计一套医院药房夜间自主配药机器人系统（既有固定在分拣台的双臂机械手，又有往护士站送药的轮式机器人，药房地下室部分走廊 Wi-Fi 信号极差，且拿错药零容忍）。请从本书讲过的 <strong>Argon、ER 2、GR 2.5 VLA、On-Device 2、ASIMOV 宪法、Agentic 安全路由、Veo / MuJoCo 评测</strong> 里挑出合适的组件，画出一套你的系统分工方案，并说明每个组件放在哪一层、为什么。</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>前沿院士四般武，直控造景标与研；<br />
+两厘黄格印手腕，几何反解变读盘；<br />
+千场孪生催新秀，奔驰产线九六稳；<br />
+院士造景工长管，快手端侧各司职。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>GM46–GM48。练习做完后，按答错、卡住的地方补上。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ Gemini 4 Argon for Robotics 开发者博客</td>
+<td>全文（<code>argon-robotics-devblog.txt</code>）</td>
+<td>ERQA 87%、Spot 建 MuJoCo 练踩垃圾桶、2cm 视觉坐标网格完整 Prompt、Real2Sim 与事后重标实例</td>
+</tr>
+<tr>
+<td>★ GR 2.5 官方博客</td>
+<td>全文（<code>gr-2-5-blog.txt</code>）</td>
+<td>200+ 任务、奔驰工厂 Apollo 2 试点 96%、推理期安全引导与 Argon 研发加速说明</td>
+</tr>
+<tr>
+<td>Self-Improving Embodied Foundation Models</td>
+<td><code>self-improving-efm-2509.15155.txt</code> §1–§4</td>
+<td>Google 团队关于具身基础模型在真实/仿真闭环中自主提分的方法论原型的学术论文</td>
+</tr>
+<tr>
+<td>本仓库 self-improving-robots 第 10–14 章</td>
+<td>想象训练与总复盘篇</td>
+<td>把 Argon 这类前沿模型驱动的机器人自我进化放进整个 RSI 四层级坐标系里横向审视</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>斜视平面单应投影视差（Planar Homography Parallax）</strong>：当参考网格画在平面 <span class="arithmatex">\(Z_{\text{world}} = 0\)</span> 上，高出平面 <span class="arithmatex">\(h\)</span> 的物点沿视线（俯角 <span class="arithmatex">\(\alpha\)</span>）投向桌面的表观交点水平偏移 <span class="arithmatex">\(\Delta X = h / \tan\alpha\)</span>；唯独正上方正交俯视（<span class="arithmatex">\(\alpha = 90^\circ\)</span>）或把网格重投影到物高平面 <span class="arithmatex">\(z_{\text{grid}} = h\)</span> 时视差为零。</li>
+<li><strong>几何重试吞吐率（Geometric Retry Throughput）</strong>：单次尝试耗时 <span class="arithmatex">\(T\)</span>、独立成功概率 <span class="arithmatex">\(p\)</span>，直至成功所需的期望尝试次数为 <span class="arithmatex">\(\mathbb{E}[N] = \sum_{k=1}^\infty k(1-p)^{k-1}p = 1/p\)</span>，单件期望周期为 <span class="arithmatex">\(T/p\)</span>，单位时间有效吞吐率为 <span class="arithmatex">\(\lambda_{\text{eff}} = p / T\)</span>——同时提高 <span class="arithmatex">\(p\)</span> 和缩短 <span class="arithmatex">\(T\)</span> 对吞吐率产生乘性倍增效应！</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\Delta X_{\text{parallax}} = h / \tan\alpha\)</span></td>
+<td>斜俯角 <span class="arithmatex">\(\alpha\)</span> 的相机用桌面网格读高为 <span class="arithmatex">\(h\)</span> 的物体时产生的水平视差</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbb{E}[T_{\text{item}}] = T_{\text{attempt}} / p\)</span></td>
+<td>单次耗时 <span class="arithmatex">\(T_{\text{attempt}}\)</span>、独立成功率 <span class="arithmatex">\(p\)</span>（失败即重试）时的单件期望完工时间</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\text{ThroughputGain} = \frac{p_1 / T_1}{p_0 / T_0} = \frac{p_1}{p_0} \cdot \frac{T_0}{T_1}\)</span></td>
+<td>成功率与单次速度同步提升带来的综合产线吞吐率倍数</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python 标准库。代码在仓库本地 <code>gemini-robotics/solutions/chapter-code/ch14_argon_recap.py</code>，配套测试 <code>tests/test_ch14.py</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd gemini-robotics/solutions/chapter-code  
+uv run python ch14_argon_recap.py  
+uv run pytest tests/test_ch14.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步 ERQA 跨代跃升</td>
+<td><span class="arithmatex">\(54.8\% \to 87.0\%\)</span></td>
+<td><code>erqa_evolution()</code></td>
+<td>绝对 <code>+32.2 pp</code>，剩余错题率降为原来的 <code>0.288</code>（缩减超七成）</td>
+</tr>
+<tr>
+<td>第二步 2 cm 网格量化误差</td>
+<td>半格最大定位偏置</td>
+<td><code>grid_quant_bound_cm(2.0)</code></td>
+<td>读最近格点单轴最坏误差 <code>1.0 cm</code>（插值半格以内 <code>&lt; 0.5 cm</code>）</td>
+</tr>
+<tr>
+<td>第三步 产线有效吞吐倍增</td>
+<td><span class="arithmatex">\((p_1 / T_1) / (p_0 / T_0)\)</span></td>
+<td><code>kitting_throughput_gain(10.0, 0.70, 7.5, 0.96)</code></td>
+<td>单次快 <code>25%</code> + 成功率 <code>70%-&gt;96%</code> <span class="arithmatex">\(\implies\)</span> 小时有效件数涨 <strong><code>1.83 倍</code></strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def expected_item_seconds(attempt_s: float, success_prob: float) -&gt; float:
+    return attempt_s / success_prob                   # 几何分布期望：平均做 1/p 次才成一件
+
+def kitting_throughput_gain(t0: float, p0: float, t1: float, p1: float) -&gt; dict:
+    items_per_hr_0 = 3600.0 / expected_item_seconds(t0, p0)
+    items_per_hr_1 = 3600.0 / expected_item_seconds(t1, p1)
+    return {&quot;iph_old&quot;: items_per_hr_0, &quot;iph_new&quot;: items_per_hr_1, &quot;gain_ratio&quot;: items_per_hr_1 / items_per_hr_0}
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ol>
+<li>看 Argon 博客的零样本提示词原文（<code>argon-robotics-devblog.txt</code> L91）：它特意把网格高度设在了一个<strong>可调变量 <code>grid_z</code></strong>（而不是写死在桌面 <code>z=0</code>）！抓倒下的杯子时 <code>grid_z</code> 设在杯身高度，塞餐巾纸进立起的杯口时把 <code>grid_z</code> 抬到杯口高度，一举消除了斜拍视差——这就是顶级工程团队藏在提示词细节里的真功夫。</li>
+<li>产线账里最怕的不是"动作慢 20%"，而是"失败返工"：成功率 50% 时平均每件要做 2 次，一旦某次失败把零件卡死在夹具里触发人工介入（MTBF 事故），停线 5 分钟就抵消了整整一小时的提速！所以奔驰试点报出的 <strong>96% 成功率</strong>比单纯动作变快值钱得多。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>给 <code>expected_item_seconds</code> 加一个"每次失败有 5% 概率卡料需人工处理 180 秒"的惩罚项，再算算 70% 成功率与 96% 成功率的真实小时产量差了多少倍！</li>
+</ul><nav class="pager"><a href="13-agentic-safety.html">← 第 13 章 · Agentic 安全：拒绝、求助、急停与抗越狱</a><span></span></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/reading-gemini-robotics">github.com/wikieden/reading-gemini-robotics</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="315" viewBox="0 0 750 315">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">Gemini 4 Argon（ERQA 87%）在机器人全栈中的四个角色</text>
+<text x="16.0" y="305.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">来源：argon-robotics-devblog.txt 与 gr-2-5-blog.txt —— 前沿通用模型变身机器人研发倍增器</text>
+<rect x="275.0" y="122.0" width="200.0" height="76.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="375.0" y="149.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">Gemini 4 Argon</text>
+<text x="375.0" y="166.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">纯推理 ERQA 87%</text>
+<text x="375.0" y="181.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">抗越狱 99.5%</text>
+<rect x="24.0" y="56.0" width="214.0" height="74.0" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4" opacity="1"/>
+<text x="131.0" y="83.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold">① 零样本 / 先仿后真控制</text>
+<text x="131.0" y="98.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">手腕印 2cm 黄格+准星直控机械臂</text>
+<text x="131.0" y="111.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">Spot 自建垃圾桶 MuJoCo 练平衡</text>
+<rect x="512.0" y="56.0" width="214.0" height="74.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="619.0" y="83.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold">② Real2Sim 一键造景</text>
+<text x="619.0" y="98.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">从相机图、人类视频甚至纸面草图</text>
+<text x="619.0" y="111.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">重建物理校准的数字孪生环境</text>
+<rect x="24.0" y="192.0" width="214.0" height="74.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="131.0" y="219.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold">③ 事后密集重标</text>
+<text x="131.0" y="234.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">回看历史成败录像，逐帧补标</text>
+<text x="131.0" y="247.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">密集价值函数与灵巧度进度</text>
+<rect x="512.0" y="192.0" width="214.0" height="74.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="619.0" y="219.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold">④ 自改进研发飞轮</text>
+<text x="619.0" y="234.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">单镜头裂变数千仿真练习+归因</text>
+<text x="619.0" y="247.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#4b5563" text-anchor="middle" font-weight="normal">助推 GR 2.5 进奔驰产线达 96%</text>
+<line x1="275.0" y1="132.5" x2="238.0" y2="122.4" stroke="#2563eb" stroke-width="1.6"/>
+<polygon points="238.0,122.4 246.8,120.4 244.5,128.6" fill="#2563eb" stroke="#2563eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="475.0" y1="132.5" x2="512.0" y2="122.4" stroke="#2563eb" stroke-width="1.6"/>
+<polygon points="512.0,122.4 505.5,128.6 503.2,120.4" fill="#2563eb" stroke="#2563eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="275.0" y1="188.3" x2="238.0" y2="198.7" stroke="#2563eb" stroke-width="1.6"/>
+<polygon points="238.0,198.7 244.5,192.5 246.8,200.6" fill="#2563eb" stroke="#2563eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="475.0" y1="188.3" x2="512.0" y2="198.7" stroke="#2563eb" stroke-width="1.6"/>
+<polygon points="512.0,198.7 503.2,200.6 505.5,192.5" fill="#2563eb" stroke="#2563eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+</svg>

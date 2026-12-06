@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 10 章 · GR 2：全身、22 自由度灵巧手与多机协作 · 读懂 Gemini Robotics</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">读懂 Gemini Robotics</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html">讲义目录</a><a href="01-overview.html"><span class="n">1</span>全景：两个模型、八次发布</a><a href="02-google-lineage.html"><span class="n">2</span>前史：Google 机器人十年</a><a href="03-embodied-reasoning.html"><span class="n">3</span>具身推理（ER）：让大模型看懂物理世界</a><a href="04-gr1-vla-architecture.html"><span class="n">4</span>GR 1.0 VLA：云端大脑 + 本地小脑</a><a href="05-specialization-adaptation.html"><span class="n">5</span>专精与适配：长程灵巧、百条示范与跨新本体</a><a href="06-thinking-vla.html"><span class="n">6</span>先想再动：Thinking VLA</a><a href="07-motion-transfer.html"><span class="n">7</span>Motion Transfer：一个模型控制多种身体</a><a href="08-er-orchestrator.html"><span class="n">8</span>ER 当 Orchestrator：把 VLA 变成工具</a><a href="09-on-device.html"><span class="n">9</span>On-Device：断网本地跑与黑盒闭环微调</a><a href="10-gr2-whole-body-multi-robot.html" class="cur"><span class="n">10</span>GR 2：全身、22 自由度灵巧手与多机协作</a><a href="11-evaluation-ab-and-veo.html"><span class="n">11</span>怎么评测通用机器人策略：真机 A/B 统计与 Veo 世界模拟器</a><a href="12-asimov-constitutions.html"><span class="n">12</span>语义安全：ASIMOV 基准与机器人宪法</a><a href="13-agentic-safety.html"><span class="n">13</span>Agentic 安全：拒绝、求助、急停与抗越狱</a><a href="14-argon-and-recap.html"><span class="n">14</span>前沿模型进场与总复盘：Argon、GR 2.5 与专用模型的位置</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="10-gr-222">第 10 章 · GR 2：全身、22 自由度灵巧手与多机协作</h1><div class="run"><a class="btn" href="../animations/10-whole-body-collab.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/reading-gemini-robotics/blob/main/code/notebooks/ch10_gr2_whole_body.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch10_gr2_whole_body.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/reading-gemini-robotics
+cd reading-gemini-robotics/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch10_gr2_whole_body.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：从站在原地动上半身，到走过去蹲下捡地板上的水壶、再用 22 个关节的五指手系垃圾袋，Gemini Robotics 2 跨过了哪几道物理门槛？为什么五指手"拧下灯泡"成功率 92%，反过来"拧上灯泡"却掉到 36%？不同形状的两台机器人（人形 Apollo 2 和机械臂 Franka Duo）是怎么配合干同一件活的？既然 GR 2 没有发技术报告，哪些是官方给的铁数字，哪些是我们按运控架构做的工程推演？<br />
+讲解日期：2026-12-05 · 上一章：<a href="../lessons/09-on-device.html">第 9 章 On-Device：断网本地跑与黑盒闭环微调</a> · 下一章：<a href="../lessons/11-evaluation-ab-and-veo.html">第 11 章 怎么评测通用机器人策略</a><br />
+对应原文：GR 2 官方博客 <code>materials/text/articles/gr-2-blog.txt</code> 全文（L14–L95）；ER 2 官方博客 <code>gr-er-2-blog.txt</code> 多机协作 L61, L132–L135；GR 2 安全报告 <code>materials/text/reports/gr-2-safety-report.txt</code> §1 系统架构 L33–L65。<br />
+本章缩写：WBC = Whole-Body Control（全身 / 控制）；CoM = Center of Mass（质心）。其余缩写（GR、VLA、ER、DoF 等）见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>从半身固定到"从脚到指尖"：全身协调把工作空间从桌面扩到整间屋</td>
+</tr>
+<tr>
+<td>2</td>
+<td>22 自由度五指手真相：为什么"拧下灯泡 92%"而"拧上灯泡 36%"？</td>
+</tr>
+<tr>
+<td>3</td>
+<td>多机协作：人形跑腿 + 工业双臂精装，靠什么对齐交接？</td>
+</tr>
+<tr>
+<td>4</td>
+<td>划清界限：GR 2 官方公开了什么 vs 底层控制接口的合理推演</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-12-05">第一步：从桌面上半身到人形全身——扩大可达域，守住支撑多边形（2026-12-05）</h3>
+<p><strong>类比：被绑在椅子上够东西 vs 站起来走两步蹲下捡。</strong> 在 GR 1.0 和 1.5 里，哪怕用的是 Apollo 人形机器人，双腿也是站桩锁死的，只动腰部以上的双臂做桌面活（<code>gr-2-blog.txt</code> L46）。可现实家里掉在地板上的玩具、塞在货架最底层的浇水壶，不迈腿、不弯膝盖根本够不着！</p>
+<p>2026 年 7 月的 <strong>Gemini Robotics 2</strong> 第一次把控制范围扩到了<strong>"从脚底到指尖（from feet to fingertips）"的整台人形机器人</strong>（<code>gr-2-blog.txt</code> L14, L26, L48）：给一句 <code>"把浇水壶放进底层货架的绿框里"</code>，Apollo 2 自己走到桌前、拿起水壶、迈步走到货架前、屈膝蹲下把水壶塞进底层（L48）。</p>
+<p>用最朴素的几何与静力学算两笔全身账（人形平衡与全身运控详见 <a href="https://wikieden.github.io/robot-motion-rl/lessons/13-lipm-zmp.html">《机器人运控与强化学习》第 13 章 LIPM 与 ZMP</a> 及 <a href="https://wikieden.github.io/robot-motion-rl/lessons/14-convex-mpc.html">第 14 章 凸 MPC 与 WBC</a>）：</p>
+<ol>
+<li><strong>可达高度区间倍增</strong>：设肩高 <span class="arithmatex">\(h_{\text{shoulder}} = 1.35\text{ m}\)</span>，臂长 <span class="arithmatex">\(l_{\text{arm}} = 0.65\text{ m}\)</span>。站桩不动腿时，指尖最低只能探到 <span class="arithmatex">\(1.35 - 0.65 = \mathbf{0.70\text{ m}}\)</span>（桌面高度），地板（<span class="arithmatex">\(0\text{ m}\)</span>）差了整整 70 厘米；加上屈膝下蹲降低髋高 <span class="arithmatex">\(\Delta h_{\text{crouch}} = 0.55\text{ m}\)</span> 与俯身前倾 <span class="arithmatex">\(\Delta h_{\text{torso}} = 0.20\text{ m}\)</span> 后，最低触达高度降到 <span class="arithmatex">\(0.70 - 0.75 = -0.05\text{ m}\)</span>，地板到高架全覆盖！</li>
+<li><strong>蹲捡时的质心平衡约束</strong>：伸手往前探并拎起质量 <span class="arithmatex">\(m_{\text{obj}}\)</span>、水平前伸距离 <span class="arithmatex">\(x_{\text{obj}}\)</span> 的水壶时，人与物的合成质心（CoM = Center of Mass）水平投影必须落在双脚围成的<strong>支撑多边形（support polygon）</strong> <span class="arithmatex">\([x_{\min}, x_{\max}]\)</span> 内，否则整台机器人就会往前栽倒：</li>
+</ol>
+<p>$<span class="arithmatex">\(x_{\text{CoM}} = \frac{M_{\text{robot}}\,x_{\text{body}} + m_{\text{obj}}\,x_{\text{obj}}}{M_{\text{robot}} + m_{\text{obj}}} \in [x_{\text{foot, min}},\ x_{\text{foot, max}}]\)</span>$</p>
+<p><strong>例子</strong>：机器人重 <span class="arithmatex">\(M_{\text{robot}} = 70\text{ kg}\)</span>，双脚前后支撑范围 <span class="arithmatex">\([-0.10,\ +0.18]\text{ m}\)</span>（脚掌长 28 cm）。它往前伸手到 <span class="arithmatex">\(x_{\text{obj}} = +0.55\text{ m}\)</span> 拎起一壶 <span class="arithmatex">\(m_{\text{obj}} = 5\text{ kg}\)</span> 的水——如果不把屁股往后坐（<span class="arithmatex">\(x_{\text{body}} = +0.16\text{ m}\)</span>），合成质心 <span class="arithmatex">\(x_{\text{CoM}} = (70 \times 0.16 + 5 \times 0.55) / 75 = 13.95 / 75 = \mathbf{+0.186\text{ m}} &gt; 0.18\text{ m}\)</span>，当场前倾翻车！全身控制必须自动把臀部往后移到 <span class="arithmatex">\(x_{\text{body}} = +0.05\text{ m}\)</span>，把 <span class="arithmatex">\(x_{\text{CoM}}\)</span> 拉回安全的 <span class="arithmatex">\(+0.083\text{ m}\)</span>。</p>
+<p>看博客公开的 <strong>Apollo + Inspire 手全身操控</strong>三项带误差棒实测数字（<code>gr-2-blog.txt</code> L34）：
+- 从货架拿（Pick up from shelf）：<strong>76.3%</strong>
+- 从桌面拿（Pick up from table）：<strong>68.4%</strong>
+- <strong>从地板蹲捡（Pick up from floor）</strong>：<strong>45.7%</strong> —— 比桌面低了 22.7 个百分点，正好印证了"既要大屈膝保持全身平衡、头部俯视相机视角又剧烈变化"是全身控制最硬的骨头！</p>
+<h3 id="22-92-362026-12-05">第二步：22 自由度五指灵巧手——为什么"拧下 92%"而"拧上 36%"？（2026-12-05）</h3>
+<p>更让人眼前一亮的是，<strong>同一个 GR 2 模型检查点</strong>（不换权重！L36）同时控制三种跨度极大的机身配置：
+1. Apollo 2 + <strong>22-DoF 五指 SharpaWave 灵巧手</strong>（单手 22 个独立运动自由度，双臂加双手自由度远超前代！L36, L56）；
+2. Apollo 2 + Inspire 五指手；
+3. Franka Duo 工业双臂 + Robotiq 平行二指夹爪（拾放 74.2%、工具配料 78.9%、精密插装 <strong>89.6%</strong>，L40）。</p>
+<p>仔细读博客图注里 <strong>22-DoF SharpaWave 五指手</strong>的五个单项成绩（L38），千万别只看最高分，对比着看最有味道：</p>
+<table>
+<thead>
+<tr>
+<th>五指灵巧手任务</th>
+<th>成功率</th>
+<th>物理接触特征</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>拧下灯泡（Unscrew bulb）</strong></td>
+<td><strong>92%</strong></td>
+<td>初始灯泡已经在灯座里对准了！手指只需包拢搓转，最后脱扣容错极宽</td>
+</tr>
+<tr>
+<td>系垃圾袋（Tie trash bag）</td>
+<td>44%</td>
+<td>软薄膜形变不可测，双手指尖穿洞易漏</td>
+</tr>
+<tr>
+<td>捏封自封袋（Ziplock）</td>
+<td>40%</td>
+<td>拇指食指需沿窄骨条持续施压滑行，偏 2 mm 就滑脱</td>
+</tr>
+<tr>
+<td><strong>拧上灯泡（Screw bulb）</strong></td>
+<td><strong>36%</strong></td>
+<td><strong>必须先把灯泡螺纹轴线与灯座孔对准到毫米/几度以内</strong>，歪一点就卡扣（cross-thread）！</td>
+</tr>
+<tr>
+<td>扫垃圾进簸箕（Dustpan）</td>
+<td>32%</td>
+<td>双手长杆工具配合 + 零碎颗粒动态滚动</td>
+</tr>
+</tbody>
+</table>
+<p>你看：<strong>拧下 92% vs 拧上 36%</strong>，一正一反差了 <strong>56 个百分点</strong>！这在机器人学里叫<strong>漏斗效应（funnel asymmetry）</strong>：拆卸是"从窄约束往自由空间走"（越走越松），装配是"从自由空间往亚毫米螺纹约束孔里钻"（没有精细触觉反馈时，纯靠视觉控制 22 维手指极易在入口处卡死）。博客也非常诚实地写了一句：<code>"the multi-finger dexterous manipulation remains challenging"</code>（多指灵巧操作依然充满挑战，L36）。</p>
+<p><img alt="GR 2 单一检查点跨三机身实测成功率对比" src="../figures/10-gr2-benchmarks.png" />
+<em>图 10-1 · GR 2 博客实测：同一权重控制三种身体；平行爪精密插装已达 89.6%，而全身蹲捡（45.7%）与五指拧入（36%）清楚标出了当前前沿的物理难点</em></p>
+<p><strong>一句话</strong>：GR 2 把一个检查点推到了全身移动 + 22 维五指手，大动作和拆卸已很稳，毫米级对准的多指装配仍是攻坚区。</p>
+<h3 id="2026-12-05_1">第三步：多机协作——靠"共享语义"让不同工种打配合（2026-12-05）</h3>
+<p>工厂和家庭里没有哪一种机器人是万能的：双足人形能跨地形去远处货架搬料，但站姿晃动大，不如固定在重型工作台上的工业双臂（Franka Duo）插装精度高（89.6%）。</p>
+<p>ER 2 + GR 2 引入了<strong>异构多机协作（Multi-Robot Collaboration）</strong>（<code>gr-2-blog.txt</code> L22, L28，<code>gr-er-2-blog.txt</code> L61, L132–L135）：
+- 不需要给两台机器人硬编码复杂的底层关节同步协议，而是由顶层的 <strong>ER 2 编排器通过"共享语义理解（shared semantic understanding）"</strong>统一调度；
+- 比如定义一块桌边<strong>交接区（handoff zone）</strong>：ER 2 先调 <code>apollo_vla("把零件盒搬到工作台左侧交接区")</code>，从视频流确认盒子放稳且 Apollo 手臂撤出安全距离后，立刻调 <code>franka_vla("从交接区取出零件做精密插装")</code>。</p>
+<p><strong>场景代码</strong>（单个 ER 2 会话按工种把子任务派发给两台异构机器人的工具路由模式）：</p>
+<pre><code class="language-python">ROBOT_FLEET = {
+    &quot;apollo_2&quot;: {&quot; strengths&quot;: &quot;walk, shelf/floor reach&quot;, &quot;vla_endpoint&quot;: apollo_client},
+    &quot;franka_duo&quot;: {&quot;strengths&quot;: &quot;sub-mm tabletop insertion&quot;, &quot;vla_endpoint&quot;: franka_client},
+}
+
+def dispatch_robot_step(robot_id: str, sub_instruction: str, handoff_zone_clear: bool) -&gt; dict:
+    &quot;&quot;&quot;ER 2 多机调度工具：交接区未清空时禁止另一台机械臂伸入，防双机碰撞。&quot;&quot;&quot;
+    if &quot;handoff&quot; in sub_instruction and not handoff_zone_clear:
+        return {&quot;status&quot;: &quot;BLOCKED&quot;, &quot;reason&quot;: &quot;Wait for partner robot to retract from handoff zone&quot;}
+    return ROBOT_FLEET[robot_id][&quot;vla_endpoint&quot;].execute(sub_instruction)
+</code></pre>
+<h3 id="gr-2-vs-2026-12-05">第四步：严格分栏——GR 2 公开了什么 vs 底层控制接口推演（2026-12-05）</h3>
+<p>从 GR 2 起，Google 不再发 50 页的 arXiv 架构论文，只发博客、模型卡和安全报告。为了不被宣传片带偏，我们把<strong>板上钉钉的公开事实</strong>和<strong>结合运控常识的工程推测</strong>列成两栏对照（下肢运控强化学习策略见 <a href="https://wikieden.github.io/robot-motion-rl/lessons/01-layers-pd.html">《机器人运控与强化学习》第 1 章 三层结构与 PD 接口</a>）：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>官方明确公开的事实</th>
+<th>合理的工程推演（官方未披露，标明推测）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>模型组成</strong></td>
+<td>三剑客并列：GR 2（VLA）、ER 2（基于 Gemini 3.5 Flash，128k 上下文）、On-Device 2（基于 Gemma）（<code>gr-2-blog.txt</code> L24–L30，<code>gr-er-2-card.txt</code> L37）</td>
+<td>GR 2 的云端主干大概率同步升级到了 Gemini 3.x 代系的蒸馏底座</td>
+</tr>
+<tr>
+<td><strong>多本体权重</strong></td>
+<td><strong>同一个 GR 2 检查点</strong>直控 Apollo+Sharpa 手、Apollo+Inspire 手、Franka+Robotiq 爪（<code>gr-2-blog.txt</code> L36）</td>
+<td>沿用并扩展了 GR 1.5 的 Motion Transfer 架构，为 22-DoF 灵巧手和全身自由度配置了专属动作进出头</td>
+</tr>
+<tr>
+<td><strong>人形双腿怎么走不摔？</strong></td>
+<td>博客只说"converts vision and language input into motor control... walk, crouch, stretch"（L22, L26, L48），并坦承移动速度还有待提升（L48）</td>
+<td><strong>推测分层控制</strong>：VLA 在 30–50 Hz 输出上半身关节/末端轨迹 + 躯干/步态速度与下蹲高度指令，最底层的双足高频动态平衡（200–1000 Hz 力矩/PD 闭环）仍由机载全身强化学习运控器（WBC）守底，而非云端大模型每毫秒直驱踝关节力矩</td>
+</tr>
+<tr>
+<td><strong>多机怎么防撞？</strong></td>
+<td>ER 2 用共享语义做任务交接（<code>gr-er-2-blog.txt</code> L134）</td>
+<td>高层靠 ER 2 划分时空交接区（时分复用），底层仍需各机器人本地避障/安全监控兜底</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="全身质心平衡几何与 GR 2 公开事实 vs 推测对照" src="../figures/10-whole-body-and-facts.png" />
+<em>图 10-2 · 左：屈膝前探拿重物时臀部后移保持合成质心落在脚掌内；右：把 GR 2 已公开事实与底层 WBC 接口推演严格分开</em></p>
+<h3 id="_2">动画演示：人形全身蹲捡的质心平衡 + 双机交接流水线</h3>
+<p><img alt="GR 2 全身蹲捡与多机协作动画" src="../animations/10-whole-body-collab.gif" /></p>
+<p>可交互版：<a href="../animations/10-whole-body-collab.html">animations/10-whole-body-collab.html</a>（拖动重物质量 <span class="arithmatex">\(m_{\text{obj}}\)</span> 与下蹲后坐补偿量，观察合成质心红线是否跌出脚掌支撑区；后半拍演示 Apollo 2 搬运至交接区后 Franka Duo 接力精装）</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>左半边演示 Apollo 2 蹲捡水壶：蓝线是脚掌支撑区间，橙点是人+壶合成质心投影。关掉"髋部后移补偿"时质心越过脚尖前倾报警；开启全身协调后臀部自动后坐稳住质心。</li>
+<li>右半边演示多机协作时间轴：Apollo 2 负责远距取料放进黄色交接区并撤手，ER 2 确认清空后唤醒 Franka Duo 做高精度插装。</li>
+</ol>
+<h2 id="_3">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步 · 全身质心平衡计算）：一台质量 <span class="arithmatex">\(M = 60\text{ kg}\)</span> 的人形机器人站在原地，脚掌前后支撑区间为 <span class="arithmatex">\([-0.08,\ +0.16]\text{ m}\)</span>（以踝关节正上方为 <span class="arithmatex">\(0\)</span>，向前为正）。它伸长手臂在 <span class="arithmatex">\(x_{\text{obj}} = +0.64\text{ m}\)</span> 处提起一只 <span class="arithmatex">\(m = 6\text{ kg}\)</span> 的零件箱。为了留出 <span class="arithmatex">\(0.02\text{ m}\)</span> 的安全裕度（即要求合成质心 <span class="arithmatex">\(x_{\text{CoM}} \le +0.14\text{ m}\)</span>），机器人的躯干自身质心 <span class="arithmatex">\(x_{\text{body}}\)</span> 最多只能在什么位置（需要比 <span class="arithmatex">\(0.14\text{ m}\)</span> 往后收多少厘米）？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第二步 · 漏斗效应与硬件选型）：看本章第二节的公开数据，Franka + 二指平行夹爪在"精密插装"上拿到了 <span class="arithmatex">\(89.6\%\)</span>，而 Apollo + 22 自由度五指手在"拧上灯泡"上只有 <span class="arithmatex">\(36\%\)</span>。如果你是汽车产线的算法负责人，今天就要上线一个"把螺栓对准螺孔拧进去"的工位，你会给机械臂配 22 自由度五指灵巧手，还是平行夹爪/专用套筒？在什么任务上五指灵巧手才是不可替代的？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第四步 · 区分公开事实与推测）：有人看完 GR 2 宣传视频后在技术评审会上说："Google 已经用云端一个 Transformer 每毫秒直接输出人形全身 50 个电机的电流，彻底淘汰底层运控控制器了！"请用本章和第 1、4 章学过的证据指出这句话里至少两处站不住脚的地方。</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_4">口诀</h2>
+<blockquote>
+<p>站桩难够地板壶，屈膝后坐守脚心；<br />
+同个权重控三身，二指八九五指艰；<br />
+拧下九二拧上三，逆向入孔差毫厘；<br />
+人形跑腿双臂装，事实推测两栏清。</p>
+</blockquote>
+<h2 id="_5">本章复习卡片</h2>
+<p>GM34–GM36。练习做完后，按答错、卡住的地方补上。</p>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_7">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ GR 2 官方博客</td>
+<td>全文（<code>gr-2-blog.txt</code>）</td>
+<td>全身操控三项数字、22-DoF SharpaWave 五项数字、Franka 三项数字的原始出处</td>
+</tr>
+<tr>
+<td>ER 2 官方博客</td>
+<td><code>gr-er-2-blog.txt</code> L132–L142</td>
+<td>Apollo 2 与 Franka Duo 跨机交接的共享语义编排说明</td>
+</tr>
+<tr>
+<td>本仓库 <a href="https://wikieden.github.io/robot-motion-rl/lessons/01-layers-pd.html">robot-motion-rl 第 1 章</a> 与 <a href="https://wikieden.github.io/robot-motion-rl/lessons/14-convex-mpc.html">第 14 章</a></td>
+<td>全章</td>
+<td>高层导航/VLA、中层全身跟踪 RL/WBC 与底层千赫兹电机 PD 环的真实分工</td>
+</tr>
+<tr>
+<td>本仓库 <a href="https://wikieden.github.io/reading-gr00t2/lessons/08-humanoid.html">gr00t2 第 8 章 人形全身控制</a></td>
+<td>全章</td>
+<td>NVIDIA GR00T 2 在人形全身遥操作与分层控制上的公开架构，可与 GR 2 互相对照</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">数学原理</h3>
+<ul>
+<li><strong>静力学质心投影（Static CoM Projection）</strong>：低速准静态下零力矩点（ZMP）退化为总质心地面投影 <span class="arithmatex">\(x_{\text{CoM}} = \frac{\sum_i m_i x_i}{\sum_i m_i}\)</span>；当末端携带外负载在远端作业时，零空间（null-space）全身姿态调节通过反向移动重质量躯干链节抵消倾覆力矩 <span class="arithmatex">\(\tau_{\text{tip}} = m_{\text{obj}} g (x_{\text{obj}} - x_{\text{edge}})\)</span>。</li>
+<li><strong>装配配置空间体积比</strong>：拆卸终态集合体积 <span class="arithmatex">\(\text{Vol}(\mathcal{X}_{\text{free}}) \propto L^3\)</span>，而螺纹/轴孔配合入口集合体积 <span class="arithmatex">\(\text{Vol}(\mathcal{X}_{\text{mate}}) \propto \epsilon_x^2 \epsilon_\theta\)</span>（间隙 <span class="arithmatex">\(\epsilon_x \sim 0.5\text{ mm}\)</span>、偏角 <span class="arithmatex">\(\epsilon_\theta \sim 2^\circ\)</span>），随机探索命中概率相差数个数量级。</li>
+</ul>
+<h3 id="_9">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(x_{\text{CoM}} = \frac{M_{\text{robot}}x_{\text{body}} + m_{\text{obj}}x_{\text{obj}}}{M_{\text{robot}} + m_{\text{obj}}}\)</span></td>
+<td>机器人拎起外物后的合成水平质心位置</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x_{\text{body}} \le \frac{(M_{\text{robot}} + m_{\text{obj}})x_{\max} - m_{\text{obj}}x_{\text{obj}}}{M_{\text{robot}}}\)</span></td>
+<td>不越过前脚掌边界 <span class="arithmatex">\(x_{\max}\)</span> 所允许的最靠前躯干质心位置</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\([z_{\min}, z_{\max}] = [h_{\text{shoulder}} - \Delta h_{\text{crouch}} - l_{\text{arm}},\ h_{\text{shoulder}} + l_{\text{arm}}]\)</span></td>
+<td>加上下蹲量 <span class="arithmatex">\(\Delta h_{\text{crouch}}\)</span> 后的垂直手部可达区间</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python 标准库。代码在仓库本地 <code>gemini-robotics/solutions/chapter-code/ch10_gr2_whole_body.py</code>，配套测试 <code>tests/test_ch10.py</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd gemini-robotics/solutions/chapter-code  
+uv run python ch10_gr2_whole_body.py  
+uv run pytest tests/test_ch10.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步 站桩 vs 屈膝可达域</td>
+<td><span class="arithmatex">\(h_s - \Delta h - l\)</span></td>
+<td><code>vertical_reach_range(1.35, 0.65, crouch=0.75)</code></td>
+<td>站桩最低 <code>0.70</code> m（够不着地）<span class="arithmatex">\(\to\)</span> 屈膝俯身 <code>-0.05</code> m（触地）</td>
+</tr>
+<tr>
+<td>第一步 拎壶合成质心与后坐</td>
+<td>质心加权平均</td>
+<td><code>combined_com_x(70, 0.16, 5, 0.55)</code> / <code>(70, 0.05, ...)</code></td>
+<td>不后坐 <code>+0.186</code> m（越过 <code>+0.18</code> 翻车）<span class="arithmatex">\(\to\)</span> 后坐后 <code>+0.083</code> m（稳）</td>
+</tr>
+<tr>
+<td>第二步 三机身公开成绩汇总</td>
+<td>博客三组柱状图均值与极差</td>
+<td><code>gr2_public_benchmarks()</code></td>
+<td>拧下 <code>92%</code> vs 拧上 <code>36%</code>（差 <code>56</code> pp）；Franka 均分 <code>80.9%</code> vs 五指手 <code>48.8%</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def combined_com_x(m_robot: float, x_body: float, m_obj: float, x_obj: float) -&gt; float:
+    return (m_robot * x_body + m_obj * x_obj) / (m_robot + m_obj)
+
+def safe_body_x_upper(m_robot: float, m_obj: float, x_obj: float, x_foot_max: float) -&gt; float:
+    return ((m_robot + m_obj) * x_foot_max - m_obj * x_obj) / m_robot
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ol>
+<li>5 公斤的水壶看似不到 70 公斤体重的 <code>7.1%</code>，但因为它伸在 <code>+0.55 m</code> 的长力臂末端，产生的倾覆矩相当于躯干自己往前探了 <code>3.9 cm</code>——如果手里拎的是工厂 12 公斤的金属料箱，臀部必须往后撤得更远，甚至必须迈出一只脚扩大支撑多边形。</li>
+<li>五指手 5 个公开任务的简单平均成功率是 <code>(36 + 92 + 44 + 32 + 40) / 5 = 48.8%</code>，而同检查点下二指夹爪 Franka 三个任务平均是 <code>80.9%</code>——自由度从 1 维开合涨到 22 维，状态接触空间指数爆炸，这正是未来几年触觉 VLA 的主战场。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>给 <code>combined_com_x</code> 加上手部往前加速伸出时的惯性力项 <span class="arithmatex">\(-\frac{m_{\text{obj}} h_{\text{obj}} \ddot{x}_{\text{obj}}}{g(M + m)}\)</span>（即动态 ZMP 偏移），看看伸手太猛时就算静态质心在脚掌里会不会照样摔倒。</li>
+</ul><nav class="pager"><a href="09-on-device.html">← 第 9 章 · On-Device：断网本地跑与黑盒闭环微调</a><a href="11-evaluation-ab-and-veo.html">第 11 章 · 怎么评测通用机器人策略：真机 A/B 统计与 Veo 世界模拟器 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/reading-gemini-robotics">github.com/wikieden/reading-gemini-robotics</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

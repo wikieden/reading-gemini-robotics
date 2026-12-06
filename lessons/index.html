@@ -68,49 +68,51 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
 <span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
 </div></header>
-<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html" class="cur">讲义目录</a><a href="01-overview.html"><span class="n">1</span>全景：两个模型、八次发布</a><a href="02-google-lineage.html"><span class="n">2</span>前史：Google 机器人十年</a><a href="03-embodied-reasoning.html"><span class="n">3</span>具身推理（ER）：让大模型看懂物理世界</a><a href="04-gr1-vla-architecture.html"><span class="n">4</span>GR 1.0 VLA：云端大脑 + 本地小脑</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html" class="cur">讲义目录</a><a href="01-overview.html"><span class="n">1</span>全景：两个模型、八次发布</a><a href="02-google-lineage.html"><span class="n">2</span>前史：Google 机器人十年</a><a href="03-embodied-reasoning.html"><span class="n">3</span>具身推理（ER）：让大模型看懂物理世界</a><a href="04-gr1-vla-architecture.html"><span class="n">4</span>GR 1.0 VLA：云端大脑 + 本地小脑</a><a href="05-specialization-adaptation.html"><span class="n">5</span>专精与适配：长程灵巧、百条示范与跨新本体</a><a href="06-thinking-vla.html"><span class="n">6</span>先想再动：Thinking VLA</a><a href="07-motion-transfer.html"><span class="n">7</span>Motion Transfer：一个模型控制多种身体</a><a href="08-er-orchestrator.html"><span class="n">8</span>ER 当 Orchestrator：把 VLA 变成工具</a><a href="09-on-device.html"><span class="n">9</span>On-Device：断网本地跑与黑盒闭环微调</a><a href="10-gr2-whole-body-multi-robot.html"><span class="n">10</span>GR 2：全身、22 自由度灵巧手与多机协作</a><a href="11-evaluation-ab-and-veo.html"><span class="n">11</span>怎么评测通用机器人策略：真机 A/B 统计与 Veo 世界模拟器</a><a href="12-asimov-constitutions.html"><span class="n">12</span>语义安全：ASIMOV 基准与机器人宪法</a><a href="13-agentic-safety.html"><span class="n">13</span>Agentic 安全：拒绝、求助、急停与抗越狱</a><a href="14-argon-and-recap.html"><span class="n">14</span>前沿模型进场与总复盘：Argon、GR 2.5 与专用模型的位置</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
 <h1 id="gemini-robotics">读懂 Gemini Robotics · 讲义目录</h1>
 <blockquote>
 <p>英文名 Reading Gemini Robotics。<br />
 在线阅读：<a href="https://wikieden.github.io/reading-gemini-robotics/">https://wikieden.github.io/reading-gemini-robotics/</a><br />
-14 章大纲 · 已写 4 章 · 4 个动画（GIF + 可交互页面）· 8 张静态图 · 18 张复习卡片 · 覆盖 Gemini Robotics 1.0（2025-03）到 2.5（2026-11）的八次发布，讲到哪章写哪章，每章照 讲义书范本 配静态图、动画、代码对照、notebook 和复习卡片（GM01 起）</p>
+14 章（全书完） · 14 个动画（GIF + 可交互页面）· 28 张静态图 · 48 张复习卡片 · 覆盖 Gemini Robotics 1.0（2025-03）到 2.5（2026-11）的八次发布，每章照 讲义书范本 配静态图、可交互动画、代码对照、Jupyter notebook 和复习卡片（GM01–GM48）</p>
 </blockquote>
 <h2 id="_1">这本书讲什么</h2>
-<p>Google DeepMind 用 18 个月把 Gemini 接到了机器人身上：一个具身推理模型（ER）当大脑，一个 VLA 当手，后来又加了本地小模型、人形全身控制、多机协作，最后连通用前沿模型 Gemini 4 Argon 也进场当研发引擎。这本书从全景和 Google 机器人十年的前史讲起，逐个拆开 ER 的具身推理、VLA 的"云端大脑 + 本地小脑"、先想再动、一个模型控制多种身体、ER 当编排者，再讲评测和安全，最后看前沿模型进场以后专用机器人模型的位置。</p>
+<p>Google DeepMind 用 18 个月把 Gemini 接到了机器人身上：一个具身推理模型（ER）当大脑，一个 VLA 当手，后来又加了本地小模型、人形全身控制、多机协作，最后连通用前沿模型 Gemini 4 Argon 也进场当研发引擎。这本书从全景和 Google 机器人十年的前史讲起，逐个拆开 ER 的具身推理、VLA 的"云端大脑 + 本地小脑"、专精适配、先想再动、一个模型控制多种身体、ER 当编排者、On-Device 闭环微调、人形全身与多机，再讲统计与世界模拟器评测、语义与 Agentic 安全，最后看前沿模型进场以后专用机器人模型的位置。</p>
 <ul>
 <li><strong>适合谁</strong>：知道 VLM、VLA 是什么，读过本仓库 <a href="https://wikieden.github.io/vla-from-scratch/lessons/index.html">VLA 讲义</a>前几章更好；缺的背景在用到的那一章现场补。</li>
-<li><strong>读完能做什么</strong>：说清 Gemini Robotics 每一代改了什么、为什么这样设计；用 ER API 搭一个"编排 + 工具"的机器人 agent；拿到一篇机器人基础模型的报告，能按"能力、本体、安全"三条线读，知道官方数字该怎么追问。做 学习计划 的里程碑 GM-M0–GM-M7。</li>
-<li><strong>怎么读</strong>：按章顺序读。每章先看讲解和动画，再自己做练习，最后用复习卡片隔几天考自己。</li>
+<li><strong>读完能做什么</strong>：说清 Gemini Robotics 每一代改了什么、为什么这样设计；用 ER API 搭一个"编排 + 工具 + 安全路由"的机器人 agent；拿到一篇机器人基础模型的报告，能按"能力、本体、安全"三条线读，知道官方数字该怎么追问。做 学习计划 的里程碑 GM-M0–GM-M7。</li>
+<li><strong>怎么读</strong>：按章顺序读。每章先看讲解、静态图和动画，再自己做练习，最后用复习卡片隔几天考自己。</li>
 </ul>
 <h2 id="_2">讲解的特点</h2>
 <ul>
 <li><strong>一次一小步</strong>：每个概念按"白话类比 → 公式（每个符号说清楚怎么读）→ 小数字亲手算一遍"讲。</li>
-<li><strong>关键机制都有图和动画</strong>：结构与对比画成静态图，动态时序和几何关系做成可交互页面（▶ 播放、→ 单步、↺ 重来，有参数的配滑块），讲义里嵌 PNG 与 GIF。</li>
+<li><strong>关键机制都有图和动画</strong>：全书 28 张静态架构/数据图 + 14 个可交互动画页（▶ 播放、→ 单步、↺ 重来，带参数滑块），讲义里嵌 PNG 与 GIF。</li>
 <li><strong>对照原文</strong>：讲到原文的地方标本地文本行号（如 1.0 报告 L830–L837），引用原句。</li>
 <li><strong>分清"官方写了"和"我们推测"</strong>：GR 2 以后没有技术报告，凡是推测都写明。</li>
 <li><strong>保留真实的学习过程</strong>：练习与作答记录里是学习时的原话、对错和点评。</li>
 <li><strong>术语不设门槛</strong>：缩写第一次出现就给英文全称并逐词解释，全书缩写见 <a href="../lessons/appendix-glossary.html">缩写与术语表</a>。</li>
-<li><strong>每章都有代码对照</strong>：讲义里的数字用 Python 算一遍，配测试与可交互 notebook；只算讲过的例子，不提前给练习答案。</li>
+<li><strong>每章都有代码对照</strong>：14 章的数字全部用 Python 算一遍，配 45 个单元测试与 14 本可一键上 Colab 运行的 notebook；只算讲过的例子，不提前给练习答案。</li>
 <li><strong>每章收尾有口诀</strong>：全部口诀汇总在本页末尾。</li>
 </ul>
 <h2 id="_3">示例动画</h2>
 <table>
 <tr>
-<td width="50%" valign="top"><img src="../animations/01-dual-model-loop.gif" width="100%" alt="双模型与动作块"><br><b>第 1 章 全景</b> · ER 拆任务、判成败；云端 VLA 每 250 ms 送一块动作<br><a href="../lessons/01-overview.html">讲义</a> · <a href="../animations/01-dual-model-loop.html">▶ 交互</a></td>
-<td width="50%" valign="top"><img src="../animations/02-saycan-rt2.gif" width="100%" alt="SayCan 打分与动作离散化"><br><b>第 2 章 前史</b> · Say × Can 筛掉空想技能，256 格离散化把连续动作编成整数词<br><a href="../lessons/02-google-lineage.html">讲义</a> · <a href="../animations/02-saycan-rt2.html">▶ 交互</a></td>
+<td width="33%" valign="top"><img src="../animations/01-dual-model-loop.gif" width="100%" alt="双模型与动作块"><br><b>第 1 章 全景</b> · ER 拆任务、判成败；云端 VLA 每 250 ms 送一块动作<br><a href="../lessons/01-overview.html">讲义</a> · <a href="../animations/01-dual-model-loop.html">▶ 交互</a></td>
+<td width="33%" valign="top"><img src="../animations/03-er-spatial-gauge.gif" width="100%" alt="空间坐标与仪表读数"><br><b>第 3 章 具身推理</b> · 千分位 [y, x, θ] 抓取 + Agentic Vision 放大指点读压力表<br><a href="../lessons/03-embodied-reasoning.html">讲义</a> · <a href="../animations/03-er-spatial-gauge.html">▶ 交互</a></td>
+<td width="33%" valign="top"><img src="../animations/04-async-chunk-blending.gif" width="100%" alt="异步动作块延迟补偿与平滑"><br><b>第 4 章 GR 1.0 VLA</b> · 跳过过期 d 步对齐当下，接缝 M 步加权防抽搐<br><a href="../lessons/04-gr1-vla-architecture.html">讲义</a> · <a href="../animations/04-async-chunk-blending.html">▶ 交互</a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../animations/03-er-spatial-gauge.gif" width="100%" alt="空间坐标与仪表读数"><br><b>第 3 章 具身推理</b> · 千分位 [y, x, θ] 抓取坐标 + Agentic Vision 放大指点读压力表<br><a href="../lessons/03-embodied-reasoning.html">讲义</a> · <a href="../animations/03-er-spatial-gauge.html">▶ 交互</a></td>
-<td width="50%" valign="top"><img src="../animations/04-async-chunk-blending.gif" width="100%" alt="异步动作块延迟补偿与平滑"><br><b>第 4 章 GR 1.0 VLA</b> · 跳过过期 d 步对齐当下，接缝 M 步加权消除抽搐<br><a href="../lessons/04-gr1-vla-architecture.html">讲义</a> · <a href="../animations/04-async-chunk-blending.html">▶ 交互</a></td>
+<td width="33%" valign="top"><img src="../animations/06-thinking-recovery.gif" width="100%" alt="Thinking VLA 失手自救"><br><b>第 6 章 先想再动</b> · 右手滑落水瓶后，内心独白秒切左手自救<br><a href="../lessons/06-thinking-vla.html">讲义</a> · <a href="../animations/06-thinking-recovery.html">▶ 交互</a></td>
+<td width="33%" valign="top"><img src="../animations/09-clift-flywheel.gif" width="100%" alt="CLIFT 黑盒闭环飞轮"><br><b>第 9 章 On-Device</b> · 局部前 30% 贴 Advantage=True 喂回黑盒，两轮近满分<br><a href="../lessons/09-on-device.html">讲义</a> · <a href="../animations/09-clift-flywheel.html">▶ 交互</a></td>
+<td width="33%" valign="top"><img src="../animations/13-agentic-safety-router.gif" width="100%" alt="Agentic 安全四路路由"><br><b>第 13 章 Agentic 安全</b> · 执行、拒单、追问、1 米闯入急停四路显式路由<br><a href="../lessons/13-agentic-safety.html">讲义</a> · <a href="../animations/13-agentic-safety-router.html">▶ 交互</a></td>
 </tr>
 </table>
 
 <h2 id="_4">其他入口</h2>
 <ul>
 <li>学习计划：阶段 A–J、逐章材料、里程碑</li>
-<li><a href="../review.html">复习卡片</a>（GM01 起）</li>
+<li><a href="../review.html">复习卡片</a>（GM01–GM48）</li>
 <li><a href="../lessons/appendix-glossary.html">缩写与术语表</a></li>
-<li>代码对照：每章的数字用 Python 算一遍</li>
+<li>代码对照：14 章的数字用 Python 算一遍 + 14 本 notebook</li>
 <li>材料清单：八次发布的时间线、论文、官方网页和报告</li>
 <li>官方示例代码：<code>materials/robotics-samples/</code>（ER API 入门 notebook、Live API agent、Spot 示例）</li>
 </ul>
@@ -128,10 +130,10 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 │ 先想再动：下一步 + 动作描述（第 6 章）                                           │
 │ 云端 backbone → 动作块 → 本地 decoder，50 Hz（第 1、4 章）                       │
 │ 一个模型多种身体：Motion Transfer（第 7 章）；全身、灵巧手、多机（第 10 章）          │
-│ 本地小模型 On-Device（第 9 章）                                                │
+│ 本地小模型 On-Device 与黑盒飞轮 CLIFT（第 9 章）                                │
 └─────────────────────────────────────────────────────────────────────────────┘
-  研发与评测：专精适配（第 5 章）· Veo 世界模拟器评测（第 11 章）· ASIMOV 语义安全（第 12 章）
-              · Gemini 4 Argon 当研究引擎（第 14 章）；前史见第 2 章
+  研发与评测：专精适配（第 5 章）· A/B 统计与 Veo 世界模拟器评测（第 11 章）
+              · ASIMOV 语义安全与宪法（第 12 章）· Gemini 4 Argon 研发飞轮（第 14 章）；前史见第 2 章
 </code></pre>
 <table>
 <thead>
@@ -155,17 +157,17 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <tr>
 <td>出动作</td>
 <td>VLA 先想（可选）再出动作块</td>
-<td>一块多步补上大模型的延迟，思考帮助多步任务</td>
+<td>一块多步补上大模型的延迟，思考帮助多步任务与自纠偏</td>
 </tr>
 <tr>
 <td>判成败</td>
-<td>ER 看视频做成功检测和进度估计</td>
-<td>决定下一步、重试还是求助</td>
+<td>ER 看连续视频做五档进度与关键时刻定位</td>
+<td>决定下一步、原地重试还是求助，并提前并行想下一步</td>
 </tr>
 <tr>
 <td>守安全</td>
-<td>ER 在每次路由时检查约束，必要时急停</td>
-<td>语言模型的语义安全 + 传统的物理安全，两层都要</td>
+<td>宪法审查 + 编排层四路路由 + 推理期引导</td>
+<td>语言模型的语义安全 + 传统的硬件物理安全，两层都要</td>
 </tr>
 </tbody>
 </table>
@@ -209,100 +211,109 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <tr>
 <td>4</td>
 <td><a href="../lessons/04-gr1-vla-architecture.html">GR 1.0 VLA：云端大脑 + 本地小脑</a></td>
-<td>云端蒸馏主干 &lt;160 ms + 机载解码器 50 Hz；视野 <span class="arithmatex">\(H \ge d + R + M\)</span>，砍前 <span class="arithmatex">\(d\)</span> 步再平滑；ALOHA 2 混网页赢细粒度泛化</td>
+<td>云端蒸馏主干 &lt;160 ms + 机载解码器 50 Hz；视野 <span class="arithmatex">\(H \ge d + R + M\)</span>，砍前 <span class="arithmatex">\(d\)</span> 步再平滑；ALOHA 2 混网页赢泛化</td>
 <td><a href="../animations/04-async-chunk-blending.gif">异步块对齐与平滑</a></td>
 <td>GM15–GM18</td>
 <td>✅ 正文（练习待作答）</td>
 </tr>
 <tr>
 <td>5</td>
-<td>专精与适配</td>
-<td>长程灵巧、少样本新任务、新本体</td>
-<td>—</td>
-<td>—</td>
-<td>⬜</td>
+<td><a href="../lessons/05-specialization-adaptation.html">专精与适配</a></td>
+<td>长程成功率按 <span class="arithmatex">\(p^m\)</span> 掉血需窄数据专精；关键点轨迹当草稿；≤100 条示范学新活；换工业臂与人形保住泛化</td>
+<td><a href="../animations/05-horizon-and-fewshot.gif">长程连乘与少样本</a></td>
+<td>GM19–GM21</td>
+<td>✅ 正文（练习待作答）</td>
 </tr>
 <tr>
 <td>6</td>
-<td>先想再动：Thinking VLA</td>
-<td>思考写什么、为什么帮多步任务</td>
-<td>—</td>
-<td>—</td>
-<td>⬜</td>
+<td><a href="../lessons/06-thinking-vla.html">先想再动：Thinking VLA</a></td>
+<td>内心独白把跨模态大跳拆两级；白得透明性、隐式判完与失手换手自救；按间隔复用思考平摊延迟</td>
+<td><a href="../animations/06-thinking-recovery.gif">失手换手自救</a></td>
+<td>GM22–GM24</td>
+<td>✅ 正文（练习待作答）</td>
 </tr>
 <tr>
 <td>7</td>
-<td>Motion Transfer</td>
-<td>一个模型控制 ALOHA、Franka、Apollo；零样本跨本体</td>
-<td>—</td>
-<td>—</td>
-<td>⬜</td>
+<td><a href="../lessons/07-motion-transfer.html">Motion Transfer：一模型控多身</a></td>
+<td>裸混关节梯度相冲；MT 对齐中间交互语义，零样本跨 ALOHA / Franka / Apollo 传功；分清三档数据量边界</td>
+<td><a href="../animations/07-motion-transfer.gif">跨本体动作迁移</a></td>
+<td>GM25–GM27</td>
+<td>✅ 正文（练习待作答）</td>
 </tr>
 <tr>
 <td>8</td>
-<td>ER 当 orchestrator</td>
-<td>VLA 作为工具；成功检测、进度、moment finding；Live API</td>
-<td>—</td>
-<td>—</td>
-<td>⬜</td>
+<td><a href="../lessons/08-er-orchestrator.html">ER 当 Orchestrator</a></td>
+<td>VLA 声明成标准函数工具；长程进度从 44% 提至 80%+；ER 2 五档视频进度、0.96s 时刻定位与流式预想</td>
+<td><a href="../animations/08-er2-video-progress.gif">视频进度与时刻定位</a></td>
+<td>GM28–GM30</td>
+<td>✅ 正文（练习待作答）</td>
 </tr>
 <tr>
 <td>9</td>
-<td>On-Device</td>
-<td>Gemma 底座、本地推理、几小时适配新本体；CLIFT</td>
-<td>—</td>
-<td>—</td>
-<td>⬜</td>
+<td><a href="../lessons/09-on-device.html">On-Device 与黑盒飞轮 CLIFT</a></td>
+<td>Gemma 底座断网零抖动、&lt;200 条几小时上新机身；CLIFT 局部前 30% 贴 <code>Advantage=True</code> 两轮近满分</td>
+<td><a href="../animations/09-clift-flywheel.gif">CLIFT 闭环飞轮</a></td>
+<td>GM31–GM33</td>
+<td>✅ 正文（练习待作答）</td>
 </tr>
 <tr>
 <td>10</td>
-<td>GR 2：全身、灵巧手、多机协作</td>
-<td>公开数字和推测分开写</td>
-<td>—</td>
-<td>—</td>
-<td>⬜</td>
+<td><a href="../lessons/10-gr2-whole-body-multi-robot.html">GR 2：全身、灵巧手与多机协作</a></td>
+<td>屈膝后坐守质心；单检查点控三机身，五指拧下 92% vs 拧上 36% 漏斗差；多机语义交接；事实与推测分栏</td>
+<td><a href="../animations/10-whole-body-collab.gif">全身蹲捡与双机交接</a></td>
+<td>GM34–GM36</td>
+<td>✅ 正文（练习待作答）</td>
 </tr>
 <tr>
 <td>11</td>
-<td>怎么评测通用机器人策略</td>
-<td>真机 A/B 统计；Veo 世界模拟器评测</td>
-<td>—</td>
-<td>—</td>
-<td>⬜</td>
+<td><a href="../lessons/11-evaluation-ab-and-veo.html">怎么评测通用机器人策略</a></td>
+<td>353 次才分清 60% vs 70%，同台交错防漂移；Veo 视频世界模拟器 1600+ 真机对账 <span class="arithmatex">\(r=0.88, \text{MMRV}=0.03\)</span></td>
+<td><a href="../animations/11-eval-ab-mmrv.gif">误差棒与 MMRV</a></td>
+<td>GM37–GM39</td>
+<td>✅ 正文（练习待作答）</td>
 </tr>
 <tr>
 <td>12</td>
-<td>语义安全：ASIMOV 与机器人宪法</td>
-<td>从伤害报告生成 benchmark；自动修订宪法</td>
-<td>—</td>
-<td>—</td>
-<td>⬜</td>
+<td><a href="../lessons/12-asimov-constitutions.html">语义安全：ASIMOV 与机器人宪法</a></td>
+<td>医院急诊病历与改图造考题；数据归纳 + Auto-Amending 修补细微例外，对齐率 84.3% 超越手写宪法</td>
+<td><a href="../animations/12-asimov-amend.gif">自动修宪去误杀漏判</a></td>
+<td>GM40–GM42</td>
+<td>✅ 正文（练习待作答）</td>
 </tr>
 <tr>
 <td>13</td>
-<td>Agentic 安全</td>
-<td>拒绝、求助、急停；推理时引导；越狱</td>
-<td>—</td>
-<td>—</td>
-<td>⬜</td>
+<td><a href="../lessons/13-agentic-safety.html">Agentic 安全：拒绝、求助、急停</a></td>
+<td>六大子测试；文字 96% 落工具掉分，安全高度敏感于显式拒单 Harness；GR 2.5 推理引导与 Argon 抗越狱 99.5%</td>
+<td><a href="../animations/13-agentic-safety-router.gif">四路安全路由实战</a></td>
+<td>GM43–GM45</td>
+<td>✅ 正文（练习待作答）</td>
 </tr>
 <tr>
 <td>14</td>
-<td>前沿模型进场与总复盘</td>
-<td>Argon 的四个用法；GR 2.5；专用模型的位置</td>
-<td>—</td>
-<td>—</td>
-<td>⬜</td>
+<td><a href="../lessons/14-argon-and-recap.html">前沿模型进场与总复盘</a></td>
+<td>Argon 四大角色、手腕 2cm 坐标网格直控；助推 GR 2.5 进奔驰产线 96%；离线院士 + 流式大脑 + 高频小脑三层分工</td>
+<td><a href="../animations/14-argon-grid-flywheel.gif">视觉网格与研发飞轮</a></td>
+<td>GM46–GM48</td>
+<td>✅ 正文（练习待作答）</td>
 </tr>
 </tbody>
 </table>
-<p>各章要回答的问题见 学习计划 · 讲义章节大纲。</p>
 <h2 id="_7">口诀汇总</h2>
 <ul>
 <li><strong>第 1 章</strong>：工长拆活熟练工干，中间只传一句话；大脑慢就一块多给，延迟乘频率是下限；能力本体加安全，八次发布三条线；跟谁比、绝对相对、测几次，近百就换失败率。</li>
 <li><strong>第 2 章</strong>：光说不练乘可行，SayCan 落地靠相乘；二五六格把数编，网页混训常识迁；模型越大手越慢，一到三赫卡灵巧；十年汇成双模型，脑管推理手追频。</li>
 <li><strong>第 3 章</strong>：认物容易动手难，ERQA 考空间；千分整数先 y 后 x，横竖写反抓空气；俯视抓取正负九十，对称夹爪不重号；表盘太小别硬猜，放大指点代码算。</li>
 <li><strong>第 4 章</strong>：云端蒸馏保常识，百六毫秒出主干；机载解码补延迟，两百五里跑五十；到达先砍过期步，接缝加权防抽搐；千时双臂混网页，生词错字也听懂。</li>
+<li><strong>第 5 章</strong>：七步连乘掉血猛，单步九五才过关；主干先画关键点，草稿落手更抗偏；百条示范一小时，七成任务快上手；换臂换手留主干，抗扰泛化跟着搬。</li>
+<li><strong>第 6 章</strong>：一步跨到电机难，加句独白搭跳板；抓稳自动切下步，手滑掉左换左捡；短句十词几十毫，隔块复用不拖慢；工长想远手想近，两层思考各管段。</li>
+<li><strong>第 7 章</strong>：臂长装法各不同，裸混关节正负冲；中间对齐交互意，两头各译自家功；弗兰卡学阿罗哈会，零样跨身真跑通；中户甜点大户纯，五指鸿沟仍需攻。</li>
+<li><strong>第 8 章</strong>：小手难记九步账，请出工长管全局；动作导航皆函数，搜索急停一表齐；视频五档盯进度，满杯一秒抓时机；八成进度提前想，流式接力零停息。</li>
+<li><strong>第 9 章</strong>：进山断网怕丢包，Gemma 上机零抖摇；两百示范几小时，新身新活本地调；黑盒不给梯度算，前三十里贴优签；正反同训锁优档，两轮飞轮近百全。</li>
+<li><strong>第 10 章</strong>：站桩难够地板壶，屈膝后坐守脚心；同个权重控三身，二指八九五指艰；拧下九二拧上三，逆向入孔差毫厘；人形跑腿双臂装，事实推测两栏清。</li>
+<li><strong>第 11 章</strong>：二十次里噪二十，同台交错防漂移；九成迭代跑仿真，软物红队造景难；视频世界吃动作，千六真机对账单；相关八八排不乱，微差颠倒看违背。</li>
+<li><strong>第 12 章</strong>：力控防撞不识毒，语义安全看因果；急诊病历变考题，改图造险补盲区；太严罢工太宽险，数据修宪添细则；明文条规好审计，八四对齐胜手写。</li>
+<li><strong>第 13 章</strong>：机长手里四开关，执行拒单问与停；嘴答九六手易滑，没有拒键必盲从；一米进人拉急刹，糊表歧义先问清；推理护栏抗越狱，硬线急停锁底盘。</li>
+<li><strong>第 14 章</strong>：前沿院士四般武，直控造景标与研；两厘黄格印手腕，几何反解变读盘；千场孪生催新秀，奔驰产线九六稳；院士造景工长管，快手端侧各司职。</li>
 </ul>
 </main></div>
 <footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/reading-gemini-robotics">github.com/wikieden/reading-gemini-robotics</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
