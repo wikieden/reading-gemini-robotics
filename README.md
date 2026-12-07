@@ -4,7 +4,7 @@
 
 > 英文名 Reading Gemini Robotics。
 > 在线阅读：<https://wikieden.github.io/reading-gemini-robotics/>
-> 14 章（全书完） · 14 个动画（GIF + 可交互页面）· 28 张静态图 · 48 张复习卡片 · 覆盖 Gemini Robotics 1.0（2025-03）到 2.5（2026-11）的八次发布，每章照 讲义书范本 配静态图、可交互动画、代码对照、Jupyter notebook 和复习卡片（GM01–GM48）
+> 15 章（全书完） · 15 个动画（GIF + 可交互页面）· 30 张静态图 · 52 张复习卡片 · 覆盖 Gemini Robotics 1.0（2025-03）到 2.5（2026-11）的八次发布与灵巧手适配实战，每章照 讲义书范本 配静态图、可交互动画、代码对照、Jupyter notebook 和复习卡片（GM01–GM52）
 
 ## 这本书讲什么
 
@@ -17,12 +17,12 @@ Google DeepMind 用 18 个月把 Gemini 接到了机器人身上：一个具身�
 ## 讲解的特点
 
 - **一次一小步**：每个概念按"白话类比 → 公式（每个符号说清楚怎么读）→ 小数字亲手算一遍"讲。
-- **关键机制都有图和动画**：全书 28 张静态架构/数据图 + 14 个可交互动画页（▶ 播放、→ 单步、↺ 重来，带参数滑块），讲义里嵌 PNG 与 GIF。
+- **关键机制都有图和动画**：全书 30 张静态架构/数据图 + 15 个可交互动画页（▶ 播放、→ 单步、↺ 重来，带参数滑块），讲义里嵌 PNG 与 GIF。
 - **对照原文**：讲到原文的地方标本地文本行号（如 1.0 报告 L830–L837），引用原句。
 - **分清"官方写了"和"我们推测"**：GR 2 以后没有技术报告，凡是推测都写明。
 - **保留真实的学习过程**：练习与作答记录里是学习时的原话、对错和点评。
 - **术语不设门槛**：缩写第一次出现就给英文全称并逐词解释，全书缩写见 [缩写与术语表](https://wikieden.github.io/reading-gemini-robotics/lessons/appendix-glossary.html)。
-- **每章都有代码对照**：14 章的数字全部用 Python 算一遍，配 45 个单元测试与 14 本可一键上 Colab 运行的 notebook；只算讲过的例子，不提前给练习答案。
+- **每章都有代码对照**：15 章的数字全部用 Python 算一遍，配 48 个单元测试与 15 本可一键上 Colab 运行的 notebook；只算讲过的例子，不提前给练习答案。
 - **每章收尾有口诀**：全部口诀汇总在本页末尾。
 
 ## 示例动画
@@ -58,6 +58,7 @@ Google DeepMind 用 18 个月把 Gemini 接到了机器人身上：一个具身�
 | 12 | [语义安全：ASIMOV 与机器人宪法](https://wikieden.github.io/reading-gemini-robotics/lessons/12-asimov-constitutions.html) | 医院急诊病历与改图造考题；数据归纳 + Auto-Amending 修补细微例外，对齐率 84.3% 超越手写宪法 | [自动修宪去误杀漏判](https://wikieden.github.io/reading-gemini-robotics/animations/12-asimov-amend.gif) | GM40–GM42 | ✅ 正文（练习待作答） |
 | 13 | [Agentic 安全：拒绝、求助、急停](https://wikieden.github.io/reading-gemini-robotics/lessons/13-agentic-safety.html) | 六大子测试；文字 96% 落工具掉分，安全高度敏感于显式拒单 Harness；GR 2.5 推理引导与 Argon 抗越狱 99.5% | [四路安全路由实战](https://wikieden.github.io/reading-gemini-robotics/animations/13-agentic-safety-router.gif) | GM43–GM45 | ✅ 正文（练习待作答） |
 | 14 | [前沿模型进场与总复盘](https://wikieden.github.io/reading-gemini-robotics/lessons/14-argon-and-recap.html) | Argon 四大角色、手腕 2cm 坐标网格直控；助推 GR 2.5 进奔驰产线 96%；离线院士 + 流式大脑 + 高频小脑三层分工 | [视觉网格与研发飞轮](https://wikieden.github.io/reading-gemini-robotics/animations/14-argon-grid-flywheel.gif) | GM46–GM48 | ✅ 正文（练习待作答） |
+| 15 | [灵巧手应用与模型适配训练](https://wikieden.github.io/reading-gemini-robotics/lessons/15-dexterous-hands-and-adaptation.html) | 1D 夹爪→6D Inspire→22D Sharpa 手与对捏重定向；ER 2 视频质检与免训三件套；On-Device 2 新本体缩放与四级适配配方 | [对捏重定向与适配曲线](https://wikieden.github.io/reading-gemini-robotics/animations/15-dexterous-adaptation-lab.gif) | GM49–GM52 | ✅ 正文（练习待作答） |
 
 ## 联系与合作
 

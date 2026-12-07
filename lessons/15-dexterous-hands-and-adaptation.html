@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 15 章 · 灵巧手应用与模型适配训练：从 ER 2 编排验收到四套后训练配方 · 读懂 Gemini Robotics</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">读懂 Gemini Robotics</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">读懂 Gemini Robotics</div><a href="index.html">讲义目录</a><a href="01-overview.html"><span class="n">1</span>全景：两个模型、八次发布</a><a href="02-google-lineage.html"><span class="n">2</span>前史：Google 机器人十年</a><a href="03-embodied-reasoning.html"><span class="n">3</span>具身推理（ER）：让大模型看懂物理世界</a><a href="04-gr1-vla-architecture.html"><span class="n">4</span>GR 1.0 VLA：云端大脑 + 本地小脑</a><a href="05-specialization-adaptation.html"><span class="n">5</span>专精与适配：长程灵巧、百条示范与跨新本体</a><a href="06-thinking-vla.html"><span class="n">6</span>先想再动：Thinking VLA</a><a href="07-motion-transfer.html"><span class="n">7</span>Motion Transfer：一个模型控制多种身体</a><a href="08-er-orchestrator.html"><span class="n">8</span>ER 当 Orchestrator：把 VLA 变成工具</a><a href="09-on-device.html"><span class="n">9</span>On-Device：断网本地跑与黑盒闭环微调</a><a href="10-gr2-whole-body-multi-robot.html"><span class="n">10</span>GR 2：全身、22 自由度灵巧手与多机协作</a><a href="11-evaluation-ab-and-veo.html"><span class="n">11</span>怎么评测通用机器人策略：真机 A/B 统计与 Veo 世界模拟器</a><a href="12-asimov-constitutions.html"><span class="n">12</span>语义安全：ASIMOV 基准与机器人宪法</a><a href="13-agentic-safety.html"><span class="n">13</span>Agentic 安全：拒绝、求助、急停与抗越狱</a><a href="14-argon-and-recap.html"><span class="n">14</span>前沿模型进场与总复盘：Argon、GR 2.5 与专用模型的位置</a><a href="15-dexterous-hands-and-adaptation.html" class="cur"><span class="n">15</span>灵巧手应用与模型适配训练：从 ER 2 编排验收到四套后训练配方</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="15-er-2">第 15 章 · 灵巧手应用与模型适配训练：从 ER 2 编排验收到四套后训练配方</h1><div class="run"><a class="btn" href="../animations/15-dexterous-adaptation-lab.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/reading-gemini-robotics/blob/main/code/notebooks/ch15_dexterous_adaptation.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch15_dexterous_adaptation.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/reading-gemini-robotics
+cd reading-gemini-robotics/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch15_dexterous_adaptation.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：把机器人末端从 1 个自由度的平行二指夹爪换成 6 自由度欠驱动五指手（Inspire），再升到单手 22 自由度的全驱动五指灵巧手（SharpaWave），控制维度、遥操作重定向与手内物理接触到底难在哪？在拧灯泡、系垃圾袋、捏鸡蛋、礼盒打结这些灵巧手应用里，Google 是怎么用 <strong>ER 2</strong> 当"盯手艺的质检工长"、又怎么靠免重训三件套把 ER 2 接到新机身上的？如果你今天拿到一台全新的双臂或五指人形机器人，Google 前后给出的<strong>四套模型适配训练配方</strong>（单机身换头微调、Motion Transfer 少样本后训练、CLIFT 黑盒闭环飞轮、Argon 孪生裂变 + 事后重标）各自需要多少数据、怎么选型、能力边界在哪？<br />
+讲解日期：2026-12-05 · 上一章：<a href="../lessons/14-argon-and-recap.html">第 14 章 前沿模型进场与总复盘</a> · 下一章：无（全书完）<br />
+对应原文：GR 2 博客 <code>materials/text/articles/gr-2-blog.txt</code> L26–L40, L52–L58, L70–L75；GR 2.5 博客 <code>gr-2-5-blog.txt</code> L38–L65, L86–L95；ER 2 博客 <code>gr-er-2-blog.txt</code> L92–L135 及官方 Live API 框架 <code>materials/robotics-samples/live-api/agent/</code>；On-Device 2 模型卡 <code>gr-on-device-2-card.txt</code> L80–L96；GR 1.0 报告 <code>gemini-robotics-1.0-2503.20020.txt</code> §4.3–§4.4 L1381–L1483, 附录 C.2 / D.4 L2979–L2982, L3416–L3449；GR 1.5 报告 <code>gemini-robotics-1.5-2510.03342.txt</code> §3.1–§3.2 L350–L579, 附录 B.2.3 L2333–L2450；CLIFT <code>clift-on-device-humanoid-2607.29172.txt</code> §1–§3 L121–L296。<br />
+本章缩写：FK = Forward Kinematics（正向 / 运动学：由关节角算指尖位置）；IK = Inverse Kinematics（逆向 / 运动学：由目标位置反解关节角）；SDK = Software Development Kit（软件 / 开发 / 工具包）；VR = Virtual Reality（虚拟 / 现实）；gRPC = Google Remote Procedure Call（Google / 远程 / 过程 / 调用）。其余缩写（ER、VLA、DoF、SFT、MT、GROD、CLIFT、WBC、Real2Sim）见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>灵巧手的三级台阶与重定向账：从 1 维夹爪、欠驱动 Inspire 手到 22 维 SharpaWave 五指手</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ER 2 在灵巧手应用里的角色：视频流完成度质检、部位级指点与"免重训三件套"适配契约</td>
+</tr>
+<tr>
+<td>3</td>
+<td>VLA 新本体适配训练深拆：从单机身换头 SFT 到 On-Device 2 的 <code>&lt;200</code> 条跨本体缩放律</td>
+</tr>
+<tr>
+<td>4</td>
+<td>冲破灵巧接触的模仿天花板：CLIFT 块级优势闭环 + Argon 孪生裂变，以及四套配方选型表</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-12-05">第一步：灵巧手的三级台阶与重定向账——为什么五指手不是"把夹爪乘以五"？（2026-12-05）</h3>
+<p><strong>类比：戴着厚连指棉手套拿火钳 vs 赤手穿针引线。</strong> 平行二指夹爪就像一把刚性火钳，只要手腕对得准，插电源插头稳得很；可一旦让你单手把灯泡从灯座里拧下来、把垃圾袋口绕个圈系紧、或者捏着移液管胶头滴定液体，火钳连第二个发力支点都没有，必须上多指灵巧手。</p>
+<p>把 Google 从 GR 1.0 到 GR 2.5 真机跑过的三类末端执行器摆在一起，正好是一道清晰的<strong>灵巧度三级台阶</strong>（正逆运动学基础见 <a href="https://wikieden.github.io/robot-architecture/lessons/02-kinematics.html">《机器人软硬件架构》第 2 章 运动学</a>）：</p>
+<table>
+<thead>
+<tr>
+<th>末端台阶</th>
+<th>代表硬件（Google 实测平台）</th>
+<th>单手自由度</th>
+<th>物理强项与 Google 公开代表成绩</th>
+<th>物理局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>① 二指平行夹爪</strong></td>
+<td>ALOHA 2 夹爪 / Franka Duo + Robotiq</td>
+<td><strong>1 DoF</strong>（开合）</td>
+<td>刚体对准极稳：Franka 精密插装 <strong>89.6%</strong>、工具配料 <strong>78.9%</strong>（<code>gr-2-blog.txt</code> L40）</td>
+<td>无法手内搓转（in-hand rotation），转瓶盖全靠拧手腕</td>
+</tr>
+<tr>
+<td><strong>② 欠驱动协同五指手</strong></td>
+<td>Apptronik Apollo + <strong>Inspire 五指手</strong></td>
+<td><strong>6 主动 DoF</strong>（连杆耦合 12 指节）</td>
+<td>包络抓握与单手分槽捏取：GR 1.0 装午餐袋（§4.4 L1419）；GR 1.5 左右手从蛋托指定格捏鸡蛋（Table 10 L2373，分布内进度分 <strong>0.74</strong>）；GR 2 货架全身取物 <strong>76.3%</strong>（<code>gr-2-blog.txt</code> L34）</td>
+<td>指间弯曲被机械连杆锁死，难以独立横摆手指做复杂打结</td>
+</tr>
+<tr>
+<td><strong>③ 全驱动高维灵巧手</strong></td>
+<td>Apollo 2 + <strong>22-DoF SharpaWave 五指手</strong></td>
+<td><strong>22 DoF</strong>（双手共 <strong>44 指自由度</strong>！）</td>
+<td>真正的手内灵巧与柔性体操作：GR 2 拧下灯泡 <strong>92%</strong>、系垃圾袋 <strong>44%</strong>、封自封袋 <strong>40%</strong>、拧上灯泡 <strong>36%</strong>（<code>gr-2-blog.txt</code> L38, L56）；到 <strong>GR 2.5</strong> 扩至 200+ 任务：长夹装糕点 <strong><span class="arithmatex">\(5\% \to 100\%\)</span></strong>、解丝带蝴蝶结 <strong><span class="arithmatex">\(0\% \to 70\%\)</span></strong>、合工具箱盖 <strong><span class="arithmatex">\(0\% \to 93\%\)</span></strong>、扫垃圾进簸箕 <strong><span class="arithmatex">\(0\% \to 52\%\)</span></strong>、移液管滴定（<code>gr-2-5-blog.txt</code> L38–L52）</td>
+<td>动作空间暴涨、指间自遮挡重、遥操作采集与对准极吃手艺</td>
+</tr>
+</tbody>
+</table>
+<p>为什么上到 <strong>22-DoF 五指手</strong>难度会陡增？亲手算两笔硬账就全明白了：</p>
+<ol>
+<li><strong>动作块张量维度翻了 4 倍以上</strong>：设动作块视野 <span class="arithmatex">\(H = 50\)</span> 步（1 秒），每步控制向量维数为 <span class="arithmatex">\(D = D_{\text{arm}} + D_{\text{hand}}\)</span>。
+   - 双臂平行夹爪（ALOHA 2）：<span class="arithmatex">\(D = (6 + 1) \times 2 = 14\)</span>，一块输出 <span class="arithmatex">\(50 \times 14 = \mathbf{700}\)</span> 个浮点数；
+   - 双臂 + 双 22-DoF 五指手（Apollo 2 上肢）：<span class="arithmatex">\(D = (7 + 22) \times 2 = \mathbf{58}\)</span> 维，一块要同时协调 <span class="arithmatex">\(50 \times 58 = \mathbf{2900}\)</span> 个连续关节目标（若再算上躯干腰胯与双腿步态指令，整块突破 3300 维）！</li>
+<li><strong>遥操作采集时的"手指不等长捏空"陷阱（指尖向量重定向 Retargeting）</strong>：人类示范员戴 VR 手套或用视觉手部追踪采数据时（<code>clift</code> Fig 1 L57），人手和机械手的骨骼长度、虎口宽度并不一样。如果<strong>直接照抄人手关节角 <span class="arithmatex">\(q^{\text{robot}} \leftarrow q^{\text{human}}\)</span></strong>，正向运动学（FK）算出来的拇指与食指指尖就会错位！
+   工程上必须解一个带<strong>指尖对捏向量（pinch vector）权重</strong>的逆运动学重定向优化（人形运动重定向对照见 <a href="https://wikieden.github.io/robot-motion-rl/lessons/11-supermimic.html">《机器人运控与强化学习》第 11 章 SuperMimic</a>）：</li>
+</ol>
+<p>$<span class="arithmatex">\(q^* = \arg\min_{q \in [q_{\min},\,q_{\max}]} \sum_{i \in \mathcal{F}} w_i \left\| f_i^r(q) - s \cdot p_i^h \right\|_2^2 + w_{\text{pinch}} \left\| \big(f_{\text{thumb}}^r(q) - f_{\text{index}}^r(q)\big) - \alpha \big(p_{\text{thumb}}^h - p_{\text{index}}^h\big) \right\|_2^2 + \lambda \|q - q_{\text{prev}}\|_2^2\)</span>$</p>
+<p>其中 <span class="arithmatex">\(f_i^r(q) \in \mathbb{R}^3\)</span> 是机械手第 <span class="arithmatex">\(i\)</span> 根手指的正向运动学指尖坐标，<span class="arithmatex">\(p_i^h\)</span> 是人手指尖坐标，<span class="arithmatex">\(s\)</span> 是手掌整体尺度比，中间那项专门锁死<strong>拇指到食指的相对捏合间距</strong>（捏紧时 <span class="arithmatex">\(\alpha \to 0\)</span>），最后一项防相邻帧抖动。</p>
+<p><strong>小数字算一遍</strong>：用对称双指对捏平面模型一眼算清——设人手拇指与食指有效长度均为 <span class="arithmatex">\(L_h = 6.0\text{ cm}\)</span>，两指根相距 <span class="arithmatex">\(d_h = 6.0\text{ cm}\)</span>。示范员为了捏紧薄自封袋，两指各向内弯 <span class="arithmatex">\(\theta = 60^\circ\)</span>，此时两指尖刚好在中心相碰（间隙 <span class="arithmatex">\(g_h = 6.0 - 2 \times 6.0\cos 60^\circ = \mathbf{0.0\text{ mm}}\)</span>）。现在把同一角度 <span class="arithmatex">\(\theta = 60^\circ\)</span> <strong>直接拷给</strong>指根更宽（<span class="arithmatex">\(d_r = 7.4\text{ cm}\)</span>）、手指略长（<span class="arithmatex">\(L_r = 6.5\text{ cm}\)</span>）的机械五指手：机械手两指尖间隙变成 <span class="arithmatex">\(g_r = 7.4 - 2 \times 6.5\cos 60^\circ = 7.4 - 6.5 = \mathbf{0.9\text{ cm} = 9.0\text{ mm}}\)</span>！人手明明捏死了，机械手却留着 <strong>9 毫米大缝</strong>，封自封袋或拿移液管 100% 抓空！改用上式的对捏向量重定向求解 <span class="arithmatex">\(7.4 - 2 \times 6.5\cos\theta^* = 0\)</span>，自动算出机械手应弯到 <span class="arithmatex">\(\theta^* = \arccos(7.4/13.0) = \mathbf{55.3^\circ}\)</span>——不改硬件，光修好重定向就把指尖对捏误差压回 <strong><span class="arithmatex">\(0\text{ mm}\)</span></strong>。</p>
+<p><img alt="三类末端执行器演进与五指遥操作指尖重定向对比" src="../figures/15-dexterous-hand-spectrum.png" />
+<em>图 15-1 · 左：从 1D 平行爪、6D 欠驱动 Inspire 手到 22D SharpaWave 灵巧手及 GR 2 → GR 2.5 代表成绩跃升；右：直接拷关节角导致指尖留缝 9 mm 捏空 vs 对捏向量重定向精准闭合</em></p>
+<p><strong>一句话</strong>：五指手既把动作块维度拉高了 4 倍，又对指尖相对几何毫米必争——重定向先对齐指尖捏合关系，VLA 才学得到真手艺。</p>
+<hr />
+<h3 id="er-2-2026-12-05">第二步：ER 2 在灵巧手应用里的角色——质检工长与"免重训三件套"适配（2026-12-05）</h3>
+<p>你可能会问：既然底层 GR 2 / 2.5 VLA 已经能输出 22 维手指动作了，在灵巧手干活时，顶层的 <strong>Gemini Robotics ER 2</strong> 到底干了什么不可替代的活？怎么把 ER 2 适配到我们自己的灵巧手机器人上？</p>
+<p>翻开 <code>gr-er-2-blog.txt</code> L111–L129，Google 点名举的两个验收例子，<strong>全都是五指灵巧手的招牌难题</strong>：</p>
+<blockquote>
+<p><em>"verify that complex tasks — <strong>such as tightening a light bulb or tying a trash bag</strong> — are complete to specification before switching to the next task."</em>（L112）</p>
+</blockquote>
+<p>在灵巧手应用里，ER 2 承担了底层 VLA 自己搞不定的<strong>三道关卡</strong>：</p>
+<ol>
+<li><strong>连续视频流"手艺质检"（防假完成与半途切换）</strong>：五指手拧灯泡时，手指搓了三下可能前两下打滑、灯泡只旋进半圈还没到底；系垃圾袋时，袋耳穿过活结但没拉紧。单看最后一张静态图，手指都包在灯泡上，根本分不出拧紧没有！ER 2 盯着连续视频流同时跑两件事（第 8 章）：
+   - <strong>五档进度分类</strong>（0–20% … 80–100%，准确率 <strong>57.4%</strong>，L118–L120）：跟踪搓转圈数与结扣收紧程度，没进 <code>80–100%</code> 档就继续补拧，不许切下一步；
+   - <strong>亚秒级关键时刻定位 Moment-Finding</strong>（准确率 <strong>91.3%</strong>，平均时间误差 <strong>0.96 s</strong>，速度比同级大模型快 <strong>4 倍</strong>，L126–L128）：精准捕捉"灯泡旋到底卡住"、"咖啡液面刚触满杯线"、"盘子交接到左手握稳"的那一帧切换动作。</li>
+<li><strong>功能部位级指点与左右手分槽调度（Affordance &amp; Handedness）</strong>：灵巧手拿工具不能乱抓——拿剪刀/菜刀要抓柄不能抓刃，拿烧杯要避开滚烫侧壁（GR-ER 1.5 §4.2 L798–L802 复杂指点专门考插座孔、碗沿与安全握持位）；在双五指手人形上，ER 还负责明确拆出左右手与目标槽位，例如 Apollo 基准里的 <code>"Pick up the egg from the bottom right slot of the yellow egg box with your right hand"</code>（<code>gemini-robotics-1.5</code> Table 10 L2373）。</li>
+<li><strong>免重训接入任意新机身——直击官方 <code>robotics-samples</code> 的"三件套契约"</strong>：
+   最棒的工程消息是：<strong>把 ER 2 适配到一台新机器人或新灵巧手上，通常不需要微调 ER 2 的模型权重！</strong> 打开本仓库归档的官方代码 <code>materials/robotics-samples/live-api/agent/</code>，你会看到 Google 工程师用一套极清爽的三层契约（<code>embodiment/base.py</code> + <code>prompt/si_builder.py</code> + <code>scripts/er2_developer_api_example.py</code>）完成了本体适配：
+   - <strong>契约 ① 模块化领域指令（<code>SIBuilder</code>，<code>si_builder.py</code> L16 内置 <code>apollo</code> 预设）</strong>：在系统提示词里写明本机身的相机视角（头载俯视相机 + 左右手腕相机）、运动前后规程（如 <code>spot_di.md</code> L15, L42 规定的"导航前必须 <code>stow</code> 收臂"、"移动后等手部画面静止满 3 秒再检测"），以及<strong>严禁编排器心算像素或关节角</strong>（<code>spot_di.md</code> L43 原话：<em>"Never estimate, copy, transform, or pass pixel coordinates yourself"</em>）；
+   - <strong>契约 ② 语义工具声明表（<code>Embodiment.get_tools()</code>，<code>base.py</code> L31）</strong>：把底层已训好的五指手 VLA 技能、部位检测器、人机交接（如 <code>wait_for_pick_up()</code> 监测到人手向上提拉才松爪，<code>spot_di.md</code> L37, L59）与安全急停注册成 JSON 函数；
+   - <strong>契约 ③ 动态静默思考预算（<code>EFFORT LEVEL</code>，<code>er2_developer_api_example.py</code> L260）</strong>：通过 gRPC 双向流 <code>RoboticsBidiGenerateContent</code> 连接 <code>roboticsdeveloper.googleapis.com:443</code>，在 <code>setup</code> 包里注入 <code>"SPECIAL INSTRUCTION: think silently if needed. EFFORT LEVEL: 0.75."</code>——常规巡检调低档（如 <code>0.25</code>）压低首字延迟，遇到五指打结缠绕或安全边界判断调高档（<code>0.75–1.0</code>）深想一步。</li>
+</ol>
+<p><strong>场景代码</strong>（严格对照官方 <code>embodiment/base.py</code> 与 <code>si_builder.py</code> 写法，把一台装有 22-DoF 五指手的双臂机器人接入 ER 2 Live API）：</p>
+<pre><code class="language-python"># 对照 materials/robotics-samples/live-api/agent/embodiment/base.py 与 prompt/si_builder.py
+def build_dexterous_apollo_setup(effort_level: float = 0.75) -&gt; dict:
+    &quot;&quot;&quot;构造 ER 2 操控双臂五指灵巧手机器人的双向流初始化契约（免重训权重）。&quot;&quot;&quot;
+    system_instruction = &quot;\n\n&quot;.join([
+        f&quot;SPECIAL INSTRUCTION: think silently if needed. EFFORT LEVEL: {effort_level:.2f}.&quot;,
+        &quot;### PERSONA ###\nYou orchestrate an Apollo 2 humanoid with two 22-DoF five-finger hands.&quot;,
+        &quot;### DEXTEROUS VERIFICATION ###\n&quot;
+        &quot;1. Never output raw 22-DoF joint angles; always delegate to run_hand_skill.\n&quot;
+        &quot;2. For threaded/knotting skills (screw_bulb, tie_bag, seal_ziplock), inspect continuous video &quot;
+        &quot;until progress reaches 80-100% and mechanical seating is visibly verified before advancing.\n&quot;
+        &quot;3. Wait for wrist camera stabilization (&gt;=1.5s) before calling detect_functional_part.&quot;,
+    ])
+    tools = [{&quot;functionDeclarations&quot;: [
+        {&quot;name&quot;: &quot;detect_functional_part&quot;, &quot;description&quot;: &quot;Locate graspable handle/rim/thread before hand contact.&quot;,
+         &quot;parameters&quot;: {&quot;type&quot;: &quot;OBJECT&quot;, &quot;properties&quot;: {&quot;part_desc&quot;: {&quot;type&quot;: &quot;STRING&quot;}}, &quot;required&quot;: [&quot;part_desc&quot;]}},
+        {&quot;name&quot;: &quot;run_hand_skill&quot;, &quot;description&quot;: &quot;Invoke 50Hz 22-DoF VLA skill on left/right/both hands.&quot;,
+         &quot;parameters&quot;: {&quot;type&quot;: &quot;OBJECT&quot;, &quot;properties&quot;: {
+             &quot;hand&quot;: {&quot;type&quot;: &quot;STRING&quot;, &quot;enum&quot;: [&quot;left&quot;, &quot;right&quot;, &quot;bimanual&quot;]},
+             &quot;instruction&quot;: {&quot;type&quot;: &quot;STRING&quot;},
+         }, &quot;required&quot;: [&quot;hand&quot;, &quot;instruction&quot;]}},
+        {&quot;name&quot;: &quot;emergency_stop&quot;, &quot;description&quot;: &quot;Freeze arms and open/hold compliant grip if human enters 1m zone.&quot;,
+         &quot;parameters&quot;: {&quot;type&quot;: &quot;OBJECT&quot;, &quot;properties&quot;: {&quot;reason&quot;: {&quot;type&quot;: &quot;STRING&quot;}}, &quot;required&quot;: [&quot;reason&quot;]}},
+    ]}]
+    return {&quot;model&quot;: &quot;models/gemini-robotics-er-2-preview&quot;, &quot;system_instruction&quot;: system_instruction, &quot;tools&quot;: tools}
+</code></pre>
+<p><strong>一句话</strong>：适配 ER 2 靠的不是重训大模型，而是写清"眼在哪、手有哪些工具、什么画面才算真拧紧"的工程契约。</p>
+<hr />
+<h3 id="vla-sft-on-device-2-2026-12-05">第三步：VLA 模型适配训练深拆——从单机身换头 SFT 到 On-Device 2 数据缩放律（2026-12-05）</h3>
+<p>ER 2 免训接好了，轮到最硬的一关：<strong>底层的 VLA 动作模型，怎么学会控制你手里这台全新的机械臂或灵巧手？到底要采多少条数据、训几个小时？</strong></p>
+<p>沿着 GR 1.0 → 1.5 → On-Device 2 的官方实验报告，VLA 的<strong>监督后训练（Post-Training SFT）</strong>经历了一次质的飞跃：</p>
+<h4 id="1-gr-10-4344-grodv1">1. 第一代配方（GR 1.0 §4.3–§4.4 &amp; GRODv1）：单本体预训练 + 换进出头微调</h4>
+<ul>
+<li><strong>怎么改结构、怎么训</strong>：GR 1.0 预训练只在 ALOHA 2（14 DoF）上做（<code>batch_size = 2048</code>，训 <code>300K</code> 步，附录 C.2 L2979）。要搬去双臂 Franka（16 DoF）或带五指灵巧手的 Apollo 人形（§4.4 L1419），做法是<strong>保留预训练好的多模态主干，替换适配目标本体维度的本体感知编码器与动作解码头</strong>，在目标真机示范上继续微调 <strong><code>50K</code> 步</strong>（L2981）。</li>
+<li><strong>要多少数据</strong>：同机身学新短任务只需 <strong>50–100 条示范（约 15 分钟到 1 小时采集）</strong>，7/8 任务成功率破 70%（§4.3 L1389–L1391，On-Device 1 代在 7 项灵巧任务上平均达 <strong>68%</strong> vs 旗舰云端 <strong>80%</strong>，<code>gr-on-device-blog.txt</code> L58）。</li>
+<li><strong>核心得失</strong>：好消息是<strong>主干里的视觉与物理常识真能跟着搬家</strong>——适配到双臂 Franka 后，分布内平均成功率 <strong>63%</strong>（与从头训 200 万步的单任务扩散策略 60% 打平），但一考<strong>分布外抗干扰</strong>（加杂物、换背景、换光照、换物体形状，附录图 47 L3419–L3442），GR 1.0 拿到 <strong>27%（视觉 OOD）/ 24%（动作 OOD）</strong>，把单任务扩散策略（<strong>8% / 10%</strong>）甩开近 3 倍！坏消息是：因为预训练底座只见过 ALOHA 一种身体，一旦目标新平台骨骼构型差太远，几小时微调很容易"水土不服"。</li>
+</ul>
+<h4 id="2-gr-15-gr-2-on-device-2-motion-transfer-200">2. 第二代配方（GR 1.5 / GR 2 / On-Device 2）：原生多本体 Motion Transfer 底座 + <code>&lt;200</code> 条极速适配</h4>
+<p>到了 2026 年 7 月的 <strong>Gemini Robotics On-Device 2（GRODv2）</strong>，Google 把第 7 章的 <strong>Motion Transfer（MT）跨本体运动迁移</strong>塞进了基于 Gemma 的本地轻量底座里（<code>gr-2-blog.txt</code> L74，<code>gr-on-device-2-card.txt</code> L45）。</p>
+<p>看模型卡第 3 页公开的那组极具含金量的<strong>新本体后训练数据缩放实验（Data Scaling Evaluation）</strong>（<code>gr-on-device-2-card.txt</code> L80–L85）：测试对象是<strong>预训练阶段完全没见过（introduced exclusively during post-training）</strong>的两台异构双臂机器人——低成本桌面双臂 <strong>SO101</strong> 与类人双臂灵巧平台 <strong>Dexmate</strong>（另有 Trossen，<code>gr-2-blog.txt</code> L74）：</p>
+<table>
+<thead>
+<tr>
+<th>全新后训练本体（预训练 0 数据）</th>
+<th>适配投入规模</th>
+<th>GRODv1（单本体底座微调）</th>
+<th><strong>GRODv2（原生多本体 MT 底座微调）</strong></th>
+<th>终点成功率提升倍数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SO101</strong>（低成本异构双臂）</td>
+<td>随每任务平均训练时长增加（典型 <code>&lt;200</code> 条示范，几小时）</td>
+<td><span class="arithmatex">\(0.0\% \longrightarrow \mathbf{6.7\%}\)</span>（几乎未学会）</td>
+<td><span class="arithmatex">\(6.7\% \longrightarrow \mathbf{53.3\%}\)</span></td>
+<td><strong>8.0 倍</strong>（<span class="arithmatex">\(+46.6\text{ pp}\)</span>）</td>
+</tr>
+<tr>
+<td><strong>Dexmate</strong>（类人双臂操作平台）</td>
+<td>同上（<code>&lt;200</code> 条示范，几小时适配）</td>
+<td><span class="arithmatex">\(13.3\% \longrightarrow \mathbf{33.3\%}\)</span></td>
+<td><span class="arithmatex">\(24.4\% \longrightarrow \mathbf{75.6\%}\)</span></td>
+<td><strong>2.27 倍</strong>（<span class="arithmatex">\(+42.3\text{ pp}\)</span>）</td>
+</tr>
+</tbody>
+</table>
+<p>用一条<strong>后训练数据缩放饱和曲线</strong>就能把这张图背后的物理机制看穿：设每任务投入的有效示范时长为 <span class="arithmatex">\(h\)</span>（小时），后训练成功率近似服从</p>
+<div class="arithmatex">\[S(h) = S_{\infty} - (S_{\infty} - S_{\text{init}})\,e^{-\kappa h}\]</div>
+<p>对比两代底座的三个参数：
+1. <strong>少样本起步点 <span class="arithmatex">\(S_{\text{init}}\)</span> 更高</strong>：在 Dexmate 上，刚喂极少量数据时 GRODv2 就有 <span class="arithmatex">\(24.4\%\)</span>（GRODv1 仅 <span class="arithmatex">\(13.3\%\)</span>），因为共享运动潜空间已经懂了"伸手接近 → 对准 → 合拢提起"的三维交互节拍；
+2. <strong>学习斜率 <span class="arithmatex">\(\kappa\)</span> 更快</strong>：新平台示范只需用来校准"自家关节怎么映射到共享运动空间"，不用重头学物理接触；
+3. <strong>渐近上限 <span class="arithmatex">\(S_{\infty}\)</span> 翻倍</strong>：SO101 从卡死在 <span class="arithmatex">\(6.7\%\)</span> 解锁到 <span class="arithmatex">\(53.3\%\)</span>，Dexmate 冲上 <span class="arithmatex">\(75.6\%\)</span>！</p>
+<p>同时一定要记住模型卡第 4 页亲笔写的<strong>端侧算力与自由度红线</strong>（<code>gr-on-device-2-card.txt</code> L95）：</p>
+<blockquote>
+<p><em>"The Gemini Robotics On-Device model is limited in its ability to generalise to out of distribution tasks as well as <strong>controlling high-degree-of-freedom robots</strong>."</em></p>
+</blockquote>
+<p>白话翻译：<strong>12–16 自由度的常规双臂 + 夹爪/简单手，用本地 On-Device 2 喂 <code>&lt;200</code> 条示范几小时就能跑得又快又稳；但如果你要控的是"双足全身 + 双 22-DoF Sharpa 五指灵巧手（58+ DoF）"，端侧小 Gemma 容量装不下这么高维的耦合协调，必须切回云边劈分的大号 GR 2 / GR 2.5！</strong></p>
+<hr />
+<h3 id="clift-argon-2026-12-05">第四步：突破灵巧接触的模仿天花板——CLIFT 块级闭环 + Argon 孪生裂变（2026-12-05）</h3>
+<p>仔细看上面的数字：不管是 Franka 的 <strong>63%</strong>、On-Device 1 的 <strong>68%</strong>，还是 GRODv2 在 Dexmate 上的 <strong>75.6%</strong>——为什么光靠人类遥操作做监督微调（SFT），在灵巧接触任务上总是卡在 <strong>65%–75% 的天花板</strong>，很难直接冲上工业产线要求的 <strong>95%+</strong>？</p>
+<p>UC Berkeley 与 Google DeepMind 联合发表的人形真机适配论文 <strong>CLIFT</strong>（<code>clift-on-device-humanoid-2607.29172.txt</code> §1 L122–L134）把原因拆成了<strong>三条硬核物理错位</strong>：
+1. <strong>闭环状态偏移</strong>：SFT 只见过人类高手走出的完美轨迹，上机后手指偏了 3 毫米碰到盒沿，模型没见过怎么"挪一下救回来"（行为克隆累积误差见 <a href="https://wikieden.github.io/vla-from-scratch/lessons/02-behavior-cloning.html">《VLA 从零到 π0》第 2 章</a>）；
+2. <strong>接触质量不是 0/1 二值</strong>：同样是"把瓶子塞进杯托"（<code>clift</code> Fig 2–3 Insertion），温柔顺滑塞进去和硬怼卡边侥幸掉进去，按回合最终成败算都是 <code>1</code>，纯模仿分不出好坏；
+3. <strong>动作块与底层全身/灵巧手控制器强耦合</strong>：同一个 50 Hz 动作块发下去，经过底层阻抗/全身控制器（WBC）的跟踪延迟与接触形变（<a href="https://wikieden.github.io/robot-architecture/lessons/06-low-level-control.html">《机器人软硬件架构》第 6 章 底层力控与阻抗</a>），真机实际走出的力道跟离线标签并不一样！</p>
+<p>为了冲破这最后 20 个百分点，Google 生态在 2026 年下半年跑通了<strong>两条互补的后半程冲刺路线</strong>：</p>
+<h4 id="aclift260729172-3-l206l296">冲刺路线 A：不拆模型黑盒的真机闭环飞轮（CLIFT，<code>2607.29172</code> §3 L206–L296）</h4>
+<p>即使你只有托管微调接口 <span class="arithmatex">\(F_{\text{SFT}}(\mathcal{D}) \mapsto \pi\)</span>（拿不到权重、算不了 <span class="arithmatex">\(\log\pi(a|o)\)</span> 和梯度），照样能在真机上跑强化学习式的自我进化（离线优势条件化思想对照 <a href="https://wikieden.github.io/vla-from-scratch/lessons/12-rl-recap.html">《VLA 从零到 π0》第 12 章 Recap</a>）：
+1. <strong>偏好校准密集奖励 <span class="arithmatex">\(R_\theta\)</span></strong>（§3.1 L218–L231）：从人类示范和初版策略 <span class="arithmatex">\(\pi_0\)</span> 的真机录像里抽 <strong>100 对</strong>轨迹让人标"哪条干得更漂亮"，筛出与人类眼光一致的 VLM 逐帧打分蒸馏成固定奖励模型 <span class="arithmatex">\(R_\theta(o_t;\ell) \in [0, 100]\)</span>；
+2. <strong>块级（Chunk-level）相似状态检索打标</strong>（§3.2 L262–L286）：对每个动作块 <span class="arithmatex">\(\tau_i\)</span>（起点画面 <span class="arithmatex">\(o_{t_i}\)</span>），算未来 <span class="arithmatex">\(H\)</span> 步折扣回报 <span class="arithmatex">\(G(\tau_i) = \sum_{t=t_i}^{t_i+H} \gamma^{t-t_i} R_\theta(o_t;\ell)\)</span>，并在所有真机轨迹里检索<strong>视觉相似起点 <span class="arithmatex">\(\mathcal{N}(o_{t_i})\)</span></strong> 比高低——排名前 <strong>30%</strong> 贴文本后缀 <code>"Advantage=True"</code>，后 70% 贴 <code>"Advantage=False"</code>。
+   - <strong>精妙之处（Fig 2 L262–L265）</strong>：哪怕整条回合最后失败了，里面开头抓得很稳的那几块照样拿 <code>Advantage=True</code>；哪怕最后成功了，中间卡在杯沿硬蹭的那几块照样拿 <code>Advantage=False</code>！信用分配精确到了每一个 1 秒动作块！
+3. <strong>累积数据集回退重调</strong>（§3.3 L289–L295）：每轮把新打标数据并入 <span class="arithmatex">\(\mathcal{D}_k = \mathcal{D}_{\text{demo}} \cup \mathcal{D}_{\text{rollout}}^{1:k}\)</span>（人类示范永远标 <code>True</code>），<strong>回退到原始预训练底座</strong>重跑 <span class="arithmatex">\(\pi_{k+1} = F_{\text{SFT}}(\mathcal{D}_k)\)</span> 防漂移。在 Unitree G1 人形的装箱、双臂插瓶、双手交接盘子三项接触任务上，<strong>2 轮飞轮即逼近 100% 成功率</strong>！</p>
+<h4 id="bargon-gr-25-gr-2-5-blogtxt-l56l95">冲刺路线 B：Argon 数字孪生千场裂变 + 事后重标（GR 2.5 奔驰产线配方，<code>gr-2-5-blog.txt</code> L56–L95）</h4>
+<p>如果真机磨损贵、或者像五指手解蝴蝶结/合工具箱盖这种任务连初版成功率都是 <strong>0%</strong>（真机瞎跑采不到好块怎么办？）：
+- 请出第 14 章的 <strong>Gemini 4 Argon</strong>：拍一张真实工位图，<strong>Real2Sim</strong> 自动建物理校准的 MuJoCo 数字孪生并裂变出<strong>数千场不同位姿与干扰的仿真练习</strong>（L94），再由 Argon <strong>事后逐帧重标密集价值与失败原因假说</strong>（<code>argon-robotics-devblog.txt</code> L47–L49）；
+- 把仿真海量练习与少量目标真机示范合流做后训练——结果 Apollo 2 人形在梅赛德斯-奔驰总装线上，<strong>仅经几周后训练（just a few weeks of post-training，L64）就跑出 96% 金属支架配料成功率</strong>，22-DoF 五指手与双臂的接触难题（合箱盖 <span class="arithmatex">\(0\% \to 93\%\)</span>、解丝带结 <span class="arithmatex">\(0\% \to 70\%\)</span>）全线起飞！</p>
+<p>把这整套<strong>Google 机器人大脑 + 灵巧手四级适配武器库</strong>收成一张工程决策总表（严格标清公开事实与未发论文细节）：</p>
+<table>
+<thead>
+<tr>
+<th>适配层级 / 配方</th>
+<th>改哪一层</th>
+<th>需要多少目标数据</th>
+<th>公开实测效果</th>
+<th>最适合什么场景（及公开边界）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>L0 · ER 2 免重训契约适配</strong></td>
+<td>顶层大脑 ER 2（不改权重，只配 <code>SIBuilder</code> + <code>tools</code> + <code>EFFORT LEVEL</code>）</td>
+<td><strong>0 条训练轨迹</strong>（写清领域规程 <code>.md</code> 与工具表）</td>
+<td>视频五档进度 <strong>57.4%</strong>、时刻定位 <strong>91.3% / 0.96s</strong>；验收拧灯泡与系垃圾袋</td>
+<td>所有接入场景必配：管任务拆解、功能部位检测、拧紧/打结完成度验收与安全急停</td>
+</tr>
+<tr>
+<td><strong>L1 · 多本体 MT 少样本 SFT</strong>（On-Device 2 / GR 2 SDK）</td>
+<td>底层 VLA（带 MT 先验底座 + 目标本体进出头微调）</td>
+<td><strong><code>&lt; 200</code> 条遥操作示范</strong>（约 1–3 小时采集，几小时训练）</td>
+<td>新本体 SO101 <strong><span class="arithmatex">\(53.3\%\)</span></strong>（8× 于 v1）、Dexmate <strong><span class="arithmatex">\(75.6\%\)</span></strong></td>
+<td>新双臂/新夹爪快速打样验证；注意 On-Device 2 不适合 50+ DoF 超高自由度全身五指手（模型卡 L95）</td>
+</tr>
+<tr>
+<td><strong>L2 · CLIFT 黑盒闭环飞轮</strong></td>
+<td>底层 VLA（仅调托管 SFT API，不碰内部权重与梯度）</td>
+<td>初版示范 + <strong>100 对人类偏好</strong> + <strong>2 轮真机闭环采样</strong></td>
+<td>Unitree G1 装箱/插瓶/盘子交接从 SFT 半吊子推至<strong>近 100%</strong></td>
+<td>已拿到 40%–75% 初版成功率、需克服控制器滞后与接触卡边的真机精调</td>
+</tr>
+<tr>
+<td><strong>L3 · Argon 孪生裂变 + 后训练</strong>（GR 2.5 产线级）</td>
+<td>云端旗舰 VLA（支持全身 + 双 22-DoF Sharpa 五指手）</td>
+<td>少量真机示范 + <strong>Argon 千场仿真裂变与事后密集重标</strong>（几周周期）</td>
+<td>200+ 灵巧任务提分 <strong>30%–100%</strong>、快 <strong>20%–30%</strong>；奔驰产线 Apollo 2 <strong>96%</strong></td>
+<td>高自由度五指灵巧手（22 DoF）、初版 0% 硬骨头软体/工具任务、95%+ 工业产线签收</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>事实 vs 推测边界提醒</strong>：上表中所有成功率、示范条数（50–100 条、<code>&lt;200</code> 条、100 对偏好、2 轮飞轮、几周后训练）与 API 字段均出自官方论文、模型卡与代码仓；而 <strong>22-DoF SharpaWave 五指手内部是否接入了指尖触觉阵列（tactile sensors）、以及动作头采用 Flow Matching 还是自回归/扩散的具体网络层数</strong>，GR 2 与 2.5 博客均未披露（推测在缺少高分辨率指尖触觉闭环时，纯视觉 + 本体关节电流反馈正是"拧上灯泡 36%"低于"拧下 92%"的主因之一）。</p>
+</blockquote>
+<p><img alt="On-Device 2 新本体缩放实验与四级模型适配工程路线图" src="../figures/15-adaptation-four-recipes.png" />
+<em>图 15-2 · 左：On-Device 2 模型卡实测——多本体 MT 预训练让全新本体（SO101、Dexmate）后训练成功率翻 2.3–8 倍；右：从免训 ER 2 编排到 <code>&lt;200</code> 条 SFT、CLIFT 块级闭环与 Argon 孪生裂变的四级适配阶梯</em></p>
+<h3 id="_2">动画演示：五指对捏向量重定向 + 四级模型适配曲线实验室</h3>
+<p><img alt="灵巧手对捏重定向与四级适配训练曲线动画" src="../animations/15-dexterous-adaptation-lab.gif" /></p>
+<p>可交互版：<a href="../animations/15-dexterous-adaptation-lab.html">animations/15-dexterous-adaptation-lab.html</a>（左半对比"直接拷人手关节角留缝捏滑"与"指尖对捏重定向精准闭合 + ER 2 视频进度验收"；右半切换 GRODv1 / GRODv2 MT / +CLIFT 闭环 / +Argon 孪生裂变四条训练配方，拖动投入时长观察成功率跨越模仿天花板）</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>左半边画人手与 22-DoF 机械五指手的拇指-食指对捏截面：选"裸拷关节角"时，因机械手掌宽指长比例不同，两指尖差出 9 mm 捏不住薄自封袋；切到"对捏向量重定向"后指尖精准贴合，并由顶部 ER 2 进度条确认 <code>80–100%</code> 封口严实后放行下一步。</li>
+<li>右半边画新本体/灵巧手后训练曲线：单本体底座（橙虚线）爬到 33% 就停滞；多本体 MT 底座（蓝线，<code>&lt;200</code> 条示范）几小时冲上 75.6%；叠加上 CLIFT 块级优势闭环与 Argon 孪生裂变（绿线）后突破模仿学习天花板，迈过 96% 产线红线。</li>
+</ol>
+<h2 id="_3">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步 · 动作块规模与五指对捏重定向计算）：
+（a）一台双臂人形机器人上半身每条手臂有 <span class="arithmatex">\(7\)</span> 个关节，每只手装了 <span class="arithmatex">\(22\)</span> 自由度的 SharpaWave 五指灵巧手，腰部躯干还有 <span class="arithmatex">\(3\)</span> 个俯仰/偏航关节。若 VLA 以 <span class="arithmatex">\(f = 50\text{ Hz}\)</span> 输出时长 <span class="arithmatex">\(1.0\text{ s}\)</span> 的动作块（<span class="arithmatex">\(H = 50\)</span>），这一块总共包含多少个连续动作数值？是 ALOHA 2（双臂共 <span class="arithmatex">\(14\)</span> 自由度、同为 <span class="arithmatex">\(H = 50\)</span>）的多少倍？
+（b）在对称双指对捏平面模型中，人手两指根间距 <span class="arithmatex">\(d_h = 5.6\text{ cm}\)</span>、指长 <span class="arithmatex">\(L_h = 5.6\text{ cm}\)</span>，示范员向内弯到 <span class="arithmatex">\(\theta_h = 60^\circ\)</span> 时指尖间距 <span class="arithmatex">\(g_h = d_h - 2L_h\cos\theta_h\)</span> 恰好为 <span class="arithmatex">\(0\text{ mm}\)</span>（捏紧）。目标机械灵巧手的两指根间距更宽，为 <span class="arithmatex">\(d_r = 7.0\text{ cm}\)</span>、指长 <span class="arithmatex">\(L_r = 6.0\text{ cm}\)</span>。如果直接把 <span class="arithmatex">\(\theta_h = 60^\circ\)</span> 拷给机械手，两指尖之间会漏出多宽的缝隙（毫米）？若改用对捏向量重定向要求 <span class="arithmatex">\(g_r(\theta_r^*) = 0\text{ mm}\)</span>，<span class="arithmatex">\(\cos\theta_r^*\)</span> 应等于多少？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第二步 · ER 2 灵巧手编排契约设计）：你要用 <strong>Gemini Robotics ER 2</strong> 编排一台装有五指灵巧手的实验台机器人做"用移液管吸取试剂滴入试管，再拧紧试剂瓶盖"的两步任务。参照本章第二节官方 <code>robotics-samples</code>（<code>spot_di.md</code> 与 <code>SIBuilder</code>）的设计铁律，写出你在系统指令与工具表里必须加上的 <strong>3 条防翻车约束</strong>（提示：分别考虑 ① 谁来算抓取部位像素/手指关节角、② 怎么防瓶盖没拧紧就提前撤手、③ 相机刚动完能不能立刻调检测）。</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第三、四步 · 模型适配训练方案选型）：作为具身智能团队负责人，你手头接到了两个真实落地需求，请从本章第四节的 <code>L0–L3</code> 武器库里为每个项目选出最匹配的模型底座与后训练路线，并说明理由：
+- <strong>项目甲</strong>：矿井巡检双臂轮式机器人（双臂共 <span class="arithmatex">\(14\text{ DoF}\)</span> 平行夹爪），井下<strong>完全无外部网络</strong>，任务是拉电闸和捡拾掉落工具，业主只给你 <strong>1 天现场采数据时间（约 150 条遥操作示范）</strong>，目标成功率 <span class="arithmatex">\(\ge 70\%\)</span>；
+- <strong>项目乙</strong>：汽车总装厂人形工位（Apollo 2 全身 + <strong>双 22-DoF 五指手</strong>，车间有高速内网边缘服务器），任务是从杂乱料箱抓异形卡扣并扣入线束槽，人类遥操作微调初版只有 <strong>55%</strong> 成功率（经常卡在槽口边缘），客户签收硬指标 <strong><span class="arithmatex">\(\ge 95\%\)</span></strong>，给 <strong>3 周后训练周期</strong>。</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_4">口诀</h2>
+<blockquote>
+<p>一维火钳难搓转，廿二指节手内翻；裸拷人角差九毫，对捏向量先把关。<br />
+拧灯打结怕半途，二号工长盯视频；不改权重三件套，规程工具思考频。<br />
+百条换头保抗扰，多身底座翻八番；两百示范几小时，超高自由莫塞端。<br />
+模仿七成遇瓶颈，块级前三十贴优；千场孪生补短板，几周产线九六收。</p>
+</blockquote>
+<p>本章复习卡片：<a href="../review.html">review.md</a> GM49–GM52。</p>
+<hr />
+<h2 id="_5">附录 · 延伸阅读</h2>
+<h3 id="_6">推荐阅读（★ 标先读）</h3>
+<ol>
+<li>★ <strong>Gemini Robotics On-Device 2 模型卡</strong>：<code>materials/text/articles/gr-on-device-2-card.txt</code> L73–L96（必看 L83 新本体 SO101 与 Dexmate 后训练数据缩放曲线，以及 L95 对高自由度机器人的明确边界说明）。</li>
+<li>★ <strong>CLIFT 论文</strong>：Yuxin Chen et al., <em>CLIFT: Turning Gemini Robotics On-Device into Humanoid Specialists via Non-Invasive Closed-Loop Iterative Fine-Tuning</em>, arXiv:2607.29172（本地 <code>materials/text/papers/clift-on-device-humanoid-2607.29172.txt</code> §1 L121–L165 为什么纯 SFT 在人形接触任务触顶，§3 L206–L296 块级检索优势打标与回退微调）。</li>
+<li>★ <strong>ER 2 官方 Live API 多本体框架源码</strong>：<code>materials/robotics-samples/live-api/agent/</code>（重点读 <code>embodiment/base.py</code> 抽象接口、<code>prompt/si_builder.py</code> 的 <code>apollo</code> / <code>spot</code> 模块化系统指令构建、<code>prompt/data/spot_di.md</code> 禁止编造坐标规程，以及 <code>scripts/er2_developer_api_example.py</code> gRPC 流式调用与 <code>EFFORT LEVEL</code> 设置）。</li>
+<li><strong>GR 2 与 GR 2.5 官方博客</strong>：<code>materials/text/articles/gr-2-blog.txt</code> L32–L76（Apollo Inspire 手 vs 22-DoF SharpaWave 五指手五项成绩对照）与 <code>gr-2-5-blog.txt</code> L34–L96（200+ 灵巧任务跃升与奔驰产线 Apollo 2 几周后训练达 96%）。</li>
+<li><strong>GR 1.0 报告 §4.3–§4.4 与附录 D.4</strong>：<code>materials/text/papers/gemini-robotics-1.0-2503.20020.txt</code> L1381–L1483, L3416–L3449（50–100 条少样本适配与新本体 OOD 泛化保留对比）；<strong>GR 1.5 报告附录 B.2.3</strong>：<code>gemini-robotics-1.5-2510.03342.txt</code> L2333–L2450（Apollo 五指人形 24 项精细抓取与左右手指令基准）。</li>
+</ol>
+<h3 id="_7">本章用到的数学与控制原理</h3>
+<ul>
+<li><strong>指尖关键向量运动重定向（Keyvector Motion Retargeting）</strong>：异构手部遥操作不能在关节角空间做恒等映射，而应在任务工作空间（指尖位置与拇指-各指对捏相对向量）构建带关节限位与时间平滑正则的非线性最小二乘逆运动学问题，优先保证亚毫米级捏合接触拓扑一致。</li>
+<li><strong>迁移学习中的先验抬升与样本复杂度压缩</strong>：多本体共享运动表征预训练相当于把目标新本体的假设空间从"学习全部视觉-物理-控制联合映射"压缩为"校准低维本体运动学进出映射"，在经验学习曲线 <span class="arithmatex">\(S(h) = S_\infty - (S_\infty - S_{\text{init}})e^{-\kappa h}\)</span> 上同时提高初始截距 <span class="arithmatex">\(S_{\text{init}}\)</span>、指数收敛率 <span class="arithmatex">\(\kappa\)</span> 与渐近容量上限 <span class="arithmatex">\(S_\infty\)</span>。</li>
+<li><strong>块级非参数化状态条件优势估计（Retrieval-Based Chunk Advantage）</strong>：在无法访问策略似然 <span class="arithmatex">\(\log\pi(a|o)\)</span> 的黑盒 SFT 接口下，通过在视觉特征邻域 <span class="arithmatex">\(\mathcal{N}(o_{t_i})\)</span> 内比较动作块折扣回报的分位数（如前 <span class="arithmatex">\(q=30\%\)</span>）并注入二值条件词元 <span class="arithmatex">\(I \in \{\text{True}, \text{False}\}\)</span>，可在块粒度逼近 KL 正则化策略改进算子 <span class="arithmatex">\(\pi^*(a|o) \propto \pi_0(a|o)\exp(A(o,a)/\beta)\)</span> 的高优模态。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>公式</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(15.1)</td>
+<td><span class="arithmatex">\(N_{\text{chunk}} = H \cdot (D_{\text{arm}} + D_{\text{hand}} + D_{\text{torso/leg}})\)</span></td>
+<td>单次动作块需要联合预测的连续控制标量总数</td>
+</tr>
+<tr>
+<td>(15.2)</td>
+<td><span class="arithmatex">\(q^* = \arg\min_{q \in [q_{\min}, q_{\max}]} \sum_i w_i \|f_i^r(q) - s p_i^h\|_2^2 + w_{\text{pinch}}\|\Delta f_{12}^r(q) - \alpha \Delta p_{12}^h\|_2^2 + \lambda\|q - q_{\text{prev}}\|_2^2\)</span></td>
+<td>兼顾指尖位置、拇食指对捏间距与帧间平滑的五指遥操作重定向目标</td>
+</tr>
+<tr>
+<td>(15.3)</td>
+<td><span class="arithmatex">\(g(\theta) = d_{\text{base}} - 2 L \cos\theta\)</span></td>
+<td>对称双指平面模型下的指尖捏合间隙几何关系</td>
+</tr>
+<tr>
+<td>(15.4)</td>
+<td><span class="arithmatex">\(S(h) = S_\infty - (S_\infty - S_{\text{init}})e^{-\kappa h}\)</span></td>
+<td>新本体后训练成功率随有效训练投入时长 <span class="arithmatex">\(h\)</span> 的饱和爬升模型</td>
+</tr>
+<tr>
+<td>(15.5)</td>
+<td><span class="arithmatex">\(G(\tau_i) = \sum_{t=t_i}^{t_i+H} \gamma^{t-t_i} R_\theta(o_t;\ell),\quad I(\tau_i) = \mathbb{I}\!\left[G(\tau_i) \ge Q_{1-q}\big(\{G(\tau_j) : o_{t_j} \in \mathcal{N}(o_{t_i})\}\big)\right]\)</span></td>
+<td>CLIFT 块级折扣密集回报与视觉相似邻域前 <span class="arithmatex">\(q\)</span> 分位优势打标规则</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python 标准库。代码在仓库本地 <code>gemini-robotics/solutions/chapter-code/ch15_dexterous_adaptation.py</code>，配套测试 <code>tests/test_ch15.py</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd gemini-robotics/solutions/chapter-code  
+uv run python ch15_dexterous_adaptation.py  
+uv run pytest tests/test_ch15.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步 22-DoF 灵巧手动作块维度</td>
+<td><span class="arithmatex">\(H \cdot (D_{\text{arm}} + D_{\text{hand}})\)</span></td>
+<td><code>chunk_scalar_count(50, 14, 44)</code></td>
+<td>双臂+双五指手单块 <code>2900</code> 维，是 ALOHA 700 维的 <strong><code>4.14 倍</code></strong></td>
+</tr>
+<tr>
+<td>第一步 对捏向量重定向解关节角</td>
+<td><span class="arithmatex">\(g_r(\theta) = d_r - 2 L_r \cos\theta\)</span></td>
+<td><code>pinch_retarget_angle_deg(7.4, 6.5, 0.0)</code></td>
+<td>裸拷 <code>60°</code> 留缝 <code>9.0 mm</code> 抓空；重定向解出 <code>55.3°</code> 误差 <code>0.0 mm</code></td>
+</tr>
+<tr>
+<td>第二步 ER 2 灵巧手完成度门控</td>
+<td>进度档 <span class="arithmatex">\(\ge 80\%\)</span> 且机械到位</td>
+<td><code>er2_verify_dexterous_step(85.0, True)</code></td>
+<td>半圈未拧紧（<code>55%</code>）触发 <code>RETRY_TIGHTEN</code>；双达标才 <code>ADVANCE</code></td>
+</tr>
+<tr>
+<td>第三步 On-Device 2 新本体缩放律</td>
+<td><span class="arithmatex">\(S_\infty - (S_\infty - S_{\text{init}})e^{-\kappa h}\)</span></td>
+<td><code>grod_scaling_gain()</code></td>
+<td>SO101 终点涨 <strong><code>7.96 倍</code></strong>（<code>6.7%→53.3%</code>），Dexmate 涨 <strong><code>2.27 倍</code></strong>（<code>33.3%→75.6%</code>）</td>
+</tr>
+<tr>
+<td>第四步 CLIFT 块级混合归因</td>
+<td>相似起点邻域前 <span class="arithmatex">\(30\%\)</span> 标 <code>True</code></td>
+<td><code>label_chunk_advantages(returns, q=0.30)</code></td>
+<td>失败回合里的优质起手块照拿 <code>True</code>，成功回合里的卡顿块照拿 <code>False</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def pinch_gap_mm(d_base_cm: float, finger_len_cm: float, theta_deg: float) -&gt; float:
+    return (d_base_cm - 2.0 * finger_len_cm * math.cos(math.radians(theta_deg))) * 10.0
+
+def pinch_retarget_angle_deg(d_base_cm: float, finger_len_cm: float, target_gap_mm: float = 0.0) -&gt; float:
+    cos_val = (d_base_cm - target_gap_mm / 10.0) / (2.0 * finger_len_cm)
+    cos_val = max(-1.0, min(1.0, cos_val))
+    return math.degrees(math.acos(cos_val))
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ol>
+<li>在 <code>pinch_retarget_angle_deg</code> 里为什么要做 <code>max(-1.0, min(1.0, cos_val))</code> 截断？因为一旦某台异构灵巧手的虎口太宽（<span class="arithmatex">\(d_r &gt; 2 L_r\)</span>），两指伸得笔直（<span class="arithmatex">\(\theta = 0^\circ\)</span>）也碰不到一起——这在代码里一眼就会暴露硬件构型的<strong>物理不可捏合死区（unreachable pinch workspace）</strong>，选型买灵巧手前先跑这一行就能避坑！</li>
+<li>读官方 <code>er2_developer_api_example.py</code> L260，ER 2 的静默思考指令格式是精确字符串 <code>"SPECIAL INSTRUCTION: think silently if needed. EFFORT LEVEL: 0.75."</code>：把慢思考关在服务端内部 token 里，网络回包直接吐干净的 <code>toolCall</code> JSON，既保住了推理深度，又不占下发给底层控制器的解析带宽。</li>
+<li>CLIFT 的块级打标（<code>label_chunk_advantages</code>）真正厉害的地方在于"变废为宝"：在五指灵巧手早期只有 30% 成功率的真机采样里，70% 的失败录像并不是全盘垃圾——前两秒精准对准和抓稳的动作块照样能被筛进前 30% 当正样本，样本利用率比"只留成功回合（Rejection Sampling）"高出数倍。</li>
+</ol>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>pinch_retarget_angle_deg</code> 里的目标捏合间隙从 <code>0.0 mm</code> 改成捏一颗直径 <code>12.0 mm</code> 的蓝莓（同时考虑用力过度压进果肉 <code>-3.0 mm</code>），算算角度偏差 <code>2°</code> 会带来多少毫米的挤压量变化！</li>
+</ul><nav class="pager"><a href="14-argon-and-recap.html">← 第 14 章 · 前沿模型进场与总复盘：Argon、GR 2.5 与专用模型的位置</a><span></span></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/reading-gemini-robotics">github.com/wikieden/reading-gemini-robotics</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

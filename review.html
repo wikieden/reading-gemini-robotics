@@ -490,7 +490,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 </ul>
 <p>口诀：人形跑腿双臂装，事实推测两栏清。</p>
 </details>
-<h2 id="1114">评测、安全与前沿飞轮（第 11–14 章）</h2>
+<h2 id="1115">评测、安全、前沿飞轮与灵巧手适配（第 11–15 章）</h2>
 <h3 id="gm37-20-60-70-abn">GM37 · 为什么真机评测 20 次分不清 60% 和 70%？为什么要做"同工位交错 A/B/n"？</h3>
 <p>来源：<a href="lessons/11-evaluation-ab-and-veo.html">第 11 章</a> 第一步 · 加入 2026-12-05 · 复习记录：</p>
 <details>
@@ -600,6 +600,51 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <li><strong>高频肌肉小脑（GR 2.5 VLA / On-Device 2，20 ms / 50 Hz）</strong>：承载数千小时跨本体灵巧肌肉记忆，延迟补偿平滑、断网可靠，扛产线每天上万次实时闭环。</li>
 </ul>
 <p>口诀：院士造景工长管，快手端侧各司职。</p>
+</details>
+<h3 id="gm49">GM49 · 为什么采集五指灵巧手遥操作示范时不能直接照抄人手关节角？对捏向量重定向优化什么目标？</h3>
+<p>来源：<a href="lessons/15-dexterous-hands-and-adaptation.html">第 15 章</a> 第一步 · 加入 2026-12-06 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ol>
+<li><strong>骨骼尺度不同导致捏空</strong>：人手与机械五指手（如 22-DoF SharpaWave）的掌宽 <span class="arithmatex">\(d\)</span> 和指长 <span class="arithmatex">\(L\)</span> 不同。人手两指弯 <span class="arithmatex">\(60^\circ\)</span> 刚好捏紧（<span class="arithmatex">\(0\text{ mm}\)</span>），直接拷同一角度到掌根更宽的机械手会留出近 <strong><span class="arithmatex">\(9\text{ mm}\)</span> 缝隙</strong>，封自封袋或拿移液管必抓空。</li>
+<li><strong>对捏向量重定向（Pinch-Vector Retargeting）</strong>：在关节限位内最小化指尖位置误差 + <strong>拇指-食指相对捏合间距误差</strong> <span class="arithmatex">\(\|(f_{\text{thumb}}^r(q) - f_{\text{index}}^r(q)) - \alpha (p_{\text{thumb}}^h - p_{\text{index}}^h)\|_2^2\)</span> + 相邻帧平滑项，锁死亚毫米级接触几何。</li>
+</ol>
+<p>口诀：裸拷人角差九毫，对捏向量先把关。</p>
+</details>
+<h3 id="gm50-er-2-er-2">GM50 · 在拧灯泡、系垃圾袋等灵巧手应用里 ER 2 起什么关键作用？把 ER 2 适配到新机身靠哪"免重训三件套"？</h3>
+<p>来源：<a href="lessons/15-dexterous-hands-and-adaptation.html">第 15 章</a> 第二步 · 加入 2026-12-06 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>ER 2 在灵巧手任务里的作用</strong>：① <strong>连续视频流完成度质检</strong>（五档进度 <code>57.4%</code> + Moment-Finding <code>91.3% / 0.96s</code>），确认灯泡真拧紧、垃圾袋结真拉实才切下一步，防半途假完成；② <strong>功能部位指点与左右手分槽调度</strong>（抓刀柄而非刀刃、指定左/右手取蛋托槽位）。</li>
+<li><strong>免重训三件套契约</strong>（对照官方 <code>robotics-samples</code>）：
+  1. <code>SIBuilder</code> 模块化领域规程（声明相机视角、动作前后稳定规程、严禁编排器瞎编像素或原始 22D 关节角）；
+  2. <code>get_tools()</code> 语义工具函数表（封装 <code>detect_functional_part</code>、<code>run_hand_skill</code>、<code>emergency_stop</code> 等）；
+  3. gRPC 双向流 <code>EFFORT LEVEL: 0.00–1.00</code> 静默思考预算动态调节。</li>
+</ul>
+<p>口诀：拧灯打结怕半途，二号工长盯视频；不改权重三件套，规程工具思考频。</p>
+</details>
+<h3 id="gm51-on-device-2-so101dexmate">GM51 · On-Device 2 模型卡在新本体（SO101、Dexmate）后训练上的数据缩放实验证明了什么？它的官方能力红线是什么？</h3>
+<p>来源：<a href="lessons/15-dexterous-hands-and-adaptation.html">第 15 章</a> 第三步 · 加入 2026-12-06 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>新本体后训练飞跃</strong>：面对预训练完全没见过的新双臂机身，喂 <strong><code>&lt; 200</code> 条示范（几小时微调）</strong>，带原生多本体 Motion Transfer 的 <strong>GRODv2</strong> 在 <strong>SO101</strong> 上达 <strong><code>53.3%</code></strong>（无 MT 的 GRODv1 仅 <code>6.7%</code>，翻 <strong>8 倍</strong>），在 <strong>Dexmate</strong> 上达 <strong><code>75.6%</code></strong>（GRODv1 仅 <code>33.3%</code>，翻 <strong>2.27 倍</strong>）。</li>
+<li><strong>官方能力红线</strong>（模型卡明确声明）：基于轻量 Gemma 的 On-Device 对<strong>极端分布外任务和超高自由度机器人（如全身双足 + 双 22-DoF 五指手共 58+ DoF）</strong>容量受限，这类高维灵巧机身应使用云边劈分的 <strong>GR 2 / GR 2.5</strong>。</li>
+</ul>
+<p>口诀：多身底座翻八番；两百示范几小时，超高自由莫塞端。</p>
+</details>
+<h3 id="gm52-google-l0l3">GM52 · 面对新机器人与五指灵巧手，Google 生态的四级模型适配路线（L0–L3）怎么按场景选型？</h3>
+<p>来源：<a href="lessons/15-dexterous-hands-and-adaptation.html">第 15 章</a> 第四步 · 加入 2026-12-06 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ol>
+<li><strong>L0 · ER 2 免训契约适配（0 条轨迹）</strong>：所有系统必配顶层编排、进度验收与安全路由；</li>
+<li><strong>L1 · 多本体 MT 少样本 SFT（<code>&lt;200</code> 条示范，几小时）</strong>：适合 12–16 DoF 双臂/夹爪快速打样或断网本地部署（成功率 <code>53%–76%</code>）；</li>
+<li><strong>L2 · CLIFT 黑盒闭环飞轮（+100 对偏好 + 2 轮真机采样）</strong>：不碰模型权重，靠<strong>块级（chunk-level）相似起点前 30% 贴 <code>Advantage=True</code></strong> 克服控制器耦合与接触卡边，把初版策略推近 <code>100%</code>；</li>
+<li><strong>L3 · Argon 数字孪生裂变 + 事后密集重标（几周后训练，GR 2.5）</strong>：适合全身 + <strong>22-DoF 五指灵巧手</strong>、初版 <code>0%</code> 软体/工具难题与 <strong>95%+ 工业产线</strong>（奔驰 Apollo 2 实测 <code>96%</code>）。</li>
+</ol>
+<p>口诀：模仿七成遇瓶颈，块级前三十贴优；千场孪生补短板，几周产线九六收。</p>
 </details>
 <hr />
 <h2 id="_5">已掌握</h2>
