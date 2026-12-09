@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 4 章 · GR 1.0 VLA：云端大脑 + 本地小脑 · 读懂 Gemini Robotics</title>
+<meta name="description" content="把一个多模态大模型变成 50 Hz 实时控制双臂的 VLA，Gemini Robotics 1.0 是怎么把模型劈成&quot;云端一半 + 机载一半&quot;的？250 ms 的延迟下，怎么做到动作既不断流、交接处又不抽搐？它背后的 ALOHA 2 车队数据和训练配方长什么样，凭什么在真机上赢过 0 和扩散策略？">
+<link rel="canonical" href="https://wikieden.github.io/reading-gemini-robotics/lessons/04-gr1-vla-architecture.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 4 章 · GR 1.0 VLA：云端大脑 + 本地小脑 · 读懂 Gemini Robotics">
+<meta property="og:description" content="把一个多模态大模型变成 50 Hz 实时控制双臂的 VLA，Gemini Robotics 1.0 是怎么把模型劈成&quot;云端一半 + 机载一半&quot;的？250 ms 的延迟下，怎么做到动作既不断流、交接处又不抽搐？它背后的 ALOHA 2 车队数据和训练配方长什么样，凭什么在真机上赢过 0 和扩散策略？">
+<meta property="og:url" content="https://wikieden.github.io/reading-gemini-robotics/lessons/04-gr1-vla-architecture.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/reading-gemini-robotics/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 4 章 · GR 1.0 VLA：云端大脑 + 本地小脑 · 读懂 Gemini Robotics">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/reading-gemini-robotics/og.png">
+<meta name="twitter:title" content="第 4 章 · GR 1.0 VLA：云端大脑 + 本地小脑 · 读懂 Gemini Robotics">
+<meta name="twitter:description" content="把一个多模态大模型变成 50 Hz 实时控制双臂的 VLA，Gemini Robotics 1.0 是怎么把模型劈成&quot;云端一半 + 机载一半&quot;的？250 ms 的延迟下，怎么做到动作既不断流、交接处又不抽搐？它背后的 ALOHA 2 车队数据和训练配方长什么样，凭什么在真机上赢过 0 和扩散策略？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
