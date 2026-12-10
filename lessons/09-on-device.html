@@ -117,7 +117,7 @@ details{border-radius:4px}
 <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
 </head><body>
-<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/" class="on">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/#sites">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="https://wikieden.github.io/ai-books/">知识</a><span class="sep">/</span><a href="../index.html">读懂 Gemini Robotics</a><span class="sep">/</span><span>第 9 章 · On-Device：断网本地跑与黑盒闭环微调</span></span><span class="wk-gh"><a href="https://github.com/wikieden/reading-gemini-robotics" title="在 GitHub 上给 reading-gemini-robotics 点星"><img src="https://img.shields.io/github/stars/wikieden/reading-gemini-robotics?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/" class="on">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="https://wikieden.github.io/ai-books/">知识</a><span class="sep">/</span><a href="../index.html">读懂 Gemini Robotics</a><span class="sep">/</span><span>第 9 章 · On-Device：断网本地跑与黑盒闭环微调</span></span><span class="wk-gh"><a href="https://github.com/wikieden/reading-gemini-robotics" title="在 GitHub 上给 reading-gemini-robotics 点星"><img src="https://img.shields.io/github/stars/wikieden/reading-gemini-robotics?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
 <header class="top"><div class="in">
 <button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">读懂 Gemini Robotics</a>
 <a href="../lessons/index.html">讲义目录</a>
@@ -197,7 +197,7 @@ jupyter lab ch09_on_device.ipynb</code></pre><p>也可以下载后直接用 VS C
 - 想上 PPO 或 GRPO 做真机强化学习（见 <a href="https://wikieden.github.io/robot-motion-rl/lessons/06-grpo-credit.html">《机器人运控与强化学习》第 6 章 GRPO 对照</a>）？<strong>门儿都没有——黑盒 API 根本算不了策略梯度 <span class="arithmatex">\(\nabla_\theta \log \pi_\theta(a \mid s)\)</span>！</strong></p>
 <p>不拆开黑盒（<code>"without opening the model box"</code>，L34–L35），怎么让策略从自己的真机成败经验里越练越强？</p>
 <h3 id="clift-2026-12-05">第四步：CLIFT 飞轮——把好坏标签伪装成一句文本指令喂回黑盒！（2026-12-05）</h3>
-<p>2026 年 7 月的 <strong>CLIFT</strong>（Closed-Loop Iterative Fine-Tuning，闭环迭代微调，<code>clift-on-device-humanoid-2607.29172.txt</code>）想出了一个四两拨千斤的妙招（与本仓库 《从工具到自我进化》第 9 章 真机自练 的优势条件化思想一脉相承）：</p>
+<p>2026 年 7 月的 <strong>CLIFT</strong>（Closed-Loop Iterative Fine-Tuning，闭环迭代微调，<code>clift-on-device-humanoid-2607.29172.txt</code>）想出了一个四两拨千斤的妙招（与本仓库 <a href="https://wikieden.github.io/self-improving-robots/lessons/09-real-world-practice.html">《从工具到自我进化》第 9 章 真机自练</a> 的优势条件化思想一脉相承）：</p>
 <p><strong>类比：不能改厨师的大脑神经元，但可以在菜单备注栏写"按金牌大厨水准做"还是"按学徒失手水准做"。</strong> 既然黑盒 SFT 接口唯一允许你自由改写的就是那句<strong>自然语言指令字符串</strong>，那就把动作块的"好坏评价"直接写成文字贴在指令末尾！</p>
 <p>每一轮飞轮（flywheel cycle <span class="arithmatex">\(k\)</span>）分四拍转起来（图 1 L46–L85，§3 L97–L100, L230–L295）：</p>
 <ol>
@@ -296,7 +296,7 @@ jupyter lab ch09_on_device.ipynb</code></pre><p>也可以下载后直接用 VS C
 <td>VLA 上机时视觉塔、主干与动作解码头各自能压到 INT4 还是必须保 FP16</td>
 </tr>
 <tr>
-<td>本仓库 self-improving-robots 第 9 章 真机自练</td>
+<td>本仓库 <a href="https://wikieden.github.io/self-improving-robots/lessons/09-real-world-practice.html">self-improving-robots 第 9 章 真机自练</a></td>
 <td>全章</td>
 <td>优势条件化行为克隆（如 <span class="arithmatex">\(\pi_{0.6}^*\)</span> Recap）与在线 RL 的系统对比</td>
 </tr>
