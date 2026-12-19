@@ -1,6 +1,22 @@
 <!doctype html>
-<html lang="zh"><head><link rel="canonical" href="https://wikieden.github.io/reading-gemini-robotics/animations/15-dexterous-adaptation-lab.html"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>灵巧手对捏重定向与四级适配训练实验室</title><link rel="stylesheet" href="anim.css"></head>
+<html lang="zh"><head><meta name="description" content="灵巧手对捏重定向与四级适配训练实验室 · 灵巧手应用与模型适配训练：从 ER 2 编排验收到四套后训练配方：《读懂 Gemini Robotics》第 15 章 · 灵巧手应用与模型适配训练：从 ER 2 编排验收到四套后训练配方的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<link rel="canonical" href="https://wikieden.github.io/reading-gemini-robotics/animations/15-dexterous-adaptation-lab.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="灵巧手对捏重定向与四级适配训练实验室 · 灵巧手应用与模型适配训练：从 ER 2 编排验收到四套后训练配方 · 读懂 Gemini Robotics">
+<meta property="og:description" content="灵巧手对捏重定向与四级适配训练实验室 · 灵巧手应用与模型适配训练：从 ER 2 编排验收到四套后训练配方：《读懂 Gemini Robotics》第 15 章 · 灵巧手应用与模型适配训练：从 ER 2 编排验收到四套后训练配方的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<meta property="og:url" content="https://wikieden.github.io/reading-gemini-robotics/animations/15-dexterous-adaptation-lab.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/reading-gemini-robotics/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="灵巧手对捏重定向与四级适配训练实验室 · 灵巧手应用与模型适配训练：从 ER 2 编排验收到四套后训练配方 · 读懂 Gemini Robotics">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/reading-gemini-robotics/og.png">
+<meta name="twitter:title" content="灵巧手对捏重定向与四级适配训练实验室 · 灵巧手应用与模型适配训练：从 ER 2 编排验收到四套后训练配方 · 读懂 Gemini Robotics">
+<meta name="twitter:description" content="灵巧手对捏重定向与四级适配训练实验室 · 灵巧手应用与模型适配训练：从 ER 2 编排验收到四套后训练配方：《读懂 Gemini Robotics》第 15 章 · 灵巧手应用与模型适配训练：从 ER 2 编排验收到四套后训练配方的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"灵巧手对捏重定向与四级适配训练实验室 · 灵巧手应用与模型适配训练：从 ER 2 编排验收到四套后训练配方","url":"https://wikieden.github.io/reading-gemini-robotics/animations/15-dexterous-adaptation-lab.html","description":"灵巧手对捏重定向与四级适配训练实验室 · 灵巧手应用与模型适配训练：从 ER 2 编排验收到四套后训练配方：《读懂 Gemini Robotics》第 15 章 · 灵巧手应用与模型适配训练：从 ER 2 编排验收到四套后训练配方的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。","learningResourceType":"interactive simulation","inLanguage":"zh-CN","isPartOf":{"@id":"https://wikieden.github.io/reading-gemini-robotics/#book"},"author":{"@id":"https://wikieden.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"读懂 Gemini Robotics","item":"https://wikieden.github.io/reading-gemini-robotics/"},{"@type":"ListItem","position":3,"name":"动画","item":"https://wikieden.github.io/reading-gemini-robotics/animations/"},{"@type":"ListItem","position":4,"name":"灵巧手对捏重定向与四级适配训练实验室 · 灵巧手应用与模型适配训练：从 ER 2 编排验收到四套后训练配方"}]}]}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灵巧手对捏重定向与四级适配训练实验室 · 灵巧手应用与模型适配训练：从 ER 2 编排验收到四套后训练配方 · 读懂 Gemini Robotics</title><link rel="stylesheet" href="anim.css"></head>
 <body><main>
 <h1>第 15 章 · 灵巧手对捏重定向 + ER 2 验收与四级适配曲线</h1>
 <p class="sub">配套讲义：<a href="../lessons/15-dexterous-hands-and-adaptation.html">第 15 章 · 灵巧手应用与模型适配训练：从 ER 2 编排验收到四套后训练配方</a>。左：对比遥操作"裸拷人手关节角（留缝 9 mm 抓空）"与"指尖对捏向量重定向 + ER 2 视频进度质检"；右：对比单本体底座、多本体 MT（&lt;200 条）、CLIFT 闭环飞轮与 Argon 孪生裂变四档适配曲线。</p>

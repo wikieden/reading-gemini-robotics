@@ -1,6 +1,22 @@
 <!doctype html>
-<html lang="zh"><head><link rel="canonical" href="https://wikieden.github.io/reading-gemini-robotics/animations/04-async-chunk-blending.html"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>异步动作块：跳过过期步与接缝平滑</title><link rel="stylesheet" href="anim.css"></head>
+<html lang="zh"><head><meta name="description" content="异步动作块：跳过过期步与接缝平滑 · GR 1.0 VLA：云端大脑 + 本地小脑：《读懂 Gemini Robotics》第 4 章 · GR 1.0 VLA：云端大脑 + 本地小脑的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<link rel="canonical" href="https://wikieden.github.io/reading-gemini-robotics/animations/04-async-chunk-blending.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="异步动作块：跳过过期步与接缝平滑 · GR 1.0 VLA：云端大脑 + 本地小脑 · 读懂 Gemini Robotics">
+<meta property="og:description" content="异步动作块：跳过过期步与接缝平滑 · GR 1.0 VLA：云端大脑 + 本地小脑：《读懂 Gemini Robotics》第 4 章 · GR 1.0 VLA：云端大脑 + 本地小脑的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<meta property="og:url" content="https://wikieden.github.io/reading-gemini-robotics/animations/04-async-chunk-blending.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/reading-gemini-robotics/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="异步动作块：跳过过期步与接缝平滑 · GR 1.0 VLA：云端大脑 + 本地小脑 · 读懂 Gemini Robotics">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/reading-gemini-robotics/og.png">
+<meta name="twitter:title" content="异步动作块：跳过过期步与接缝平滑 · GR 1.0 VLA：云端大脑 + 本地小脑 · 读懂 Gemini Robotics">
+<meta name="twitter:description" content="异步动作块：跳过过期步与接缝平滑 · GR 1.0 VLA：云端大脑 + 本地小脑：《读懂 Gemini Robotics》第 4 章 · GR 1.0 VLA：云端大脑 + 本地小脑的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"异步动作块：跳过过期步与接缝平滑 · GR 1.0 VLA：云端大脑 + 本地小脑","url":"https://wikieden.github.io/reading-gemini-robotics/animations/04-async-chunk-blending.html","description":"异步动作块：跳过过期步与接缝平滑 · GR 1.0 VLA：云端大脑 + 本地小脑：《读懂 Gemini Robotics》第 4 章 · GR 1.0 VLA：云端大脑 + 本地小脑的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。","learningResourceType":"interactive simulation","inLanguage":"zh-CN","isPartOf":{"@id":"https://wikieden.github.io/reading-gemini-robotics/#book"},"author":{"@id":"https://wikieden.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"读懂 Gemini Robotics","item":"https://wikieden.github.io/reading-gemini-robotics/"},{"@type":"ListItem","position":3,"name":"动画","item":"https://wikieden.github.io/reading-gemini-robotics/animations/"},{"@type":"ListItem","position":4,"name":"异步动作块：跳过过期步与接缝平滑 · GR 1.0 VLA：云端大脑 + 本地小脑"}]}]}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>异步动作块：跳过过期步与接缝平滑 · GR 1.0 VLA：云端大脑 + 本地小脑 · 读懂 Gemini Robotics</title><link rel="stylesheet" href="anim.css"></head>
 <body><main>
 <h1>第 4 章 · 异步动作块流水线：跳过过期 d 步 + 接缝 M 步平滑</h1>
 <p class="sub">配套讲义：<a href="../lessons/04-gr1-vla-architecture.html">第 4 章 · GR 1.0 VLA：云端大脑 + 本地小脑</a>。每隔 R=10 步（200 ms）拍照发云端，经延迟 d 步后新动作块送达。对比三种机载接管方式：直接从第 0 步播（倒退锯齿）、跳过前 d 步硬切（接缝台阶）、跳过 d 步再线性混合 M 步（丝滑跟踪）。</p>

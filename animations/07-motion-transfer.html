@@ -1,6 +1,22 @@
 <!doctype html>
-<html lang="zh"><head><link rel="canonical" href="https://wikieden.github.io/reading-gemini-robotics/animations/07-motion-transfer.html"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Motion Transfer 跨本体零样本迁移</title><link rel="stylesheet" href="anim.css"></head>
+<html lang="zh"><head><meta name="description" content="Motion Transfer 跨本体零样本迁移 · Motion Transfer：一个模型控制多种身体：《读懂 Gemini Robotics》第 7 章 · Motion Transfer：一个模型控制多种身体的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<link rel="canonical" href="https://wikieden.github.io/reading-gemini-robotics/animations/07-motion-transfer.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="Motion Transfer 跨本体零样本迁移 · Motion Transfer：一个模型控制多种身体 · 读懂 Gemini Robotics">
+<meta property="og:description" content="Motion Transfer 跨本体零样本迁移 · Motion Transfer：一个模型控制多种身体：《读懂 Gemini Robotics》第 7 章 · Motion Transfer：一个模型控制多种身体的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<meta property="og:url" content="https://wikieden.github.io/reading-gemini-robotics/animations/07-motion-transfer.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/reading-gemini-robotics/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Motion Transfer 跨本体零样本迁移 · Motion Transfer：一个模型控制多种身体 · 读懂 Gemini Robotics">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/reading-gemini-robotics/og.png">
+<meta name="twitter:title" content="Motion Transfer 跨本体零样本迁移 · Motion Transfer：一个模型控制多种身体 · 读懂 Gemini Robotics">
+<meta name="twitter:description" content="Motion Transfer 跨本体零样本迁移 · Motion Transfer：一个模型控制多种身体：《读懂 Gemini Robotics》第 7 章 · Motion Transfer：一个模型控制多种身体的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Motion Transfer 跨本体零样本迁移 · Motion Transfer：一个模型控制多种身体","url":"https://wikieden.github.io/reading-gemini-robotics/animations/07-motion-transfer.html","description":"Motion Transfer 跨本体零样本迁移 · Motion Transfer：一个模型控制多种身体：《读懂 Gemini Robotics》第 7 章 · Motion Transfer：一个模型控制多种身体的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。","learningResourceType":"interactive simulation","inLanguage":"zh-CN","isPartOf":{"@id":"https://wikieden.github.io/reading-gemini-robotics/#book"},"author":{"@id":"https://wikieden.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"读懂 Gemini Robotics","item":"https://wikieden.github.io/reading-gemini-robotics/"},{"@type":"ListItem","position":3,"name":"动画","item":"https://wikieden.github.io/reading-gemini-robotics/animations/"},{"@type":"ListItem","position":4,"name":"Motion Transfer 跨本体零样本迁移 · Motion Transfer：一个模型控制多种身体"}]}]}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion Transfer 跨本体零样本迁移 · Motion Transfer：一个模型控制多种身体 · 读懂 Gemini Robotics</title><link rel="stylesheet" href="anim.css"></head>
 <body><main>
 <h1>第 7 章 · Motion Transfer：对齐末端交互意图，跨身体零样本传功</h1>
 <p class="sub">配套讲义：<a href="../lessons/07-motion-transfer.html">第 7 章 · Motion Transfer：一个模型控制多种身体</a>。左：源本体（短臂正肘，已训练把方块向左推入绿圈）；右：目标本体（长臂反肘，此任务 0 条示范）。对比"直接照搬关节增量"与"MT 对齐共享末端位移再经各自运动学头解码"。</p>

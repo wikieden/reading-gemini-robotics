@@ -1,6 +1,22 @@
 <!doctype html>
-<html lang="zh"><head><link rel="canonical" href="https://wikieden.github.io/reading-gemini-robotics/animations/09-clift-flywheel.html"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CLIFT 黑盒闭环微调飞轮</title><link rel="stylesheet" href="anim.css"></head>
+<html lang="zh"><head><meta name="description" content="CLIFT 黑盒闭环微调飞轮 · On-Device：断网本地跑与黑盒闭环微调：《读懂 Gemini Robotics》第 9 章 · On-Device：断网本地跑与黑盒闭环微调的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<link rel="canonical" href="https://wikieden.github.io/reading-gemini-robotics/animations/09-clift-flywheel.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="CLIFT 黑盒闭环微调飞轮 · On-Device：断网本地跑与黑盒闭环微调 · 读懂 Gemini Robotics">
+<meta property="og:description" content="CLIFT 黑盒闭环微调飞轮 · On-Device：断网本地跑与黑盒闭环微调：《读懂 Gemini Robotics》第 9 章 · On-Device：断网本地跑与黑盒闭环微调的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<meta property="og:url" content="https://wikieden.github.io/reading-gemini-robotics/animations/09-clift-flywheel.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/reading-gemini-robotics/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CLIFT 黑盒闭环微调飞轮 · On-Device：断网本地跑与黑盒闭环微调 · 读懂 Gemini Robotics">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/reading-gemini-robotics/og.png">
+<meta name="twitter:title" content="CLIFT 黑盒闭环微调飞轮 · On-Device：断网本地跑与黑盒闭环微调 · 读懂 Gemini Robotics">
+<meta name="twitter:description" content="CLIFT 黑盒闭环微调飞轮 · On-Device：断网本地跑与黑盒闭环微调：《读懂 Gemini Robotics》第 9 章 · On-Device：断网本地跑与黑盒闭环微调的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"CLIFT 黑盒闭环微调飞轮 · On-Device：断网本地跑与黑盒闭环微调","url":"https://wikieden.github.io/reading-gemini-robotics/animations/09-clift-flywheel.html","description":"CLIFT 黑盒闭环微调飞轮 · On-Device：断网本地跑与黑盒闭环微调：《读懂 Gemini Robotics》第 9 章 · On-Device：断网本地跑与黑盒闭环微调的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。","learningResourceType":"interactive simulation","inLanguage":"zh-CN","isPartOf":{"@id":"https://wikieden.github.io/reading-gemini-robotics/#book"},"author":{"@id":"https://wikieden.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"读懂 Gemini Robotics","item":"https://wikieden.github.io/reading-gemini-robotics/"},{"@type":"ListItem","position":3,"name":"动画","item":"https://wikieden.github.io/reading-gemini-robotics/animations/"},{"@type":"ListItem","position":4,"name":"CLIFT 黑盒闭环微调飞轮 · On-Device：断网本地跑与黑盒闭环微调"}]}]}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLIFT 黑盒闭环微调飞轮 · On-Device：断网本地跑与黑盒闭环微调 · 读懂 Gemini Robotics</title><link rel="stylesheet" href="anim.css"></head>
 <body><main>
 <h1>第 9 章 · CLIFT：局部前 30% 贴 Advantage=True，两轮飞轮逼近满分</h1>
 <p class="sub">配套讲义：<a href="../lessons/09-on-device.html">第 9 章 · On-Device：断网本地跑与黑盒闭环微调</a>。只有托管 SFT 黑盒接口（无权重、无梯度）时，给排进前 q% 的轨迹块贴文本后缀 "Advantage=True"，其余贴 "Advantage=False" 喂回重训，推理时锁定 "Advantage=True"。</p>
